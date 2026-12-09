@@ -1,0 +1,78 @@
+# IPL Auction Simulator
+
+A full-stack, real-time cricket player auction game. Act as a franchise owner, bid against
+nine AI owners (Solo) or your friends (Friends mode, room codes over Socket.IO), and build the
+strongest balanced squad within your purse.
+
+> Fan-made project. Not affiliated with the IPL, BCCI or any franchise. Team names in the app are fictional.
+
+## Features
+
+- **Server-authoritative auction engine** — timers, bid validation, budget/role/overseas rules,
+  sold/unsold, bid history, pause/resume, host nomination, optional re-auction of unsold players.
+- **Solo mode** — 9 AI owners with Easy / Medium / Hard bidding (market valuation, role needs,
+  scarcity, competition-aware caps, dynamic budget, jump bids).
+- **Friends mode** — create a room, share a 6-character code, claim teams, ready-up, live bidding,
+  presence, reconnection with full state, AI autopilot for disconnected owners.
+- **Player database** — 167 real players from public IPL 2025 squad lists (name, nationality, role,
+  batting/bowling style, 2025 team). Search, filter, sort, detail view. CSV/JSON import.
+- **Team dashboard & comparison** — purse, role counts vs requirements, overseas, best XI, strength score.
+- **Results** — rankings podium, highest/lowest-priced player, best-balanced squad, spending, role distribution.
+- **Admin panel** — players CRUD, inline rating/base-price edits, imports, auction history, live rooms, user roles.
+- **MongoDB persistence** — every bid, sale and event is stored; auction snapshots survive server restarts
+  (restored paused so nobody loses a lot unfairly).
+
+## Data honesty
+
+| Field | Source |
+|---|---|
+| Name, nationality, role, batting/bowling style, 2025 team | Public IPL 2025 squad lists (`scripts/data/players-ipl2025.csv`) — verify before relying on them |
+| Rating, base price | **Simulator demo values**, not official |
+| IPL statistics | **Not bundled.** Import from a verified, licensed source via the admin panel |
+| Photos | **None bundled.** Initials avatars are generated; admins may add licensed `photoUrl` + `photoCredit` |
+
+All demo data is flagged `isDemo: true` and labelled in the UI.
+
+## Tech
+
+React 18 + Vite + Tailwind CSS v4 · Node.js + Express · Socket.IO · MongoDB (Mongoose) · npm workspaces.
+
+```
+client/   React app (pages, components, hooks, lib)
+server/   Express API, Mongoose models, controllers, routes, services, socket handlers
+shared/   Pure auction engine, AI engine, rules, stats — used by server AND client, no UI/IO
+scripts/  Player dataset (CSV)
+docs/     Database, local development and deployment guides
+```
+
+## Quick start
+
+```bash
+npm install
+cp server/.env.example server/.env   # optional locally; set ADMIN_EMAIL/ADMIN_PASSWORD for an admin account
+npm run dev                    # API on :4000, web on :5173
+```
+
+No MongoDB installed? Leave `MONGODB_URI` empty: in development the server starts an embedded
+`mongod` (via `mongodb-memory-server`, ~600 MB download on first run) persisted to `server/.data/`.
+The player dataset is seeded automatically when the database is empty.
+
+## Tests
+
+```bash
+npm test
+```
+
+- `shared/test` — engine unit tests: increments, valid/invalid bids, simultaneous bids, budget reserve,
+  squad/overseas limits, pause/resume, re-auction, completion, and a full 10-team AI simulation
+  (no negative purses, no duplicate purchases, purse + spend = budget).
+- `server/test` — integration tests against a real MongoDB: auth, admin-only imports, solo auction with
+  AI bids and DB-mirrored purses/squads, multiplayer room join / team claim / synced bidding /
+  simultaneous bids / reconnection, restart recovery, disconnect autopilot.
+
+## Docs
+
+- [Local development](docs/LOCAL_DEVELOPMENT.md)
+- [Database setup & schema](docs/DATABASE.md)
+- [Deployment (Vercel + Render)](docs/DEPLOYMENT.md)
+- [API & socket reference](docs/API.md)

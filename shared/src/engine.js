@@ -1,0 +1,415 @@
+/**
+ * Pure, UI-independent auction engine.
+ *
+ * The engine mutates a plain JSON-serialisable state object and returns result objects.
+ * The server is the only party that runs it authoritatively; clients only render the state.
+ * Time is always passed in (`now`, epoch ms) so the engine is deterministic and testable.
+ */
+import { AUCTION_STATUS, HOME_COUNTRY, ROLES } from './constants.js';
+import { getIncrement } from './rules.js';
+
+export const ERR = {
+  NOT_RUNNING: 'AUCTION_NOT_RUNNING',
+  NO_LOT: 'NO_ACTIVE_PLAYER',
+  UNKNOWN_TEAM: 'UNKNOWN_TEAM',
+  TIME_UP: 'BIDDING_CLOSED',
+  ALREADY_HIGHEST: 'ALREADY_HIGHEST_BIDDER',
+  TOO_LOW: 'BID_TOO_LOW',
+  NOT_INTEGER: 'INVALID_AMOUNT',
+  SQUAD_FULL: 'SQUAD_FULL',
+  OVERSEAS_FULL: 'OVERSEAS_LIMIT',
+  BUDGET: 'INSUFFICIENT_PURSE',
+  JUMP_TOO_HIGH: 'BID_JUMP_TOO_HIGH',
+};
+
+export const ERR_MESSAGES = {
+  [ERR.NOT_RUNNING]: 'The auction is not running',
+  [ERR.NO_LOT]: 'No player is currently under the hammer',
+  [ERR.UNKNOWN_TEAM]: 'You do not control a team in this auction',
+  [ERR.TIME_UP]: 'Bidding has closed for this player',
+  [ERR.ALREADY_HIGHEST]: 'You already hold the highest bid',
+  [ERR.TOO_LOW]: 'Bid is lower than the minimum next bid',
+  [ERR.NOT_INTEGER]: 'Bid amount must be a positive whole number of lakhs',
+  [ERR.SQUAD_FULL]: 'Your squad is full',
+  [ERR.OVERSEAS_FULL]: 'Overseas player limit reached',
+  [ERR.BUDGET]: 'Not enough purse (including reserve to complete the minimum squad)',
+  [ERR.JUMP_TOO_HIGH]: 'Bid jump is too large',
+};
+
+const MAX_JUMP_STEPS = 20; // guard against fat-finger bids
+
+function hashString(str) {
+  let h = 2166136261;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
+/** Small seeded PRNG (mulberry32) so ordering is reproducible from a seed. */
+export function seededRandom(seed) {
+  let a = typeof seed === 'number' ? seed : hashString(String(seed));
+  return () => {
+    a |= 0;
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function shuffle(arr, rnd) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(rnd() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+export function isOverseas(player) {
+  return player.overseas ?? (player.nationality && player.nationality !== HOME_COUNTRY);
+}
+
+/** Order players for the auction according to rules.playerOrder. */
+export function orderPlayers(players, rules, seed = 'ipl') {
+  const rnd = seededRandom(seed);
+  if (rules.playerOrder === 'random') return shuffle(players, rnd);
+  if (rules.playerOrder === 'rating') return players.slice().sort((a, b) => b.rating - a.rating);
+  // 'sets': marquee set (top 10 by rating) first, then role sets in descending base price, shuffled inside each set
+  const sorted = players.slice().sort((a, b) => b.rating - a.rating);
+  const marquee = sorted.slice(0, Math.min(10, sorted.length));
+  const rest = sorted.slice(marquee.length);
+  const sets = [];
+  const roleOrder = ['BAT', 'AR', 'WK', 'BOWL'];
+  const tiers = [
+    (p) => p.basePrice >= 150,
+    (p) => p.basePrice >= 75 && p.basePrice < 150,
+    (p) => p.basePrice < 75,
+  ];
+  for (const tier of tiers) {
+    for (const role of roleOrder) {
+      const set = rest.filter((p) => p.role === role && tier(p));
+      if (set.length) sets.push(shuffle(set, rnd));
+    }
+  }
+  return [...shuffle(marquee, rnd), ...sets.flat()];
+}
+
+/**
+ * Build a fresh auction state.
+ * teams: [{ id, name, shortName, color, ownerType: 'human'|'ai', ownerId?, ownerName?, aiDifficulty? }]
+ * players: [{ id, name, role, nationality, overseas?, basePrice, rating }]
+ */
+export function createAuctionState({ rules, teams, players, seed = 'ipl' }) {
+  if (!teams?.length) throw new Error('At least one team is required');
+  const effectiveBase = (p) => (rules.basePriceMode === 'flat' ? rules.flatBasePrice : p.basePrice);
+  let pool = players.map((p) => ({
+    id: String(p.id),
+    name: p.name,
+    role: p.role,
+    nationality: p.nationality,
+    overseas: Boolean(isOverseas(p)),
+    rating: Number(p.rating) || 50,
+    basePrice: Math.max(1, Math.round(effectiveBase(p))),
+    status: 'available',
+  }));
+  if (rules.poolSize > 0 && pool.length > rules.poolSize) {
+    pool = pool.sort((a, b) => b.rating - a.rating).slice(0, rules.poolSize);
+  }
+  const ordered = orderPlayers(pool, rules, seed);
+  return {
+    version: 0,
+    status: AUCTION_STATUS.READY,
+    phase: 'main',
+    rules,
+    teamOrder: teams.map((t) => String(t.id)),
+    teams: Object.fromEntries(
+      teams.map((t) => [
+        String(t.id),
+        {
+          id: String(t.id),
+          name: t.name,
+          shortName: t.shortName,
+          color: t.color,
+          ownerType: t.ownerType || 'ai',
+          ownerId: t.ownerId ? String(t.ownerId) : null,
+          ownerName: t.ownerName || (t.ownerType === 'human' ? 'Owner' : 'AI'),
+          aiDifficulty: t.aiDifficulty || 'medium',
+          autoPilot: false,
+          purse: rules.budget,
+          squad: [],
+        },
+      ]),
+    ),
+    players: Object.fromEntries(ordered.map((p) => [p.id, p])),
+    queue: ordered.map((p) => p.id),
+    totalLots: ordered.length,
+    minBasePrice: ordered.length ? Math.min(...ordered.map((p) => p.basePrice)) : 0,
+    lot: null,
+    lotNumber: 0,
+    lastResult: null,
+    sold: [],
+    unsold: [],
+    nextLotAt: null,
+    pausedRemainingMs: null,
+    startedAt: null,
+    completedAt: null,
+  };
+}
+
+// ---------- queries ----------
+
+export function squadCounts(state, teamId) {
+  const team = state.teams[teamId];
+  const counts = { BAT: 0, BOWL: 0, AR: 0, WK: 0, overseas: 0, total: 0 };
+  for (const s of team.squad) {
+    const p = state.players[s.playerId];
+    if (!p) continue;
+    counts[p.role] += 1;
+    if (p.overseas) counts.overseas += 1;
+    counts.total += 1;
+  }
+  return counts;
+}
+
+/** Money a team must keep aside to fill its minimum squad (after buying one more player). */
+export function reserveFor(state, teamId) {
+  const team = state.teams[teamId];
+  const slotsAfter = Math.max(0, state.rules.minSquad - (team.squad.length + 1));
+  return slotsAfter * state.minBasePrice;
+}
+
+/** Highest amount the team may legally bid right now on the current player. */
+export function maxBidFor(state, teamId) {
+  const team = state.teams[teamId];
+  if (!team) return 0;
+  return Math.max(0, team.purse - reserveFor(state, teamId));
+}
+
+export function minNextBid(state) {
+  const lot = state.lot;
+  if (!lot) return null;
+  if (lot.currentBid === null) return lot.basePrice;
+  return lot.currentBid + getIncrement(state.rules, lot.currentBid);
+}
+
+/** Whether a team is eligible to bid on the current player (ignores amount). */
+export function eligibility(state, teamId) {
+  const team = state.teams[teamId];
+  if (!team) return { ok: false, error: ERR.UNKNOWN_TEAM };
+  if (!state.lot) return { ok: false, error: ERR.NO_LOT };
+  const player = state.players[state.lot.playerId];
+  if (team.squad.length >= state.rules.maxSquad) return { ok: false, error: ERR.SQUAD_FULL };
+  if (player.overseas && squadCounts(state, teamId).overseas >= state.rules.maxOverseas) {
+    return { ok: false, error: ERR.OVERSEAS_FULL };
+  }
+  if (maxBidFor(state, teamId) < minNextBid(state)) return { ok: false, error: ERR.BUDGET };
+  return { ok: true };
+}
+
+function teamCanStillBuy(state, teamId) {
+  const team = state.teams[teamId];
+  return team.squad.length < state.rules.maxSquad && team.purse >= state.minBasePrice;
+}
+
+// ---------- transitions ----------
+
+function bump(state) {
+  state.version += 1;
+}
+
+function makeLot(state, playerId, now) {
+  const p = state.players[playerId];
+  let basePrice = p.basePrice;
+  if (state.phase === 'reauction' && state.rules.reauctionDiscountPct > 0) {
+    basePrice = Math.max(1, Math.round((basePrice * (100 - state.rules.reauctionDiscountPct)) / 100));
+  }
+  state.lotNumber += 1;
+  p.status = 'live';
+  return {
+    number: state.lotNumber,
+    playerId,
+    basePrice,
+    currentBid: null,
+    highestBidder: null,
+    bids: [],
+    openedAt: now,
+    endsAt: now + state.rules.bidTimerSec * 1000,
+    phase: state.phase,
+  };
+}
+
+/** Start the auction. Returns { ok, error? }. */
+export function startAuction(state, now) {
+  if (state.status !== AUCTION_STATUS.READY && state.status !== AUCTION_STATUS.LOBBY) {
+    return { ok: false, error: 'Auction already started' };
+  }
+  state.status = AUCTION_STATUS.RUNNING;
+  state.startedAt = now;
+  openNextLot(state, now);
+  return { ok: true };
+}
+
+/**
+ * Present the next player. Moves to the re-auction phase or completes the auction when the queue is empty.
+ * Returns { type: 'lot'|'completed', ... }.
+ */
+export function openNextLot(state, now) {
+  state.nextLotAt = null;
+  const anyBuyer = state.teamOrder.some((id) => teamCanStillBuy(state, id));
+  if (!anyBuyer) return completeAuction(state, now, 'All squads are full or out of purse');
+
+  if (state.queue.length === 0) {
+    if (state.phase === 'main' && state.rules.reauctionUnsold && state.unsold.length > 0) {
+      state.phase = 'reauction';
+      state.queue = state.unsold.map((u) => u.playerId);
+      for (const id of state.queue) state.players[id].status = 'available';
+      state.unsold = [];
+    } else {
+      return completeAuction(state, now, 'All players have been auctioned');
+    }
+  }
+  const playerId = state.queue.shift();
+  state.lot = makeLot(state, playerId, now);
+  bump(state);
+  return { type: 'lot', lot: state.lot };
+}
+
+/** Validate a bid without applying it. */
+export function validateBid(state, teamId, amount, now) {
+  if (state.status !== AUCTION_STATUS.RUNNING) return { ok: false, error: ERR.NOT_RUNNING };
+  if (!state.lot) return { ok: false, error: ERR.NO_LOT };
+  if (!state.teams[teamId]) return { ok: false, error: ERR.UNKNOWN_TEAM };
+  if (!Number.isSafeInteger(amount) || amount <= 0) return { ok: false, error: ERR.NOT_INTEGER };
+  if (now >= state.lot.endsAt) return { ok: false, error: ERR.TIME_UP };
+  if (state.lot.highestBidder === teamId) return { ok: false, error: ERR.ALREADY_HIGHEST };
+  const min = minNextBid(state);
+  if (amount < min) return { ok: false, error: ERR.TOO_LOW, minNext: min };
+  const maxJump = min + getIncrement(state.rules, min) * MAX_JUMP_STEPS;
+  if (amount > maxJump) return { ok: false, error: ERR.JUMP_TOO_HIGH };
+  const elig = eligibility(state, teamId);
+  if (!elig.ok) return elig;
+  if (amount > maxBidFor(state, teamId)) return { ok: false, error: ERR.BUDGET };
+  return { ok: true };
+}
+
+/**
+ * Place a bid. Synchronous: validation and application happen atomically within one call,
+ * so concurrent bids are serialised by the caller's event loop and the second identical bid is rejected as TOO_LOW.
+ */
+export function placeBid(state, teamId, amount, now, meta = {}) {
+  const v = validateBid(state, teamId, amount, now);
+  if (!v.ok) return v;
+  const lot = state.lot;
+  lot.currentBid = amount;
+  lot.highestBidder = teamId;
+  const bid = { teamId, amount, at: now, byUserId: meta.byUserId || null, isAI: Boolean(meta.isAI) };
+  lot.bids.push(bid);
+  lot.endsAt = Math.max(lot.endsAt, now + state.rules.bidResetSec * 1000);
+  bump(state);
+  return { ok: true, bid, lot };
+}
+
+/** Hammer falls: SOLD to the highest bidder, or UNSOLD. */
+export function closeLot(state, now) {
+  const lot = state.lot;
+  if (!lot) return { ok: false, error: ERR.NO_LOT };
+  const player = state.players[lot.playerId];
+  let result;
+  if (lot.highestBidder) {
+    const team = state.teams[lot.highestBidder];
+    if (team.purse < lot.currentBid) throw new Error('Invariant violated: purse below winning bid');
+    team.purse -= lot.currentBid;
+    team.squad.push({ playerId: player.id, price: lot.currentBid, lotNumber: lot.number, phase: lot.phase });
+    player.status = 'sold';
+    player.soldTo = team.id;
+    player.soldPrice = lot.currentBid;
+    const rec = { playerId: player.id, teamId: team.id, price: lot.currentBid, lotNumber: lot.number, phase: lot.phase };
+    state.sold.push(rec);
+    result = { type: 'sold', ...rec, bids: lot.bids.length };
+  } else {
+    player.status = 'unsold';
+    const rec = { playerId: player.id, lotNumber: lot.number, phase: lot.phase, basePrice: lot.basePrice };
+    state.unsold.push(rec);
+    result = { type: 'unsold', ...rec };
+  }
+  result.at = now;
+  state.lastResult = result;
+  state.lot = null;
+  state.nextLotAt = now + state.rules.intermissionSec * 1000;
+  bump(state);
+  return { ok: true, result };
+}
+
+export function pauseAuction(state, now) {
+  if (state.status !== AUCTION_STATUS.RUNNING) return { ok: false, error: ERR.NOT_RUNNING };
+  state.status = AUCTION_STATUS.PAUSED;
+  state.pausedRemainingMs = state.lot ? Math.max(0, state.lot.endsAt - now) : null;
+  state.pausedNextLotMs = state.nextLotAt ? Math.max(0, state.nextLotAt - now) : null;
+  bump(state);
+  return { ok: true };
+}
+
+export function resumeAuction(state, now) {
+  if (state.status !== AUCTION_STATUS.PAUSED) return { ok: false, error: 'Auction is not paused' };
+  state.status = AUCTION_STATUS.RUNNING;
+  if (state.lot) {
+    // Guarantee a fair window after resuming
+    const remaining = Math.max(state.pausedRemainingMs ?? 0, 5000);
+    state.lot.endsAt = now + remaining;
+  } else if (state.pausedNextLotMs !== null && state.pausedNextLotMs !== undefined) {
+    state.nextLotAt = now + state.pausedNextLotMs;
+  } else {
+    state.nextLotAt = now;
+  }
+  state.pausedRemainingMs = null;
+  state.pausedNextLotMs = null;
+  bump(state);
+  return { ok: true };
+}
+
+export function completeAuction(state, now, reason = 'Completed') {
+  if (state.lot) {
+    // return in-progress player to unsold without a sale
+    state.players[state.lot.playerId].status = 'unsold';
+    state.unsold.push({ playerId: state.lot.playerId, lotNumber: state.lot.number, phase: state.phase });
+    state.lot = null;
+  }
+  for (const id of state.queue) {
+    if (state.players[id].status === 'available') state.players[id].status = 'not-auctioned';
+  }
+  state.status = AUCTION_STATUS.COMPLETED;
+  state.completedAt = now;
+  state.completionReason = reason;
+  state.nextLotAt = null;
+  bump(state);
+  return { type: 'completed', reason };
+}
+
+/** Host can move a specific available player to the front of the queue. */
+export function nominatePlayer(state, playerId) {
+  const idx = state.queue.indexOf(playerId);
+  if (idx === -1) return { ok: false, error: 'Player is not waiting in the queue' };
+  state.queue.splice(idx, 1);
+  state.queue.unshift(playerId);
+  bump(state);
+  return { ok: true };
+}
+
+/** State safe to send to clients (players map excluded — sent once as a catalog). */
+export function publicState(state, serverNow) {
+  const { players, ...rest } = state;
+  const playerStatus = {};
+  for (const [id, p] of Object.entries(players)) playerStatus[id] = p.status;
+  return {
+    ...rest,
+    queueLength: state.queue.length,
+    upcoming: state.queue.slice(0, 5),
+    playerStatus,
+    minNextBid: minNextBid(state),
+    serverNow,
+  };
+}
+

@@ -1,0 +1,21 @@
+# dependencies & builds
+node_modules/
+dist/
+coverage/
+
+# environment files (never commit secrets) — templates are allowed
+.env
+.env.*
+!.env.example
+
+# local embedded MongoDB data
+server/.data/
+
+# local tooling / OS / logs
+.claude/
+.vscode/
+.idea/
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
