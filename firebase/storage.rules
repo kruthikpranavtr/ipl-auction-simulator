@@ -1,0 +1,17 @@
+rules_version = '2';
+
+// IPL Auction Simulator — Cloud Storage Security Rules
+// Player photos (properly licensed images only) are publicly readable.
+// Uploads happen only through the backend (Admin SDK, bypasses rules) after an admin check,
+// so no client can write anywhere.
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+
+    match /player-photos/{fileName} {
+      allow read: if true;
+    }
+  }
+}

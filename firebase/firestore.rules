@@ -1,0 +1,68 @@
+rules_version = '2';
+
+// IPL Auction Simulator — Firestore Security Rules
+//
+// Model: the Node.js backend is the ONLY writer. It uses the Firebase Admin SDK, which bypasses
+// these rules. Browser clients get read-only access to what they are entitled to see and can
+// never write: bids, purses, squads, rooms and results change only through the server.
+//
+// Admin = custom claim `admin: true`, set server-side (scripts), never by the client.
+// Membership of an auction = a document at auctions/{auctionId}/participants/{uid},
+// created by the backend for the host and every player who joins.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return signedIn() && request.auth.token.admin == true;
+    }
+
+    function isMember(auctionId) {
+      return signedIn()
+        && exists(/databases/$(database)/documents/auctions/$(auctionId)/participants/$(request.auth.uid));
+    }
+
+    // Default: deny everything not explicitly allowed below.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Public player catalogue.
+    match /players/{playerId} {
+      allow get, list: if true;
+    }
+
+    // A user reads their own profile; admins read all.
+    match /users/{uid} {
+      allow get: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow list: if isAdmin();
+    }
+
+    // Auction document and everything under it (teams, participants, squads, bids, auction_events):
+    // visible to members of that auction and to admins.
+    match /auctions/{auctionId} {
+      allow get: if isMember(auctionId) || isAdmin();
+      allow list: if isAdmin();
+
+      match /{sub=**} {
+        allow get, list: if isMember(auctionId) || isAdmin();
+      }
+    }
+
+    // Rooms are keyed by their 6-character code. Joining happens through the backend,
+    // so only existing members (or admins) can read a room.
+    match /auction_rooms/{code} {
+      allow get: if signedIn() && (isAdmin() || (resource != null && isMember(resource.data.auctionId)));
+      allow list: if isAdmin();
+    }
+
+    // Final results, one per auction.
+    match /results/{auctionId} {
+      allow get: if isMember(auctionId) || isAdmin();
+      allow list: if isAdmin();
+    }
+  }
+}

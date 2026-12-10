@@ -124,8 +124,15 @@ test('solo: create auction with 10 teams, AI bids, valid/invalid bids, purse + s
   assert.equal(tooLow.body.error.code, 'BID_TOO_LOW');
   await request(app).post(`/api/auctions/${id}/bid`).set(auth).send({ amount: 1.5 }).expect(400);
   const ok = await request(app).post(`/api/auctions/${id}/bid`).set(auth).send({ amount: rt.state.lot.currentBid === null ? base : rt.state.minNextBid ?? base }).expect((r) => assert.ok([200, 409].includes(r.status)));
-  // AI teams respond to the top player within a couple of seconds (test AI delay is short)
-  await until(() => rt.state.lot && rt.state.lot.bids.some((b) => b.isAI));
+  // AI teams respond within a couple of seconds (test AI delay is short). Lot order is random and
+  // the AI rightly ignores a weak player it values below the next bid, so move on until one bids.
+  for (;;) {
+    const got = await until(() => rt.state.lot?.bids.some((b) => b.isAI), 2500).catch(() => false);
+    if (got) break;
+    assert.equal(rt.state.status, 'running', 'no AI bid on any lot');
+    if (rt.state.lot) hammer(rt);
+    if (!rt.state.lot) rt.onNextLot();
+  }
   const lotPlayer = rt.state.lot.playerId;
   const winner = rt.state.lot.highestBidder;
   const price = rt.state.lot.currentBid;
