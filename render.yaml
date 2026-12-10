@@ -14,11 +14,9 @@ services:
         value: 20
       - key: MONGODB_URI
         sync: false # set in the Render dashboard (MongoDB Atlas connection string)
-      - key: JWT_SECRET
-        generateValue: true
+      - key: FIREBASE_PROJECT_ID
+        sync: false # Firebase project ID (verifies sign-in tokens; no service-account key needed)
       - key: CLIENT_ORIGIN
         sync: false # e.g. https://your-app.vercel.app
       - key: ADMIN_EMAIL
-        sync: false
-      - key: ADMIN_PASSWORD
         sync: false

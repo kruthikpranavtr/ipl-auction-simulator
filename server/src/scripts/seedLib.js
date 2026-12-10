@@ -1,7 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import bcrypt from 'bcryptjs';
 import { config } from '../config.js';
 import { Player, User } from '../models/index.js';
 import { importPlayers, parseCSV } from '../services/playerImport.js';
@@ -20,14 +19,10 @@ export async function ensureSeed({ onlyIfEmpty = false, log = !config.isTest } =
       if (r.errors.length && log) console.warn(r.errors.slice(0, 5));
     }
   }
-  if (config.adminEmail && config.adminPassword) {
-    const existing = await User.findOne({ email: config.adminEmail.toLowerCase() });
-    if (!existing) {
-      await User.create({ name: 'Admin', email: config.adminEmail, passwordHash: await bcrypt.hash(config.adminPassword, 12), role: 'admin' });
-      if (log) console.log(`[seed] admin user created: ${config.adminEmail}`);
-    } else if (existing.role !== 'admin') {
-      existing.role = 'admin';
-      await existing.save();
-    }
+  // No accounts or passwords are created here: users sign up with Firebase Authentication.
+  // An existing user with ADMIN_EMAIL is promoted; new ones are promoted on their first verified sign-in.
+  if (config.adminEmail) {
+    const r = await User.updateOne({ email: config.adminEmail, role: { $ne: 'admin' } }, { $set: { role: 'admin' } });
+    if (r.modifiedCount && log) console.log(`[seed] promoted ${config.adminEmail} to admin`);
   }
 }

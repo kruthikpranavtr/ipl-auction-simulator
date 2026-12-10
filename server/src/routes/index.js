@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { ah } from '../utils/http.js';
-import { requireAdmin, requireAuth } from '../middleware/auth.js';
+import { requireAdmin, requireAuth, requireToken } from '../middleware/auth.js';
 import { validate } from '../middleware/validate.js';
 import { authLimiter, bidLimiter } from '../middleware/rateLimit.js';
 import * as auth from '../controllers/authController.js';
@@ -15,10 +15,8 @@ const r = Router();
 
 r.get('/health', (_req, res) => res.json({ ok: true, time: Date.now() }));
 
-// auth
-r.post('/auth/register', authLimiter, validate(auth.registerSchema), ah(auth.register));
-r.post('/auth/login', authLimiter, validate(auth.loginSchema), ah(auth.login));
-r.post('/auth/guest', authLimiter, validate(auth.guestSchema), ah(auth.guest));
+// auth (sign-up / sign-in / sign-out happen in the browser with Firebase Authentication)
+r.post('/auth/session', authLimiter, requireToken, validate(auth.sessionSchema), ah(auth.session));
 r.get('/auth/me', ah(requireAuth), ah(auth.me));
 
 // players (read is public; writes are admin-only)

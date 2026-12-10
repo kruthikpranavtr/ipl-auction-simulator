@@ -1,13 +1,11 @@
 # API & socket reference
 
-All REST routes are under `/api`. Auth: `Authorization: Bearer <jwt>`. Errors: `{ error: { message, code, details? } }`.
+All REST routes are under `/api`. Auth: `Authorization: Bearer <Firebase ID token>` (see [FIREBASE_AUTH.md](FIREBASE_AUTH.md)). Errors: `{ error: { message, code, details? } }`.
 
 ## REST
 | Method | Path | Auth | Notes |
 |---|---|---|---|
-| POST | `/auth/register` | – | `{ name, email, password(8+) }` |
-| POST | `/auth/login` | – | `{ email, password }` |
-| POST | `/auth/guest` | – | `{ name }` — quick guest account |
+| POST | `/auth/session` | Firebase token | `{ name? }` — find, link or create the MongoDB profile for the signed-in Firebase user → `{ user, created, linked }` |
 | GET | `/auth/me` | user | |
 | GET | `/players` | – | `q, role, nationality, overseas, available, team, minRating, sort, page, limit` |
 | GET | `/players/:id` | – | |
@@ -26,10 +24,11 @@ All REST routes are under `/api`. Auth: `Authorization: Bearer <jwt>`. Errors: `
 | GET | `/rooms/:idOrCode` | participant | |
 | GET | `/admin/overview|auctions|rooms|users` · PATCH `/admin/users/:id/role` | admin | |
 
-Rate limits: 300 req/min per IP globally, 30 auth attempts / 15 min, 8 bids/s.
+Rate limits: 300 req/min per IP globally, 30 session calls / 15 min, 8 bids/s.
 
 ## Socket.IO
-Connect with `io(url, { auth: { token } })`. Every client→server event takes an ack callback
+Connect with `io(url, { auth: { token } })` where `token` is a Firebase ID token. The server emits
+`auth:expired` and disconnects when it expires; send `auth:refresh` `{ token }` with a renewed token to stay connected. Every client→server event takes an ack callback
 returning `{ ok: true, ... }` or `{ ok: false, error, message }`.
 
 | Client → server | Payload |

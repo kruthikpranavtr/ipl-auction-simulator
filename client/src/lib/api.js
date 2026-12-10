@@ -1,13 +1,7 @@
+// No token is stored by the app: the Firebase SDK keeps the session and hands out fresh ID tokens.
+import { currentIdToken } from './firebase.js';
+
 const BASE = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
-const TOKEN_KEY = 'ipl_token';
-
-export const getToken = () => {
-  try { return localStorage.getItem(TOKEN_KEY); } catch { return null; }
-};
-export const setToken = (t) => {
-  try { t ? localStorage.setItem(TOKEN_KEY, t) : localStorage.removeItem(TOKEN_KEY); } catch { /* ignore */ }
-};
-
 export class ApiError extends Error {
   constructor(status, message, code, details) {
     super(message);
@@ -20,18 +14,25 @@ export class ApiError extends Error {
 export async function api(path, { method = 'GET', body, query } = {}) {
   const url = new URL(`${BASE}/api${path}`, window.location.origin);
   if (query) Object.entries(query).forEach(([k, v]) => v !== undefined && v !== '' && v !== null && url.searchParams.set(k, v));
-  const headers = { Accept: 'application/json' };
-  const token = getToken();
-  if (token) headers.Authorization = `Bearer ${token}`;
-  if (body !== undefined) headers['Content-Type'] = 'application/json';
-  let res;
-  try {
-    res = await fetch(url, { method, headers, body: body !== undefined ? JSON.stringify(body) : undefined });
-  } catch {
-    throw new ApiError(0, 'Cannot reach the server. Check your connection.', 'NETWORK');
+  const send = async (forceRefresh) => {
+    const headers = { Accept: 'application/json' };
+    const token = await currentIdToken(forceRefresh);
+    if (token) headers.Authorization = `Bearer ${token}`;
+    if (body !== undefined) headers['Content-Type'] = 'application/json';
+    try {
+      return await fetch(url, { method, headers, body: body !== undefined ? JSON.stringify(body) : undefined });
+    } catch {
+      throw new ApiError(0, 'Cannot reach the server. Check your connection.', 'NETWORK');
+    }
+  };
+  let res = await send(false);
+  let data = res.status === 204 ? null : await res.json().catch(() => ({}));
+  // An expired/stale token: get a fresh one from Firebase and retry once.
+  if (res.status === 401 && ['TOKEN_EXPIRED', 'INVALID_TOKEN'].includes(data?.error?.code)) {
+    res = await send(true);
+    data = res.status === 204 ? null : await res.json().catch(() => ({}));
   }
   if (res.status === 204) return null;
-  const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new ApiError(res.status, data?.error?.message || `Request failed (${res.status})`, data?.error?.code, data?.error?.details);
   return data;
 }

@@ -1,6 +1,7 @@
 import { Server } from 'socket.io';
 import { config } from '../config.js';
-import { userFromToken } from '../middleware/auth.js';
+import { authenticate } from '../middleware/auth.js';
+import { checkRevokedOnConnect } from '../firebase.js';
 import { auctionManager } from '../services/auctionManager.js';
 import { auctionCatalog, canView, loadAuction } from '../services/auctionService.js';
 import {
@@ -30,13 +31,21 @@ export function createSocketServer(httpServer) {
   });
   auctionManager.setIO(io);
 
+  // Every connection must present a verified Firebase ID token (checked for revocation too).
+  // The identity is the token's uid -> linked MongoDB user; nothing the client sends can change it.
   io.use(async (socket, next) => {
-    const user = await userFromToken(socket.handshake.auth?.token);
-    if (!user) return next(new Error('UNAUTHORIZED'));
-    socket.data.user = user;
-    socket.data.auctions = new Set();
-    socket.data.lobbies = new Set();
-    next();
+    try {
+      const { decoded, user } = await authenticate(socket.handshake.auth?.token, { checkRevoked: checkRevokedOnConnect() });
+      if (!user) return next(Object.assign(new Error('PROFILE_NOT_LINKED'), { data: { code: 'PROFILE_NOT_LINKED' } }));
+      socket.data.user = user;
+      socket.data.firebaseUid = decoded.uid;
+      socket.data.tokenExpiresAt = decoded.exp * 1000;
+      socket.data.auctions = new Set();
+      socket.data.lobbies = new Set();
+      next();
+    } catch (e) {
+      next(Object.assign(new Error(e.code || 'UNAUTHORIZED'), { data: { code: e.code || 'UNAUTHORIZED' } }));
+    }
   });
 
   const broadcastRoom = async (code) => {
@@ -50,6 +59,28 @@ export function createSocketServer(httpServer) {
     const uid = user._id.toString();
     // simple per-socket bid throttle (max 8 bids / second)
     let bidWindow = { start: 0, count: 0 };
+
+    // ID tokens last about an hour; auctions can run longer. The socket is closed when its token
+    // expires unless the client sends a fresh token for the SAME Firebase user with 'auth:refresh'.
+    let expiryTimer = null;
+    const armExpiry = () => {
+      clearTimeout(expiryTimer);
+      const ms = Math.max(0, socket.data.tokenExpiresAt - Date.now());
+      expiryTimer = setTimeout(() => {
+        socket.emit('auth:expired', { code: 'TOKEN_EXPIRED' });
+        socket.disconnect(true);
+      }, Math.min(ms, 2 ** 31 - 1));
+    };
+    armExpiry();
+    socket.on('auth:refresh', handler(async ({ token }) => {
+      const { decoded } = await authenticate(token, { checkRevoked: checkRevokedOnConnect() });
+      if (decoded.uid !== socket.data.firebaseUid) {
+        throw Object.assign(new Error('Token belongs to a different user'), { status: 403, code: 'FORBIDDEN' });
+      }
+      socket.data.tokenExpiresAt = decoded.exp * 1000;
+      armExpiry();
+      return { expiresAt: socket.data.tokenExpiresAt };
+    }));
 
     // ----- auction -----
     socket.on('auction:join', handler(async ({ auctionId }) => {
@@ -164,6 +195,7 @@ export function createSocketServer(httpServer) {
     }));
 
     socket.on('disconnect', async () => {
+      clearTimeout(expiryTimer);
       for (const id of socket.data.auctions) (await auctionManager.get(id).catch(() => null))?.userDisconnected(uid, socket.id);
       for (const code of socket.data.lobbies) {
         lobbyLeave(code, uid, socket.id);

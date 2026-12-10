@@ -4,7 +4,7 @@ MongoDB via Mongoose. Collections and key indexes:
 
 | Model | Purpose | Notable indexes / constraints |
 |---|---|---|
-| `User` | Accounts (registered or guest), role `user`/`admin`, stats | unique partial index on `email`; bcrypt (cost 12) password hash, `select: false` |
+| `User` | Profiles (registered or guest), role `user`/`admin`, stats | unique partial indexes on `email` and `firebaseUid`; **no passwords** — sign-in is Firebase Authentication |
 | `Player` | Player database | unique `(name, season)`; `(role, rating)`; text index; `basePrice` integer lakhs |
 | `Auction` | Config (`rules`), host, participants, status, **engine snapshot** (`state`) | `(status, updatedAt)`, `host`, `participants` |
 | `Team` | One per franchise slot in an auction; owner (user or AI), difficulty, purse | unique `(auction, index)`; `(auction, owner)` |
@@ -24,6 +24,8 @@ MongoDB via Mongoose. Collections and key indexes:
 - The full engine snapshot is written to `Auction.state` after every bid and lot change. On restart,
   `running` auctions are reloaded as `paused`.
 - Currency is stored as integer lakhs everywhere — no floating point.
+
+Back up `server/.data/mongo` by copying the folder while the server is stopped.
 
 ## Setup options
 
