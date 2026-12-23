@@ -192,7 +192,7 @@ function ImportAdmin() {
       <div className="panel space-y-2 p-5 text-sm text-slate-300">
         <h3 className="font-display text-lg uppercase">Format</h3>
         <p>Required: <code>name, nationality, role, basePrice, rating</code>. Role accepts BAT/BOWL/AR/WK or words like “Batter”, “Wicketkeeper”.</p>
-        <p>Optional: <code>battingStyle, bowlingStyle, previousTeam, season, available, isDemo, photoUrl, photoCredit, dataSource</code>. Stats via <code>stats_matches, stats_runs, stats_strikeRate, stats_wickets, stats_economy, stats_source</code>.</p>
+        <p>Optional: <code>battingStyle, bowlingStyle, previousTeam, lastPrice, season, available, isDemo, photoUrl, photoCredit, dataSource</code>. Stats via <code>stats_matches, stats_runs, stats_strikeRate, stats_wickets, stats_economy, stats_source</code>.</p>
         <p>Rows upsert by <code>name + season</code>. Base price is in integer lakhs (₹1 Cr = 100).</p>
         <p className="text-blue-300/90">Only import statistics and images you have the rights to use. Do not scrape unauthorised sites.</p>
       </div>

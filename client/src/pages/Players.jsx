@@ -51,7 +51,7 @@ export default function Players() {
           {data?.nationalities?.map((n) => <option key={n}>{n}</option>)}
         </select>
         <select aria-label="Previous team" className="input" value={filters.team} onChange={set('team')}>
-          <option value="">Any 2025 team</option>
+          <option value="">Any IPL team</option>
           {TEAMS.map((t) => <option key={t}>{t}</option>)}
         </select>
         <select aria-label="Sort" className="input" value={filters.sort} onChange={set('sort')}>

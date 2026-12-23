@@ -121,8 +121,10 @@ export class AuctionRuntime {
     if (!s.lot || !aiTeams(s).length) return;
     const remaining = s.lot.endsAt - Date.now();
     let delay = rand(...this.aiDelay);
-    if (remaining < delay + 300) delay = remaining - rand(250, 700); // late "paddle up" drama
-    if (delay <= 50) return;
+    if (remaining < delay + 300) {
+      delay = remaining - rand(250, 700); // late "paddle up" drama
+      if (delay <= 50) return; // too late for another bid
+    }
     const version = s.version;
     this.timers.ai = setTimeout(() => {
       if (this.state.version !== version || this.state.status !== AUCTION_STATUS.RUNNING) return;

@@ -25,6 +25,7 @@ const playerSchema = new mongoose.Schema(
       source: { type: String, default: '' },
     },
     previousTeam: { type: String, default: '' },
+    lastPrice: { type: Number, min: 0 }, // real price for `season` in lakhs, when known
     season: { type: String, default: '' },
     available: { type: Boolean, default: true },
     isDemo: { type: Boolean, default: true }, // ratings/base prices are simulator values

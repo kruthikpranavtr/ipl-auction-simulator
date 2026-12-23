@@ -240,7 +240,7 @@ export default function Auction() {
                     </div>
                     <h2 className="mt-2 font-display text-2xl font-bold uppercase leading-none sm:text-5xl">{player.name}</h2>
                     <p className="mt-2 text-xs text-slate-400 sm:text-sm">{player.nationality}<span className="hidden sm:inline"> · {player.battingStyle || '—'} · {player.bowlingStyle || '—'}</span></p>
-                    <p className="text-xs text-slate-500">2025: {player.previousTeam || '—'}</p>
+                    <p className="text-xs text-slate-500">{player.season || 'IPL'}: {player.previousTeam || '—'}{player.lastPrice ? ` · ${formatMoney(player.lastPrice)}` : ''}</p>
                     <div className="mt-3 max-w-xs"><RatingBar value={player.rating} /></div>
                     <div className="mt-2 text-sm text-slate-400">Base price <span className="font-display text-lg text-white">{formatMoney(lot.basePrice)}</span></div>
                   </div>

@@ -32,7 +32,7 @@ MongoDB via Mongoose. Collections and key indexes:
 3. **MongoDB Atlas (production)** — create a free/shared cluster, a database user, allow Render's egress
    (or `0.0.0.0/0` with a strong password), and use the `mongodb+srv://…/ipl_auction` URI.
 
-Players are seeded from `scripts/data/players-ipl2025.csv` when the collection is empty. Re-run
+Players are seeded from `scripts/data/players-ipl2027.csv` when the collection is empty. Re-run
 `npm run seed` to upsert the CSV again (it updates by `name + season`).
 
 ## Import format

@@ -219,7 +219,7 @@ test('multiplayer: room code join, team claim, sync bidding, simultaneous bids, 
 
   // friend sees host's bid in real time
   const seen = new Promise((res) => fs.on('auction:event', (e) => e.type === 'bid' && e.teamId === t0.id && res(e)));
-  const base = rt.state.lot.basePrice;
+  const base = minNextBid(rt.state); // an AI team may already have bid before it was silenced
   assert.ok((await emit(hs, 'auction:bid', { auctionId, amount: base })).ok);
   const evt = await seen;
   assert.equal(evt.amount, base);

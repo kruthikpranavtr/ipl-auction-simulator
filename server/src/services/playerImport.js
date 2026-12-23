@@ -28,6 +28,7 @@ export const playerInputSchema = z.object({
   photoUrl: z.string().trim().url().max(500).optional().or(z.literal('')).default(''),
   photoCredit: z.string().trim().max(120).optional().default(''),
   previousTeam: z.string().trim().max(40).optional().default(''),
+  lastPrice: optNum,
   season: z.preprocess((v) => (v === undefined || v === null ? '' : String(v)), z.string().max(10)).default(''),
   available: z.preprocess((v) => toBool(v, true), z.boolean()).default(true),
   isDemo: z.preprocess((v) => toBool(v, true), z.boolean()).default(true),

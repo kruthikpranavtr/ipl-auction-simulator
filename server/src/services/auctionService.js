@@ -136,7 +136,7 @@ export function assertHost(auction, user) {
 export async function auctionCatalog(state) {
   const ids = Object.keys(state.players);
   const players = await Player.find({ _id: { $in: ids } })
-    .select('name nationality role battingStyle bowlingStyle basePrice rating photoUrl photoCredit previousTeam season isDemo stats')
+    .select('name nationality role battingStyle bowlingStyle basePrice rating photoUrl photoCredit previousTeam lastPrice season isDemo stats')
     .lean();
   const out = {};
   for (const p of players) {

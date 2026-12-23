@@ -26,7 +26,7 @@ Client: `client/.env` → `VITE_API_URL` (leave empty locally).
 ## Useful scripts
 
 ```bash
-npm run seed                                   # (re)import scripts/data/players-ipl2025.csv (upsert)
+npm run seed                                   # (re)import scripts/data/players-ipl2027.csv (upsert)
 npm run make-admin -w server -- you@example.com # promote a registered user to admin
 npm test                                       # all tests
 npm run build                                  # production build of the client

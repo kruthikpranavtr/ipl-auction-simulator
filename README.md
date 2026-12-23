@@ -14,8 +14,8 @@ strongest balanced squad within your purse.
   scarcity, competition-aware caps, dynamic budget, jump bids).
 - **Friends mode** — create a room, share a 6-character code, claim teams, ready-up, live bidding,
   presence, reconnection with full state, AI autopilot for disconnected owners.
-- **Player database** — 167 real players from public IPL 2025 squad lists (name, nationality, role,
-  batting/bowling style, 2025 team). Search, filter, sort, detail view. CSV/JSON import.
+- **Player database** — all 249 players of the IPL 2027 squads, after the December 2026 auction (name,
+  nationality, role, batting/bowling style, team, real 2027 price). Search, filter, sort, detail view. CSV/JSON import.
 - **Team dashboard & comparison** — purse, role counts vs requirements, overseas, best XI, strength score.
 - **Results** — rankings podium, highest/lowest-priced player, best-balanced squad, spending, role distribution.
 - **Admin panel** — players CRUD, inline rating/base-price edits, imports, auction history, live rooms, user roles.
@@ -26,8 +26,10 @@ strongest balanced squad within your purse.
 
 | Field | Source |
 |---|---|
-| Name, nationality, role, batting/bowling style, 2025 team | Public IPL 2025 squad lists (`scripts/data/players-ipl2025.csv`) — verify before relying on them |
-| Rating, base price | **Simulator demo values**, not official |
+| Team, 2027 price, base price of the 68 players sold on 16 December 2026 | iplt20.com sold list (`scripts/data/players-ipl2027.csv`), checked against a second list |
+| Retained players and their price, nationality, role, batting/bowling style | Wikipedia team and 2027 personnel pages, read on 23 December 2026 |
+| Base price of retained players | **Simulator value**: retained players have no official base price |
+| Rating | **Simulator value**, not official. Fitted from the 2027 price; players from the older list keep two thirds of their earlier rating |
 | IPL statistics | **Not bundled.** Import from a verified, licensed source via the admin panel |
 | Photos | **None bundled.** Initials avatars are generated; admins may add licensed `photoUrl` + `photoCredit` |
 
