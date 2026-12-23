@@ -1,10 +1,10 @@
 import { useState } from 'react';
 
 const ROLE_GRAD = {
-  BAT: 'from-sky-500 to-blue-700',
-  BOWL: 'from-emerald-500 to-teal-700',
-  AR: 'from-amber-400 to-orange-600',
-  WK: 'from-fuchsia-500 to-purple-700',
+  BAT: 'from-orange-500 to-orange-700',
+  BOWL: 'from-emerald-500 to-cyan-700',
+  AR: 'from-blue-400 to-blue-600',
+  WK: 'from-cyan-500 to-cyan-700',
 };
 
 /** Shows a licensed photo when an admin has provided one; otherwise a generated initials badge. */

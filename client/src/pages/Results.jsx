@@ -7,7 +7,7 @@ import Spinner from '../components/Spinner.jsx';
 import Modal from '../components/Modal.jsx';
 import { TeamComparison, TeamDashboard } from '../components/TeamPanel.jsx';
 
-const ROLE_COLOR = { BAT: 'bg-sky-400', BOWL: 'bg-emerald-400', AR: 'bg-amber-400', WK: 'bg-fuchsia-400' };
+const ROLE_COLOR = { BAT: 'bg-orange-400', BOWL: 'bg-emerald-400', AR: 'bg-blue-400', WK: 'bg-cyan-400' };
 
 export default function Results() {
   const { id } = useParams();
@@ -76,7 +76,7 @@ export default function Results() {
               <button key={r.teamId} onClick={() => setTeam(r.teamId)} className="block w-full text-left">
                 <div className="flex justify-between text-xs"><span>{r.rank}. {r.name}</span><span className="font-display">{r.strength}</span></div>
                 <div className="mt-1 h-2.5 overflow-hidden rounded-full bg-white/5">
-                  <motion.div initial={{ width: 0 }} animate={{ width: `${(r.strength / maxStrength) * 100}%` }} transition={{ duration: 0.8 }} className="h-full rounded-full" style={{ background: `linear-gradient(90deg, ${r.color}, #fbbf24)` }} />
+                  <motion.div initial={{ width: 0 }} animate={{ width: `${(r.strength / maxStrength) * 100}%` }} transition={{ duration: 0.8 }} className="h-full rounded-full" style={{ background: `linear-gradient(90deg, ${r.color}, #2464fb)` }} />
                 </div>
               </button>
             ))}

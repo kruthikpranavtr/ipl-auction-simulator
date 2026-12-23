@@ -71,8 +71,8 @@ function PlayerForm({ initial, onSaved, onCancel }) {
       <div><label className="label">Season</label><input className="input" value={f.season} onChange={set('season')} /></div>
       <div className="sm:col-span-2"><label className="label">Photo URL (licensed images only)</label><input className="input" type="url" value={f.photoUrl} onChange={set('photoUrl')} placeholder="https://…" /></div>
       <div className="sm:col-span-2"><label className="label">Photo credit / licence</label><input className="input" value={f.photoCredit} onChange={set('photoCredit')} /></div>
-      <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={f.available} onChange={set('available')} className="accent-orange-500" /> Available for auctions</label>
-      <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={f.isDemo} onChange={set('isDemo')} className="accent-orange-500" /> Demo data (unverified)</label>
+      <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={f.available} onChange={set('available')} className="accent-blue-500" /> Available for auctions</label>
+      <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={f.isDemo} onChange={set('isDemo')} className="accent-blue-500" /> Demo data (unverified)</label>
       <div className="flex justify-end gap-2 sm:col-span-2"><button type="button" className="btn-ghost" onClick={onCancel}>Cancel</button><button className="btn-primary">Save</button></div>
     </form>
   );
@@ -124,9 +124,9 @@ function PlayersAdmin() {
                 <td className="p-2">{p.nationality}</td>
                 <td className="p-2"><input type="number" min={1} aria-label="Base price" defaultValue={p.basePrice} className="input w-24 py-1" onBlur={(e) => Number(e.target.value) !== p.basePrice && patch(p, { basePrice: Number(e.target.value) })} /></td>
                 <td className="p-2"><input type="number" min={1} max={100} aria-label="Rating" defaultValue={p.rating} className="input w-20 py-1" onBlur={(e) => Number(e.target.value) !== p.rating && patch(p, { rating: Number(e.target.value) })} /></td>
-                <td className="p-2"><input type="checkbox" aria-label="Available" checked={p.available} onChange={(e) => patch(p, { available: e.target.checked })} className="accent-orange-500" /></td>
+                <td className="p-2"><input type="checkbox" aria-label="Available" checked={p.available} onChange={(e) => patch(p, { available: e.target.checked })} className="accent-blue-500" /></td>
                 <td className="whitespace-nowrap p-2 text-right">
-                  <button className="mr-2 text-xs text-sky-300 hover:underline" onClick={() => setEditing(p)}>Edit</button>
+                  <button className="mr-2 text-xs text-orange-300 hover:underline" onClick={() => setEditing(p)}>Edit</button>
                   <button className="text-xs text-red-300 hover:underline" onClick={() => remove(p)}>Delete</button>
                 </td>
               </tr>
@@ -184,7 +184,7 @@ function ImportAdmin() {
         <button className="btn-primary" disabled={!text.trim() || busy} onClick={submit}>{busy ? 'Importing…' : 'Import players'}</button>
         {result && (
           <div className="rounded-xl border border-white/10 p-3 text-sm">
-            <p><span className="text-emerald-300">{result.inserted} inserted</span> · <span className="text-sky-300">{result.updated} updated</span> · {result.unchanged} unchanged · <span className="text-red-300">{result.errors.length} errors</span></p>
+            <p><span className="text-emerald-300">{result.inserted} inserted</span> · <span className="text-orange-300">{result.updated} updated</span> · {result.unchanged} unchanged · <span className="text-red-300">{result.errors.length} errors</span></p>
             {result.errors.slice(0, 20).map((e) => <p key={e.row} className="text-xs text-red-300">Row {e.row}{e.name ? ` (${e.name})` : ''}: {e.message}</p>)}
           </div>
         )}
@@ -194,7 +194,7 @@ function ImportAdmin() {
         <p>Required: <code>name, nationality, role, basePrice, rating</code>. Role accepts BAT/BOWL/AR/WK or words like “Batter”, “Wicketkeeper”.</p>
         <p>Optional: <code>battingStyle, bowlingStyle, previousTeam, season, available, isDemo, photoUrl, photoCredit, dataSource</code>. Stats via <code>stats_matches, stats_runs, stats_strikeRate, stats_wickets, stats_economy, stats_source</code>.</p>
         <p>Rows upsert by <code>name + season</code>. Base price is in integer lakhs (₹1 Cr = 100).</p>
-        <p className="text-amber-300/90">Only import statistics and images you have the rights to use. Do not scrape unauthorised sites.</p>
+        <p className="text-blue-300/90">Only import statistics and images you have the rights to use. Do not scrape unauthorised sites.</p>
       </div>
     </div>
   );
@@ -212,7 +212,7 @@ function AuctionsAdmin() {
           {items.map((a) => (
             <tr key={a.id} className="border-t border-white/5">
               <td className="p-2">{a.name}</td><td className="p-2">{a.mode}{a.roomCode && ` · ${a.roomCode}`}</td><td className="p-2">{a.host?.name}</td><td className="p-2">{a.status}</td><td className="p-2">{a.winnerName || '—'}</td><td className="p-2 text-xs">{new Date(a.createdAt).toLocaleString()}</td>
-              <td className="p-2 text-right">{['running', 'paused', 'completed'].includes(a.status) && <Link className="text-xs text-sky-300 hover:underline" to={a.status === 'completed' ? `/results/${a.id}` : `/auction/${a.id}`}>Open</Link>}</td>
+              <td className="p-2 text-right">{['running', 'paused', 'completed'].includes(a.status) && <Link className="text-xs text-orange-300 hover:underline" to={a.status === 'completed' ? `/results/${a.id}` : `/auction/${a.id}`}>Open</Link>}</td>
             </tr>
           ))}
         </tbody>
@@ -265,7 +265,7 @@ function UsersAdmin() {
           {items.map((u) => (
             <tr key={u.id} className="border-t border-white/5">
               <td className="p-2">{u.name}{u.isGuest && <span className="ml-1 text-xs text-slate-500">guest</span>}</td><td className="p-2">{u.email || '—'}</td><td className="p-2">{u.role}</td><td className="p-2">{u.stats?.auctionsPlayed || 0} / {u.stats?.auctionsWon || 0}</td>
-              <td className="p-2 text-right">{!u.isGuest && (u.role === 'admin' ? <button className="text-xs text-red-300" onClick={() => setRole(u, 'user')}>Revoke admin</button> : <button className="text-xs text-sky-300" onClick={() => setRole(u, 'admin')}>Make admin</button>)}</td>
+              <td className="p-2 text-right">{!u.isGuest && (u.role === 'admin' ? <button className="text-xs text-red-300" onClick={() => setRole(u, 'user')}>Revoke admin</button> : <button className="text-xs text-orange-300" onClick={() => setRole(u, 'admin')}>Make admin</button>)}</td>
             </tr>
           ))}
         </tbody>

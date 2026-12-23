@@ -5,7 +5,7 @@ export default function TimerRing({ remainingMs, totalMs, size = 120, paused }) 
   const secs = Math.ceil(Math.max(0, remainingMs) / 1000);
   const danger = secs <= 3;
   const warn = secs <= 6;
-  const color = paused ? '#94a3b8' : danger ? '#ef4444' : warn ? '#f97316' : '#fbbf24';
+  const color = paused ? '#94a3b8' : danger ? '#ef4444' : warn ? '#165af9' : '#2464fb';
   return (
     <div className={`relative ${danger && !paused && secs > 0 ? 'animate-pulse' : ''}`} style={{ width: size, height: size }} role="timer" aria-label={`${secs} seconds remaining`}>
       <svg width={size} height={size} className="-rotate-90">

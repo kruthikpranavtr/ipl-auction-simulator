@@ -30,7 +30,7 @@ function ResultOverlay({ result, teams, catalog }) {
   return (
     <motion.div className="pointer-events-none absolute inset-0 z-30 grid place-items-center bg-night-950/70 backdrop-blur-[2px]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
       <motion.div initial={{ scale: 2.2, rotate: -14, opacity: 0 }} animate={{ scale: 1, rotate: -6, opacity: 1 }} transition={{ type: 'spring', stiffness: 260, damping: 16 }} className="text-center">
-        <div className={`inline-block rounded-2xl border-[6px] px-10 py-3 font-display text-7xl font-bold uppercase tracking-widest sm:text-8xl ${sold ? 'border-emerald-400 text-emerald-400 shadow-[0_0_80px_rgba(16,185,129,0.4)]' : 'border-red-500 text-red-500 shadow-[0_0_80px_rgba(239,68,68,0.35)]'}`}>
+        <div className={`inline-block rounded-2xl border-[6px] px-10 py-3 font-display text-7xl font-bold uppercase tracking-widest sm:text-8xl ${sold ? 'border-emerald-400 text-emerald-400 shadow-[0_0_80px_rgba(16,157,185,0.4)]' : 'border-red-500 text-red-500 shadow-[0_0_80px_rgba(239,68,68,0.35)]'}`}>
           {sold ? 'Sold!' : 'Unsold'}
         </div>
         <div className="mt-5 rotate-6 space-y-1">
@@ -178,14 +178,14 @@ export default function Auction() {
       <div className="border-b border-white/5 bg-night-950/70 backdrop-blur">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3">
           <div className="flex items-center gap-3">
-            <span className={`flex items-center gap-1.5 rounded-md px-2 py-1 text-[11px] font-bold uppercase tracking-wider ${completed ? 'bg-emerald-500/20 text-emerald-300' : paused ? 'bg-amber-500/20 text-amber-300' : 'bg-red-600 text-white'}`}>
+            <span className={`flex items-center gap-1.5 rounded-md px-2 py-1 text-[11px] font-bold uppercase tracking-wider ${completed ? 'bg-emerald-500/20 text-emerald-300' : paused ? 'bg-blue-500/20 text-blue-300' : 'bg-red-600 text-white'}`}>
               {!completed && !paused && <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-white" />}
               {completed ? 'Final' : paused ? 'Paused' : 'Live'}
             </span>
             <div>
               <div className="font-display text-lg uppercase leading-tight">{meta.name}</div>
               <div className="text-[11px] text-slate-400">
-                Lot {state.lotNumber} · {state.queueLength} left {state.phase === 'reauction' && <span className="ml-1 text-amber-300">· Re-auction round</span>}
+                Lot {state.lotNumber} · {state.queueLength} left {state.phase === 'reauction' && <span className="ml-1 text-blue-300">· Re-auction round</span>}
                 {meta.roomCode && <> · Room <span className="font-mono text-slate-300">{meta.roomCode}</span></>}
               </div>
             </div>
@@ -213,7 +213,7 @@ export default function Auction() {
             {paused && !overlay && (
               <div className="absolute inset-0 z-20 grid place-items-center bg-night-950/75 backdrop-blur-sm">
                 <div className="text-center">
-                  <div className="font-display text-5xl uppercase text-amber-300">Auction paused</div>
+                  <div className="font-display text-5xl uppercase text-blue-300">Auction paused</div>
                   <p className="mt-2 text-slate-400">{isHost ? 'Resume when everyone is ready.' : 'Waiting for the host to resume.'}</p>
                   {isHost && <button className="btn-primary mt-4" onClick={() => doControl('resume')}>▶ Resume</button>}
                 </div>
@@ -236,7 +236,7 @@ export default function Auction() {
                     <div className="flex flex-wrap gap-1.5">
                       <RoleBadge role={player.role} />
                       {player.overseas && <OverseasBadge />}
-                      {lot.phase === 'reauction' && <span className="chip border-amber-400/30 bg-amber-400/10 text-amber-300">Re-auction</span>}
+                      {lot.phase === 'reauction' && <span className="chip border-blue-400/30 bg-blue-400/10 text-blue-300">Re-auction</span>}
                     </div>
                     <h2 className="mt-2 font-display text-2xl font-bold uppercase leading-none sm:text-5xl">{player.name}</h2>
                     <p className="mt-2 text-xs text-slate-400 sm:text-sm">{player.nationality}<span className="hidden sm:inline"> · {player.battingStyle || '—'} · {player.bowlingStyle || '—'}</span></p>
@@ -261,7 +261,7 @@ export default function Auction() {
               <div className="relative mt-6 grid gap-4 rounded-2xl border border-white/10 bg-night-950/70 p-4 sm:grid-cols-2 sm:items-center">
                 <div>
                   <div className="text-[11px] uppercase tracking-[0.2em] text-slate-500">{lot.currentBid ? 'Current bid' : 'Opening at base price'}</div>
-                  <motion.div key={flash || 'x'} initial={{ scale: 1.25, color: '#fde68a' }} animate={{ scale: 1, color: '#fbbf24' }} className="font-display text-4xl font-bold tabular-nums sm:text-6xl">
+                  <motion.div key={flash || 'x'} initial={{ scale: 1.25, color: '#8aacfd' }} animate={{ scale: 1, color: '#2464fb' }} className="font-display text-4xl font-bold tabular-nums sm:text-6xl">
                     {formatMoney(lot.currentBid ?? lot.basePrice)}
                   </motion.div>
                 </div>
@@ -305,9 +305,9 @@ export default function Auction() {
                   <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
                     <span>
                       Your purse <span className="font-display text-base text-gold-300">{formatMoney(myTeam.purse)}</span> · Squad {myTeam.squad.length}/{state.rules.maxSquad}
-                      {myTeam.autoPilot && <span className="ml-2 chip border-sky-400/30 bg-sky-400/10 text-sky-300">Autopilot</span>}
+                      {myTeam.autoPilot && <span className="ml-2 chip border-orange-400/30 bg-orange-400/10 text-orange-300">Autopilot</span>}
                     </span>
-                    <span className={reason ? 'text-amber-300' : ''}>{lot.highestBidder === myTeamId ? 'You hold the highest bid' : reason || 'Press B or Space to bid'}</span>
+                    <span className={reason ? 'text-blue-300' : ''}>{lot.highestBidder === myTeamId ? 'You hold the highest bid' : reason || 'Press B or Space to bid'}</span>
                   </div>
                 </>
               ) : (

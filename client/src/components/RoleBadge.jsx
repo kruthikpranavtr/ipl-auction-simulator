@@ -1,10 +1,10 @@
 import { ROLE_LABELS } from '@ipl/shared';
 
 const CLS = {
-  BAT: 'border-sky-400/30 bg-sky-400/10 text-sky-300',
+  BAT: 'border-orange-400/30 bg-orange-400/10 text-orange-300',
   BOWL: 'border-emerald-400/30 bg-emerald-400/10 text-emerald-300',
-  AR: 'border-amber-400/30 bg-amber-400/10 text-amber-300',
-  WK: 'border-fuchsia-400/30 bg-fuchsia-400/10 text-fuchsia-300',
+  AR: 'border-blue-400/30 bg-blue-400/10 text-blue-300',
+  WK: 'border-cyan-400/30 bg-cyan-400/10 text-cyan-300',
 };
 
 export default function RoleBadge({ role, short }) {

@@ -127,8 +127,8 @@ export default function Setup() {
               <Field label="AI takeover grace (sec)" hint="Friends mode: autopilot after disconnect"><input type="number" className="input" min={5} max={600} value={rules.disconnectGraceSec} onChange={setRule('disconnectGraceSec')} /></Field>
             </div>
             <div className="flex flex-wrap gap-6 text-sm">
-              <label className="flex items-center gap-2"><input type="checkbox" checked={rules.reauctionUnsold} onChange={setRule('reauctionUnsold')} className="h-4 w-4 accent-orange-500" /> Re-auction unsold players</label>
-              <label className="flex items-center gap-2"><input type="checkbox" checked={rules.aiTakeoverOnDisconnect} onChange={setRule('aiTakeoverOnDisconnect')} className="h-4 w-4 accent-orange-500" /> AI autopilot for disconnected owners</label>
+              <label className="flex items-center gap-2"><input type="checkbox" checked={rules.reauctionUnsold} onChange={setRule('reauctionUnsold')} className="h-4 w-4 accent-blue-500" /> Re-auction unsold players</label>
+              <label className="flex items-center gap-2"><input type="checkbox" checked={rules.aiTakeoverOnDisconnect} onChange={setRule('aiTakeoverOnDisconnect')} className="h-4 w-4 accent-blue-500" /> AI autopilot for disconnected owners</label>
             </div>
             <div>
               <div className="label">Bid increments (₹ lakhs)</div>
