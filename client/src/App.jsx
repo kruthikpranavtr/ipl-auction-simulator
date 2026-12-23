@@ -1,5 +1,5 @@
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
-import { AnimatePresence, motion } from 'framer-motion';
+import { motion } from 'framer-motion';
 import Layout from './components/Layout.jsx';
 import RequireAuth from './components/RequireAuth.jsx';
 import Home from './pages/Home.jsx';
@@ -17,7 +17,7 @@ import Admin from './pages/Admin.jsx';
 import NotFound from './pages/NotFound.jsx';
 
 const Page = ({ children }) => (
-  <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.25 }}>
+  <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25 }}>
     {children}
   </motion.div>
 );
@@ -27,7 +27,7 @@ export default function App() {
   const fullBleed = location.pathname.startsWith('/auction/');
   return (
     <Layout fullBleed={fullBleed}>
-      <AnimatePresence mode="wait">
+      {/* No exit animation: waiting for it kept the finished auction on screen instead of its results */}
         <Routes location={location} key={location.pathname}>
           <Route path="/" element={<Page><Home /></Page>} />
           <Route path="/login" element={<Page><Login /></Page>} />
@@ -44,7 +44,6 @@ export default function App() {
           <Route path="/home" element={<Navigate to="/" replace />} />
           <Route path="*" element={<Page><NotFound /></Page>} />
         </Routes>
-      </AnimatePresence>
     </Layout>
   );
 }

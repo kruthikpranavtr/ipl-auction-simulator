@@ -1,3 +1,7 @@
+import { browserApi } from './browserServer.js';
+
+// The public GitHub Pages site is built with VITE_BROWSER_MODE=true because it has no server
+export const BROWSER_MODE = import.meta.env.VITE_BROWSER_MODE === 'true';
 const BASE = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
 const TOKEN_KEY = 'ipl_token';
 
@@ -18,6 +22,9 @@ export class ApiError extends Error {
 }
 
 export async function api(path, { method = 'GET', body, query } = {}) {
+  if (BROWSER_MODE) {
+    return browserApi(path, { method, body, query }).catch((e) => { throw new ApiError(e.status || 500, e.message, e.code); });
+  }
   const url = new URL(`${BASE}/api${path}`, window.location.origin);
   if (query) Object.entries(query).forEach(([k, v]) => v !== undefined && v !== '' && v !== null && url.searchParams.set(k, v));
   const headers = { Accept: 'application/json' };

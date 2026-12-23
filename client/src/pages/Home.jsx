@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { formatMoney } from '@ipl/shared';
-import { api } from '../lib/api.js';
+import { api, BROWSER_MODE } from '../lib/api.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import PlayerAvatar from '../components/PlayerAvatar.jsx';
 
@@ -13,7 +13,7 @@ const tiles = [
   { to: '/players', title: 'Player Database', text: 'Search and filter every player in the auction pool.', icon: '📋' },
   { to: '/history', title: 'Previous Results', text: 'Revisit finished auctions, rankings and squads.', icon: '🏆' },
   { to: '/how-to-play', title: 'How to Play', text: 'Purses, increments, squad rules and strategy tips.', icon: '📖' },
-];
+].filter((t) => !BROWSER_MODE || !['/new?mode=friends', '/join'].includes(t.to)); // friends need the server
 
 export default function Home() {
   const { user } = useAuth();
@@ -34,11 +34,11 @@ export default function Home() {
             Build your<br /><span className="text-gold-grad">dream XI</span>
           </motion.h1>
           <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.15 }} className="mx-auto mt-6 max-w-2xl text-base text-slate-300 sm:text-lg">
-            Ten franchises. One purse each. Every bid against the clock. Run a T20 player auction against smart AI owners or your friends — in real time.
+            Ten franchises. One purse each. Every bid against the clock. {BROWSER_MODE ? 'Run a T20 player auction against smart AI owners, right here in your browser.' : 'Run a T20 player auction against smart AI owners or your friends — in real time.'}
           </motion.p>
           <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 }} className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <Link to="/new" className="btn-primary px-8 py-3.5 text-base">Start New Auction</Link>
-            <Link to="/join" className="btn-ghost px-8 py-3.5 text-base">Join with Code</Link>
+            {!BROWSER_MODE && <Link to="/join" className="btn-ghost px-8 py-3.5 text-base">Join with Code</Link>}
           </motion.div>
           <div className="mx-auto mt-12 grid max-w-3xl grid-cols-3 gap-3 text-left">
             {[['10', 'Franchises'], [formatMoney(10000), 'Default purse'], ['3', 'AI difficulty levels']].map(([v, l]) => (

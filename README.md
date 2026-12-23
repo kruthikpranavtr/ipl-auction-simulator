@@ -4,6 +4,8 @@ A full-stack, real-time cricket player auction game. Act as a franchise owner, b
 nine AI owners (Solo) or your friends (Friends mode, room codes over Socket.IO), and build the
 strongest balanced squad within your purse.
 
+**Play it:** https://kruthikpranavtr.github.io/ipl-auction-simulator/ (Solo mode against AI teams, runs fully in your browser). Friends mode, accounts and the admin panel need the server.
+
 > Fan-made project. Not affiliated with the IPL, BCCI or any franchise. Team names in the app are fictional.
 
 ## Features

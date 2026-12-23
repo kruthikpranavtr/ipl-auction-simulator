@@ -204,7 +204,7 @@ export default function Auction() {
         </div>
       </div>
 
-      <div className="mx-auto grid max-w-7xl gap-4 px-4 pt-5 lg:grid-cols-[1fr_340px]">
+      <div className="mx-auto grid max-w-7xl gap-4 grid-cols-[minmax(0,1fr)] px-4 pt-5 lg:grid-cols-[minmax(0,1fr)_340px]">
         {/* stage */}
         <div className="space-y-4">
           <div className="panel-hi relative overflow-hidden p-5 sm:p-7">

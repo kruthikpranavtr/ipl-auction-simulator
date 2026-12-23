@@ -1,11 +1,13 @@
 import { io } from 'socket.io-client';
-import { SOCKET_URL, getToken } from './api.js';
+import { BROWSER_MODE, SOCKET_URL, getToken } from './api.js';
+import { ask, browserSocket } from './browserServer.js';
 
 let socket = null;
 let socketToken = null;
 
 /** Single shared, authenticated socket. Re-created when the auth token changes. */
 export function getSocket() {
+  if (BROWSER_MODE) return browserSocket;
   const token = getToken();
   if (socket && socketToken === token) return socket;
   if (socket) socket.disconnect();
@@ -21,6 +23,7 @@ export function getSocket() {
 }
 
 export function emitAck(event, payload, timeout = 8000) {
+  if (BROWSER_MODE) return ask(event, payload);
   const s = getSocket();
   return new Promise((resolve) => {
     s.timeout(timeout).emit(event, payload, (err, res) => {
