@@ -303,7 +303,7 @@ export default function Auction() {
                           key={amt}
                           disabled={!c.ok || busy || paused}
                           onClick={() => placeBid(amt)}
-                          className={i === 0 ? `btn-primary flex-1 py-3 text-base sm:py-4 sm:text-lg ${c.ok && !paused ? 'pulse-gold' : ''}` : `btn-ghost py-3 sm:py-4 ${i === 2 ? 'hidden sm:inline-flex' : ''}`}
+                          className={i === 0 ? `btn-primary w-full whitespace-nowrap py-3 text-base sm:w-auto sm:flex-1 sm:py-4 sm:text-lg ${c.ok && !paused ? 'pulse-gold' : ''}` : `btn-ghost flex-1 whitespace-nowrap py-3 sm:flex-none sm:py-4 ${i === 2 ? 'hidden sm:inline-flex' : ''}`}
                           title={c.ok ? '' : ERR_MESSAGES[c.error]}
                         >
                           {i === 0 ? '🔨 BID ' : '+ '}
@@ -311,14 +311,14 @@ export default function Auction() {
                         </button>
                       );
                     })}
-                    {solo && !paused && <button className="btn-ghost py-3 sm:py-4" onClick={() => doControl('skip')} title="The other teams finish the bidding at once">Skip ⏩</button>}
+                    {solo && !paused && <button className="btn-ghost flex-1 whitespace-nowrap py-3 sm:flex-none sm:py-4" onClick={() => doControl('skip')} title="The other teams finish the bidding at once">Skip ⏩</button>}
                   </div>
                   <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
                     <span>
                       Your purse <span className="font-display text-base text-gold-300">{formatMoney(myTeam.purse)}</span> · Squad {myTeam.squad.length}/{state.rules.maxSquad}
                       {myTeam.autoPilot && <span className="ml-2 chip border-orange-400/30 bg-orange-400/10 text-orange-300">Autopilot</span>}
                     </span>
-                    <span className={reason ? 'text-blue-300' : ''}>{lot.highestBidder === myTeamId ? 'You hold the highest bid' : reason || 'Press B or Space to bid'}</span>
+                    <span className={reason ? 'text-blue-300' : ''}>{lot.highestBidder === myTeamId ? 'You hold the highest bid' : reason || <span className="hidden sm:inline">Press B or Space to bid</span>}</span>
                   </div>
                 </>
               ) : (
