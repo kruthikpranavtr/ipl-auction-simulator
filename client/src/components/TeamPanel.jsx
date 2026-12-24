@@ -37,7 +37,7 @@ export function TeamDashboard({ team, players, rules }) {
         {ROLES.map((r) => (
           <div key={r} className={`rounded-xl border p-2 text-center ${st.counts[r] >= (rules.roleMin[r] || 0) ? 'border-emerald-500/30 bg-emerald-500/5' : 'border-red-500/30 bg-red-500/5'}`}>
             <div className="font-display text-xl">{st.counts[r]}<span className="text-sm text-slate-500">/{rules.roleMin[r]}</span></div>
-            <div className="text-[10px] uppercase text-slate-400">{ROLE_LABELS[r]}</div>
+            <div className="text-[10px] uppercase text-slate-400">{r === 'WK' ? 'Keeper' : ROLE_LABELS[r]}</div>
           </div>
         ))}
       </div>

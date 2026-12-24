@@ -73,8 +73,6 @@ export default function Auction() {
     if (!event) return;
     if (event.type === 'sold' || event.type === 'unsold') {
       setOverlay(event);
-      const t = setTimeout(() => setOverlay(null), 2600);
-      return () => clearTimeout(t);
     }
     if (event.type === 'bid') {
       setFlash(event.key);
@@ -84,6 +82,15 @@ export default function Auction() {
     }
     if (event.type === 'completed') toast('Auction complete! 🏆', 'success');
   }, [event, myTeamId, toast]);
+
+  // The "SOLD" stamp goes away by itself, and at once when the next player is up
+  useEffect(() => {
+    if (!overlay) return undefined;
+    const t = setTimeout(() => setOverlay(null), 2600);
+    return () => clearTimeout(t);
+  }, [overlay]);
+  const lotNumber = state?.lot?.number;
+  useEffect(() => { if (lotNumber) setOverlay(null); }, [lotNumber]);
 
   const now = serverNow();
   void tick;

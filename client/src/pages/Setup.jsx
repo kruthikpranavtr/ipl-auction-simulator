@@ -175,8 +175,8 @@ export default function Setup() {
           {teams.slice(0, teamCount).map((t, i) => (
             <div key={i} className={`flex flex-wrap items-center gap-2 rounded-xl border p-3 ${mode === 'solo' && userTeamIndex === i ? 'border-gold-400/60 bg-gold-400/5' : 'border-white/5 bg-white/[0.02]'}`}>
               <input type="color" aria-label="Team colour" value={t.color} onChange={setTeam(i, 'color')} className="h-9 w-9 cursor-pointer rounded-lg border-0 bg-transparent" />
-              <input aria-label="Team name" className="input min-w-0 flex-1" value={t.name} onChange={setTeam(i, 'name')} maxLength={40} required minLength={2} />
-              <input aria-label="Short name" className="input w-20 uppercase" value={t.shortName} onChange={setTeam(i, 'shortName')} maxLength={5} minLength={2} required />
+              <input aria-label="Team name" className="input min-w-0 flex-1 basis-48 sm:basis-0" value={t.name} onChange={setTeam(i, 'name')} maxLength={40} required minLength={2} />
+              <input aria-label="Short name" className="input w-20 flex-1 uppercase sm:flex-none" value={t.shortName} onChange={setTeam(i, 'shortName')} maxLength={5} minLength={2} required />
               {mode === 'solo' ? (
                 <button type="button" onClick={() => setUserTeam(i)} className={`rounded-lg px-3 py-2 text-xs font-semibold ${userTeamIndex === i ? 'bg-gold-400 text-night-950' : 'border border-white/10 text-slate-300'}`}>{userTeamIndex === i ? 'YOUR TEAM' : 'Pick'}</button>
               ) : (
