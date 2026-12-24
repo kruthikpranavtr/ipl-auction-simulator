@@ -6,7 +6,7 @@
  */
 import {
   AUCTION_STATUS, ERR, ERR_MESSAGES, closeLot, completeAuction, computeResults, nominatePlayer,
-  openNextLot, pauseAuction, pickAiBid, placeBid, publicState, resumeAuction, startAuction, aiTeams,
+  openNextLot, pauseAuction, pickAiBid, placeBid, playOut, publicState, resumeAuction, skipLot, startAuction, aiTeams,
 } from '@ipl/shared';
 import { Auction, AuctionEvent, AuctionRoom, Bid, GameResult, Squad, Team, User } from '../models/index.js';
 import { buildEngineState } from './auctionService.js';
@@ -137,10 +137,14 @@ export class AuctionRuntime {
     const s = this.state;
     if (s.status !== AUCTION_STATUS.RUNNING || !s.lot) return;
     if (Date.now() < s.lot.endsAt) return this.schedule();
-    const lotNumber = s.lot.number;
-    const { result } = closeLot(s, Date.now());
+    this.lotClosed(closeLot(s, Date.now()).result);
+    this.afterChange({ persistNow: true });
+  }
+
+  /** Mirrors a finished lot into the database and tells the clients */
+  lotClosed(result, quiet = false) {
     if (result.type === 'sold') {
-      const { teamId, playerId, price, phase } = result;
+      const { teamId, playerId, price, phase, lotNumber } = result;
       this.enqueue(async () => {
         const res = await Team.updateOne({ _id: teamId, purse: { $gte: price } }, { $inc: { purse: -price, squadCount: 1 } });
         if (res.modifiedCount !== 1) console.error(`[auction ${this.id}] purse update rejected for team ${teamId}`);
@@ -148,8 +152,36 @@ export class AuctionRuntime {
       });
     }
     this.logEvent(result.type, result);
-    this.emitEvent(result.type, result);
+    if (!quiet) this.emitEvent(result.type, result);
+  }
+
+  saveBid(bid, lot, byUserId = null) {
+    this.enqueue(() =>
+      Bid.create({ auction: this.id, team: bid.teamId, player: lot.playerId, lotNumber: lot.number, amount: bid.amount, byUser: byUserId, isAI: bid.isAI, at: new Date(bid.at) }),
+    );
+  }
+
+  /** Solo mode: the other teams finish the bidding for this player at once */
+  skip() {
+    if (this.meta.mode !== 'solo') return { ok: false, error: 'Only in Solo mode' };
+    const r = skipLot(this.state, Date.now(), { onBid: (bid, lot) => this.saveBid(bid, lot) });
+    if (!r.ok) return { ...r, message: ERR_MESSAGES[r.error] || r.error };
+    this.lotClosed(r.result);
     this.afterChange({ persistNow: true });
+    return { ok: true };
+  }
+
+  /** Solo mode: the AI finishes the whole auction, also for the owner's team */
+  playOut() {
+    if (this.meta.mode !== 'solo') return { ok: false, error: 'Only in Solo mode' };
+    const r = playOut(this.state, Date.now(), {
+      onBid: (bid, lot) => this.saveBid(bid, lot),
+      onLot: (lot) => this.logEvent('lot', { playerId: lot.playerId, number: lot.number, basePrice: lot.basePrice, phase: lot.phase }),
+      onClosed: (result) => this.lotClosed(result, true),
+    });
+    if (!r.ok) return { ...r, message: ERR_MESSAGES[r.error] || r.error };
+    this.finalize();
+    return { ok: true };
   }
 
   onNextLot() {
@@ -167,10 +199,7 @@ export class AuctionRuntime {
     const r = placeBid(this.state, teamId, amount, Date.now(), meta);
     if (!r.ok) return { ok: false, error: r.error, message: ERR_MESSAGES[r.error] || r.error, minNext: r.minNext };
     const lot = this.state.lot;
-    const at = new Date(r.bid.at);
-    this.enqueue(() =>
-      Bid.create({ auction: this.id, team: teamId, player: lot.playerId, lotNumber: lot.number, amount, byUser: meta.byUserId || null, isAI: Boolean(meta.isAI), at }),
-    );
+    this.saveBid(r.bid, lot, meta.byUserId || null);
     this.emitEvent('bid', { teamId, amount, playerId: lot.playerId, lotNumber: lot.number, isAI: Boolean(meta.isAI) });
     this.afterChange({ persistNow: true });
     return { ok: true, amount, teamId };

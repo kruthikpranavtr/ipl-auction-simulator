@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   normalizeRules, createAuctionState, startAuction, placeBid, closeLot, openNextLot, pauseAuction,
-  resumeAuction, minNextBid, maxBidFor, ERR, pickAiBid, computeResults, formatMoney, getIncrement,
+  resumeAuction, minNextBid, maxBidFor, ERR, pickAiBid, computeResults, formatMoney, getIncrement, skipLot, playOut,
 } from '../src/index.js';
 
 const T0 = 1_000_000;
@@ -177,4 +177,37 @@ test('full AI-only simulation: no team exceeds budget, no duplicate purchases, r
   assert.equal(res.rankings.length, 10);
   assert.ok(res.playersSold > 50, `only ${res.playersSold} sold`);
   assert.ok(res.highestPriced.price >= res.lowestPriced.price);
+});
+
+test('skip: the other teams finish the bidding, the owner who skipped does not bid', () => {
+  const teams = mkTeams(4);
+  teams[0].ownerType = 'human';
+  const s = createAuctionState({ rules: normalizeRules({ playerOrder: 'rating' }), teams, players: mkPlayers(60) });
+  assert.equal(skipLot(s, T0).ok, false);
+  startAuction(s, T0);
+  const bids = [];
+  const { ok, result } = skipLot(s, T0 + 100, { onBid: (b) => bids.push(b) });
+  assert.ok(ok && result.type === 'sold');
+  assert.equal(bids.length, result.bids);
+  assert.ok(bids.every((b) => b.teamId !== 't0'));
+  assert.equal(s.lot, null);
+  // a player the owner leads can still be won
+  openNextLot(s, T0 + 5000);
+  placeBid(s, 't0', s.lot.basePrice * 1 + 0, T0 + 5001);
+  assert.equal(pauseAuction(s, T0 + 5002).ok, true);
+  assert.equal(skipLot(s, T0 + 5003).ok, false);
+});
+
+test('finish with AI: the auction ends, every squad and purse is valid', () => {
+  const teams = mkTeams(8);
+  teams[3].ownerType = 'human';
+  const rules = normalizeRules({ playerOrder: 'sets' });
+  const s = createAuctionState({ rules, teams, players: mkPlayers(130) });
+  startAuction(s, T0);
+  const lots = [];
+  assert.ok(playOut(s, T0 + 100, { onClosed: (r) => lots.push(r) }).ok);
+  assert.equal(s.status, 'completed');
+  assert.equal(lots.filter((r) => r.type === 'sold').length, s.sold.length);
+  assert.ok(s.teams.t3.squad.length >= rules.minSquad, `${s.teams.t3.squad.length} players`);
+  for (const t of Object.values(s.teams)) assert.ok(t.purse >= 0 && t.squad.length <= rules.maxSquad);
 });

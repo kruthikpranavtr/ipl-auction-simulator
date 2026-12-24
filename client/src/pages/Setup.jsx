@@ -12,6 +12,13 @@ const Field = ({ label, hint, children }) => (
   </label>
 );
 
+// How long an auction takes. The numbers can still be changed below.
+const LENGTHS = {
+  short: { label: 'Short', hint: '4 teams, 60 players', rules: { teamCount: 4, poolSize: 60, bidTimerSec: 10, bidResetSec: 6, intermissionSec: 2 } },
+  normal: { label: 'Normal', hint: '8 teams, 120 players', rules: { teamCount: 8, poolSize: 120, bidTimerSec: 12, bidResetSec: 8, intermissionSec: 2 } },
+  full: { label: 'Full', hint: '10 teams, all players', rules: { teamCount: 10, poolSize: 0, bidTimerSec: 15, bidResetSec: 10, intermissionSec: 3 } },
+};
+
 export default function Setup() {
   const [params] = useSearchParams();
   const { user } = useAuth();
@@ -29,6 +36,7 @@ export default function Setup() {
   const setRule = (k, num = true) => (e) => setRules((r) => ({ ...r, [k]: e.target.type === 'checkbox' ? e.target.checked : num ? Number(e.target.value) : e.target.value }));
   const setTeam = (i, k) => (e) => setTeams((ts) => ts.map((t, j) => (j === i ? { ...t, [k]: k === 'shortName' ? e.target.value.toUpperCase() : e.target.value } : t)));
   const teamCount = rules.teamCount;
+  const length = Object.keys(LENGTHS).find((k) => Object.entries(LENGTHS[k].rules).every(([rule, v]) => rules[rule] === v));
 
   const submit = async (e) => {
     e.preventDefault();
@@ -73,6 +81,17 @@ export default function Setup() {
 
       <section className="panel grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-4">
         <div className="sm:col-span-2"><Field label="Auction name"><input className="input" value={name} onChange={(e) => setName(e.target.value)} minLength={2} maxLength={60} required /></Field></div>
+        <div className="sm:col-span-2">
+          <span className="label">Length</span>
+          <div className="grid grid-cols-3 gap-2" role="group" aria-label="Length">
+            {Object.entries(LENGTHS).map(([k, l]) => (
+              <button type="button" key={k} aria-pressed={length === k} onClick={() => { setRules((r) => ({ ...r, ...l.rules })); setUserTeam((i) => Math.min(i, l.rules.teamCount - 1)); }} className={`rounded-xl border px-2 py-2 text-left transition ${length === k ? 'border-gold-400 bg-gold-400/10' : 'border-white/10 bg-white/[0.02] hover:bg-white/[0.06]'}`}>
+                <span className="block font-display text-base uppercase">{l.label}</span>
+                <span className="block text-[11px] text-slate-400">{l.hint}</span>
+              </button>
+            ))}
+          </div>
+        </div>
         <Field label="AI difficulty">
           <select className="input" value={aiDifficulty} onChange={(e) => setAi(e.target.value)}>
             <option value="easy">Easy — conservative</option>

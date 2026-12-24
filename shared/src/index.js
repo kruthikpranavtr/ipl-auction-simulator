@@ -4,3 +4,4 @@ export * from './rules.js';
 export * from './engine.js';
 export * from './ai.js';
 export * from './stats.js';
+export * from './fastForward.js';

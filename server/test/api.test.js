@@ -166,6 +166,28 @@ test('solo: create auction with 10 teams, AI bids, valid/invalid bids, purse + s
   assert.equal(await Squad.countDocuments({ auction: id }), sold);
 });
 
+test('solo: skip a player and let the AI finish; friends mode refuses both', async () => {
+  const me = await guest('Fast Fara');
+  const auth = { Authorization: `Bearer ${me.token}` };
+  const created = await request(app).post('/api/auctions').set(auth)
+    .send({ name: 'Fast', mode: 'solo', rules: { teamCount: 3, poolSize: 24, minSquad: 3, maxSquad: 6, roleMin: { BAT: 1, BOWL: 1, AR: 0, WK: 0 } } }).expect(201);
+  const id = created.body.auction.id;
+  await request(app).post(`/api/auctions/${id}/start`).set(auth).expect(200);
+  const rt = await auctionManager.get(id);
+  assert.ok(rt.skip().ok);
+  assert.equal(rt.state.lot, null);
+  assert.equal(rt.state.lastResult.lotNumber, 1);
+  rt.meta.mode = 'friends';
+  assert.equal(rt.playOut().ok, false);
+  rt.onNextLot();
+  assert.equal(rt.skip().ok, false);
+  rt.meta.mode = 'solo';
+  assert.ok(rt.playOut().ok);
+  await until(async () => (await GameResult.countDocuments({ auction: id })) === 1);
+  assert.equal(await Squad.countDocuments({ auction: id }), rt.state.sold.length);
+  for (const teamId of rt.state.teamOrder) assert.equal((await Team.findById(teamId)).purse, rt.state.teams[teamId].purse);
+});
+
 test('multiplayer: room code join, team claim, sync bidding, simultaneous bids, reconnection', async () => {
   const host = await guest('Host Hari');
   const friend = await guest('Friend Fatima');

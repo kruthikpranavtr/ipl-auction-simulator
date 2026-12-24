@@ -42,7 +42,7 @@ returning `{ ok: true, ... }` or `{ ok: false, error, message }`.
 | `room:leave` | `{ code }` |
 | `auction:join` | `{ auctionId }` → `{ meta, myTeamId, isHost, state, catalog, online }` |
 | `auction:bid` | `{ auctionId, amount }` |
-| `auction:control` (host) | `{ auctionId, action: 'start'|'pause'|'resume'|'end'|'nominate', playerId? }` |
+| `auction:control` (host) | `{ auctionId, action: 'start'|'pause'|'resume'|'end'|'nominate'|'skip'|'playout', playerId? }` |
 
 | Server → client | |
 |---|---|

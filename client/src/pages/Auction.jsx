@@ -88,6 +88,7 @@ export default function Auction() {
   const now = serverNow();
   void tick;
   const lot = state?.lot;
+  const solo = isHost && meta?.mode === 'solo';
   const player = lot && catalog ? catalog[lot.playerId] : null;
   const teams = state?.teams;
   const myTeam = myTeamId && teams ? teams[myTeamId] : null;
@@ -121,7 +122,8 @@ export default function Auction() {
   // keyboard: B or Space = minimum bid
   useEffect(() => {
     const onKey = (e) => {
-      if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+      if (e.repeat || ['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName)) return;
+      if (e.code === 'Space' && e.target.tagName === 'BUTTON') return; // Space presses the focused button
       if ((e.code === 'Space' || e.key === 'b') && bidOptions[0] && primaryCheck.ok) {
         e.preventDefault();
         placeBid(bidOptions[0]);
@@ -196,6 +198,7 @@ export default function Auction() {
             {isHost && !completed && (
               <>
                 {paused ? <button className="btn-primary px-3 py-1.5 text-xs" onClick={() => doControl('resume')}>▶ Resume</button> : <button className="btn-ghost px-3 py-1.5 text-xs" onClick={() => doControl('pause')}>⏸ Pause</button>}
+                {solo && !paused && <button className="btn-ghost px-3 py-1.5 text-xs" onClick={() => window.confirm('Let the AI finish the auction? It also bids for your team, and all remaining players are sold at once.') && doControl('playout')}>⏭ Finish with AI</button>}
                 <button className="btn-danger px-3 py-1.5 text-xs" onClick={() => window.confirm('End the auction now? Remaining players will not be auctioned.') && doControl('end')}>End</button>
               </>
             )}
@@ -301,6 +304,7 @@ export default function Auction() {
                         </button>
                       );
                     })}
+                    {solo && !paused && <button className="btn-ghost py-3 sm:py-4" onClick={() => doControl('skip')} title="The other teams finish the bidding at once">Skip ⏩</button>}
                   </div>
                   <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
                     <span>

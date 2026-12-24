@@ -5,7 +5,7 @@
  */
 import {
   AUCTION_STATUS, DEFAULT_TEAMS, ERR_MESSAGES, aiTeams, closeLot, completeAuction, computeResults, computeTeamStats, createAuctionState,
-  nominatePlayer, normalizeRules, openNextLot, pauseAuction, pickAiBid, placeBid, publicState, resumeAuction, startAuction,
+  nominatePlayer, normalizeRules, openNextLot, pauseAuction, pickAiBid, placeBid, playOut, publicState, resumeAuction, skipLot, startAuction,
 } from '@ipl/shared';
 import csv from '../../../scripts/data/players-ipl2027.csv?raw';
 
@@ -156,6 +156,8 @@ const CONTROL = {
   },
   pause: (a) => { const r = pauseAuction(a.state, Date.now()); if (r.ok) event('paused'); return r; },
   resume: (a) => { const r = resumeAuction(a.state, Date.now()); if (r.ok) event('resumed'); return r; },
+  skip: (a) => { const r = skipLot(a.state, Date.now()); if (r.ok) event(r.result.type, r.result); return r; },
+  playout: (a) => { const r = playOut(a.state, Date.now()); if (r.ok) finish(a); return r; },
   nominate: (a, { playerId }) => nominatePlayer(a.state, String(playerId)),
 };
 
@@ -181,7 +183,7 @@ export async function ask(name, { auctionId, amount, action, ...rest } = {}) {
     return { ok: true };
   }
   const r = CONTROL[action]?.(a, rest) || { ok: false, error: 'Unknown action' };
-  if (r.ok) changed(a);
+  if (r.ok && action !== 'playout') changed(a);
   return r.ok ? { ok: true } : { ok: false, error: r.error, message: ERR_MESSAGES[r.error] || r.error };
 }
 

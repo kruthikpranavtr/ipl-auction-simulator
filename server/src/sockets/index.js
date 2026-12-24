@@ -102,7 +102,7 @@ export function createSocketServer(httpServer) {
       }
       const rt = await auctionManager.get(auction._id);
       if (!rt) throw Object.assign(new Error('Auction has not started'), { status: 409 });
-      const r = action === 'pause' ? rt.pause() : action === 'resume' ? rt.resume() : action === 'end' ? rt.end() : action === 'nominate' ? rt.nominate(playerId) : { ok: false, error: 'Unknown action' };
+      const r = action === 'pause' ? rt.pause() : action === 'resume' ? rt.resume() : action === 'end' ? rt.end() : action === 'nominate' ? rt.nominate(playerId) : action === 'skip' ? rt.skip() : action === 'playout' ? rt.playOut() : { ok: false, error: 'Unknown action' };
       if (!r.ok) throw Object.assign(new Error(r.message || r.error), { status: 409, code: r.error });
       return {};
     }));
