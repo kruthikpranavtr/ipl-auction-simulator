@@ -162,7 +162,7 @@ export default function Auction() {
         <div className="panel max-w-lg p-8 text-center">
           <div className="chip mx-auto border-gold-400/40 bg-gold-400/10 text-gold-300">{meta.mode === 'solo' ? 'Solo vs AI' : 'Friends'}</div>
           <h1 className="mt-3 font-display text-4xl uppercase">{meta.name}</h1>
-          <p className="mt-2 text-slate-400">{isHost ? 'Your franchise is ready. Nine rival owners are waiting with their paddles.' : 'Waiting for the host to start the auction…'}</p>
+          <p className="mt-2 text-slate-400">{isHost ? 'Your franchise is ready. Your rival owners are waiting with their paddles.' : 'Waiting for the host to start the auction…'}</p>
           {isHost ? (
             <button className="btn-primary mt-6 px-10 py-3.5 text-lg" onClick={() => doControl('start')}>🔨 Start auction</button>
           ) : (

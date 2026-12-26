@@ -7,7 +7,7 @@ import { useAuth } from '../context/AuthContext.jsx';
 import PlayerAvatar from '../components/PlayerAvatar.jsx';
 
 const tiles = [
-  { to: '/new?mode=solo', title: 'Solo Mode', text: 'You vs nine AI franchises. Easy, medium or ruthless hard AI.', icon: '🎯' },
+  { to: '/new?mode=solo', title: 'Solo Mode', text: 'You against up to nine AI franchises. Easy, medium or ruthless hard AI.', icon: '🎯' },
   { to: '/new?mode=friends', title: 'Friends Mode', text: 'Create a room, share the code, bid live against your mates.', icon: '👥' },
   { to: '/join', title: 'Join a Room', text: 'Got a 6-letter code? Jump straight into the lobby.', icon: '🔑' },
   { to: '/players', title: 'Player Database', text: 'Search and filter every player in the auction pool.', icon: '📋' },
