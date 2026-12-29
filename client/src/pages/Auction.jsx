@@ -13,6 +13,8 @@ import Spinner from '../components/Spinner.jsx';
 import { useTeamColours } from '../lib/useTeamColours.js';
 import TeamCrest from '../components/TeamCrest.jsx';
 import { hammer, tick as tickSound } from '../lib/sound.js';
+import AuctionDesk from '../components/AuctionDesk.jsx';
+import RetentionDesk, { KeptPlayers } from '../components/RetentionDesk.jsx';
 import { Confetti, TeamIntro } from '../components/Celebration.jsx';
 import { TeamComparison, TeamDashboard } from '../components/TeamPanel.jsx';
 
@@ -65,7 +67,7 @@ export default function Auction() {
   const { id } = useParams();
   const nav = useNavigate();
   const toast = useToast();
-  const { meta, state, catalog, myTeamId, isHost, online, connected, error, event, bid, control, serverNow } = useAuction(id);
+  const { meta, state, catalog, myTeamId, isHost, online, connected, error, event, bid, retain, control, serverNow } = useAuction(id);
   const tick = useTicker(100);
   const [overlay, setOverlay] = useState(null);
   const [tab, setTab] = useState('squad');
@@ -75,6 +77,7 @@ export default function Auction() {
   const [ask, setAsk] = useState(null);
   const [busy, setBusy] = useState(false);
   const [flash, setFlash] = useState(null);
+  const [keptOpen, setKeptOpen] = useState(false);
   const [won, setWon] = useState(null);
   const [intro, setIntro] = useState(null);
   const [nomQuery, setNomQuery] = useState('');
@@ -112,6 +115,8 @@ export default function Auction() {
     const t = setTimeout(() => setOverlay(null), 2600);
     return () => clearTimeout(t);
   }, [overlay]);
+  const started = Boolean(state);
+  useEffect(() => { if (started) window.scrollTo(0, 0); }, [started]); // the retention list can be long
   const lotNumber = state?.lot?.number;
   useEffect(() => { if (lotNumber) setOverlay(null); }, [lotNumber]);
 
@@ -191,6 +196,7 @@ export default function Auction() {
   if (!meta) return <div className="grid min-h-[60vh] place-items-center"><Spinner label="Connecting to the auction floor…" /></div>;
 
   // ---------- pre-start ----------
+  if (!state && meta.retention) return <RetentionDesk key={meta.id} meta={meta} myTeamId={myTeamId} isHost={isHost} retain={retain} start={() => doControl('start')} />;
   if (!state) {
     return (
       <div className="stadium-lights grid min-h-[calc(100vh-4rem)] place-items-center px-4">
@@ -211,6 +217,8 @@ export default function Auction() {
 
   const completed = state.status === 'completed';
   const paused = state.status === 'paused';
+  const desk = isHost && meta.hostOnly;
+  const anyKept = meta.format === 'mega' && state.teamOrder.some((t) => teams[t].squad.some((x) => x.retained));
   const nextPlayer = state.upcoming?.[0] && catalog?.[state.upcoming[0]];
   const recentSales = state.sold.slice(-12).reverse();
   const bids = lot ? [...lot.bids].reverse() : [];
@@ -243,6 +251,7 @@ export default function Auction() {
             {!connected && <span className="text-xs text-red-300">Reconnecting…</span>}
             <button className="btn-ghost min-h-10 px-2.5 py-1.5 text-xs sm:px-3" onClick={() => setSound(!sound)} aria-pressed={sound}>{sound ? 'Sound on' : 'Sound off'}</button>
             <button className="btn-ghost min-h-10 px-2.5 py-1.5 text-xs sm:px-3" onClick={() => setCompareOpen(true)}>Compare</button>
+            {anyKept && <button className="btn-ghost min-h-10 px-2.5 py-1.5 text-xs sm:px-3" onClick={() => setKeptOpen(true)}>Retentions</button>}
             {isHost && !completed && (
               <>
                 {paused ? <button className="btn-primary min-h-10 px-3 py-1.5 text-xs" onClick={() => doControl('resume')}>Resume</button> : <button className="btn-ghost min-h-10 px-2.5 py-1.5 text-xs sm:px-3" onClick={() => doControl('pause')}>Pause</button>}
@@ -302,8 +311,8 @@ export default function Auction() {
               </AnimatePresence>
             ) : (
               <div className="py-12 text-center">
-                <div className="font-display text-2xl uppercase text-slate-400">Next player coming up…</div>
-                {nextPlayer && <div className="mt-2 text-lg">{nextPlayer.name}</div>}
+                <div className="font-display text-2xl text-slate-300">{desk ? 'Bring in the next player' : state.rules.hostPicks ? 'The host is choosing the next player' : 'Next player coming up'}</div>
+                {nextPlayer && !state.rules.hostPicks && <div className="mt-2 text-lg">{nextPlayer.name}</div>}
               </div>
             )}
 
@@ -332,7 +341,8 @@ export default function Auction() {
           </div>
 
           {/* bid controls */}
-          {lot && !completed && (
+          {desk && !completed && catalog && <AuctionDesk state={state} catalog={catalog} control={doControl} />}
+          {!desk && lot && !completed && (
             <div className="panel sticky bottom-[88px] z-20 p-3 sm:p-4 lg:static">
               {myTeam ? (
                 <>
@@ -398,13 +408,13 @@ export default function Auction() {
 
         {/* side panel */}
         <aside className="panel h-fit p-4">
-          <div className="mb-3 grid grid-cols-3 gap-1 rounded-xl bg-night-950 p-1 text-xs">
-            {[['squad', 'My squad'], ['sales', 'Sales'], ['next', isHost ? 'Queue' : 'Up next']].map(([k, l]) => (
-              <button key={k} onClick={() => setTab(k)} className={`rounded-lg py-1.5 font-semibold ${tab === k ? 'bg-night-700 text-white' : 'text-slate-400'}`}>{l}</button>
+          <div className="mb-3 grid auto-cols-fr grid-flow-col gap-1 rounded-xl bg-night-950 p-1 text-xs">
+            {[['squad', 'My squad'], ['sales', 'Sales'], ['next', isHost ? 'Queue' : 'Up next']].filter(([k]) => !desk || k === 'sales').map(([k, l]) => (
+              <button key={k} onClick={() => setTab(k)} className={`rounded-lg py-1.5 font-semibold ${tab === k || desk ? 'bg-night-700 text-white' : 'text-slate-400'}`}>{l}</button>
             ))}
           </div>
-          {tab === 'squad' && (myTeam && catalog ? <TeamDashboard team={myTeam} players={catalog} rules={state.rules} /> : <p className="p-4 text-sm text-slate-500">You are spectating.</p>)}
-          {tab === 'sales' && (
+          {tab === 'squad' && !desk && (myTeam && catalog ? <TeamDashboard team={myTeam} players={catalog} rules={state.rules} /> : <p className="p-4 text-sm text-slate-500">You are spectating.</p>)}
+          {(tab === 'sales' || desk) && (
             <div className="space-y-1.5">
               {!recentSales.length && <p className="p-4 text-center text-sm text-slate-500">No sales yet.</p>}
               {recentSales.map((s) => (
@@ -462,6 +472,9 @@ export default function Auction() {
       <Confirm ask={ask} onClose={() => setAsk(null)} onYes={() => doControl(ask.action)} />
       <Modal open={Boolean(teamModal)} onClose={() => setTeamModal(null)} title="Team dashboard">
         {teamModal && catalog && <TeamDashboard team={teams[teamModal]} players={catalog} rules={state.rules} />}
+      </Modal>
+      <Modal open={keptOpen} onClose={() => setKeptOpen(false)} title="Retentions" wide>
+        {catalog && <KeptPlayers teams={state.teamOrder.map((t) => teams[t])} players={catalog} />}
       </Modal>
       <Modal open={compareOpen} onClose={() => setCompareOpen(false)} title="Squad comparison" wide>
         {catalog && <TeamComparison teams={state.teamOrder.map((t) => teams[t])} players={catalog} rules={state.rules} highlight={myTeamId} onSelect={(tid) => { setCompareOpen(false); setTeamModal(tid); }} />}

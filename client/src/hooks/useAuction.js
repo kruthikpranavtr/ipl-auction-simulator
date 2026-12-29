@@ -31,7 +31,7 @@ export function useAuction(auctionId) {
       return;
     }
     setError('');
-    setMeta({ ...r.meta, team: r.team });
+    setMeta({ ...r.meta, team: r.team, kept: r.kept });
     setMyTeamId(r.myTeamId);
     setIsHost(r.isHost);
     setOnline(r.online || []);
@@ -60,6 +60,7 @@ export function useAuction(auctionId) {
       applyState(s);
     };
     const onEvent = (e) => setEvent({ ...e, key: `${e.type}-${e.at}-${Math.random()}` });
+    const onRetention = (x) => x.auctionId === auctionId && setMeta((m) => m && { ...m, retention: x.retention });
     const onPresence = (p) => setOnline(p.online || []);
     socket.on('connect', onConnect);
     socket.on('disconnect', onDisconnect);
@@ -67,6 +68,7 @@ export function useAuction(auctionId) {
     socket.on('auction:state', onState);
     socket.on('auction:event', onEvent);
     socket.on('auction:presence', onPresence);
+    socket.on('auction:retention', onRetention);
     if (socket.connected) onConnect();
     return () => {
       socket.off('connect', onConnect);
@@ -75,15 +77,17 @@ export function useAuction(auctionId) {
       socket.off('auction:state', onState);
       socket.off('auction:event', onEvent);
       socket.off('auction:presence', onPresence);
+      socket.off('auction:retention', onRetention);
       socket.emit('auction:leave', { auctionId });
     };
   }, [auctionId, join, applyState]);
 
   const bid = useCallback((amount) => emitAck('auction:bid', { auctionId, amount }), [auctionId]);
+  const retain = useCallback((playerIds) => emitAck('auction:retain', { auctionId, playerIds }), [auctionId]);
   const control = useCallback((action, extra = {}) => emitAck('auction:control', { auctionId, action, ...extra }), [auctionId]);
   const serverNow = useCallback(() => Date.now() + offset.current, []);
 
-  return { meta, state, catalog, myTeamId, isHost, online, connected, error, event, bid, control, serverNow };
+  return { meta, state, catalog, myTeamId, isHost, online, connected, error, event, bid, retain, control, serverNow };
 }
 
 /** Re-render on an interval; returns the current timestamp. */

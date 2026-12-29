@@ -121,7 +121,7 @@ export default function Lobby() {
               const taken = t.ownerType === 'human' && !mine;
               return (
                 <div key={t.id} className={`flex flex-col rounded-2xl ${mine ? 'bg-white/15 ring-2 ring-white' : 'bg-white/[0.05]'}`}>
-                  <button disabled={taken || mine} aria-pressed={mine} onClick={() => claim(t)} className={`flex flex-1 flex-col items-center gap-2 rounded-2xl p-4 text-center ${taken ? 'opacity-60' : mine ? '' : 'hover:bg-white/10'}`}>
+                  <button disabled={taken || mine || (isHost && room.hostOnly)} aria-pressed={mine} onClick={() => claim(t)} className={`flex flex-1 flex-col items-center gap-2 rounded-2xl p-4 text-center ${taken ? 'opacity-60' : mine ? '' : 'hover:bg-white/10'}`}>
                     <TeamCrest team={t} size={64} />
                     <span className="font-semibold leading-tight">{t.name}</span>
                     <span className={`text-sm ${t.ownerType === 'human' ? 'text-gold-300' : 'text-slate-300'}`}>{mine ? 'Your team' : taken ? t.ownerName : 'Free'}</span>
@@ -141,7 +141,7 @@ export default function Lobby() {
 
         <aside className="space-y-4">
           <div className="panel p-5">
-            <h2 className="font-display text-2xl font-semibold">Players in the room</h2>
+            <h2 className="font-display text-2xl font-semibold">In the room ({room.participants.length} of {room.maxParticipants})</h2>
             <ul className="mt-3 space-y-3">
               {room.participants.map((p) => {
                 const team = room.teams.find((t) => t.id === p.teamId);
@@ -159,8 +159,21 @@ export default function Lobby() {
           <div className="panel space-y-3 p-5">
             {isHost ? (
               <>
-                <button onClick={start} disabled={!myTeam} className="btn-primary min-h-12 w-full text-lg">Start auction</button>
-                <p className="text-sm text-slate-300">{!myTeam ? 'Pick your own team first.' : room.participants.length === 1 ? 'Send the invite first, or start alone against the AI.' : notReady.length ? `Waiting for ${notReady.map((p) => p.name).join(', ')}` : 'Everyone with a team is ready.'}</p>
+                {BROWSER_MODE && (
+                  <fieldset>
+                    <legend className="mb-2 font-semibold">Your role</legend>
+                    <div className="space-y-2">
+                      {[[false, 'I also play', 'You own a team. Players come in by themselves.'], [true, `I only host (${room.teams.length}+1)`, `Up to ${room.teams.length} friends own the teams. You choose each set and player, and bring down the hammer.`]].map(([k, t, d]) => (
+                        <button key={t} type="button" aria-pressed={Boolean(room.hostOnly) === k} onClick={() => act('room:settings', { hostOnly: k })} className={`block w-full rounded-xl px-4 py-3 text-left ${Boolean(room.hostOnly) === k ? 'bg-slate-100 text-night-950' : 'bg-white/[0.06] hover:bg-white/10'}`}>
+                          <span className="block font-semibold">{t}</span>
+                          <span className={`block text-sm ${Boolean(room.hostOnly) === k ? 'text-night-800' : 'text-slate-300'}`}>{d}</span>
+                        </button>
+                      ))}
+                    </div>
+                  </fieldset>
+                )}
+                <button onClick={start} disabled={!myTeam && !room.hostOnly} className="btn-primary min-h-12 w-full text-lg">{room.format === 'mega' ? 'Go to retentions' : 'Start auction'}</button>
+                <p className="text-sm text-slate-300">{room.hostOnly && !room.teams.some((t) => t.ownerId) ? 'Wait until your friends pick their teams.' : !myTeam && !room.hostOnly ? 'Pick your own team first.' : room.participants.length === 1 ? 'Send the invite first, or start alone against the AI.' : notReady.length ? `Waiting for ${notReady.map((p) => p.name).join(', ')}` : 'Everyone with a team is ready.'}</p>
               </>
             ) : (
               <>

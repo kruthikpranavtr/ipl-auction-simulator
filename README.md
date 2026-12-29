@@ -23,6 +23,8 @@ strongest balanced squad within your purse.
 - **2027 squads page**: the ten real squads, prices and purses.
 - **Solo mode** — 9 AI owners with Easy / Medium / Hard bidding (market valuation, role needs,
   scarcity, competition-aware caps, dynamic budget, jump bids).
+- **Retentions** — before a mega auction every team keeps up to 6 players (5 capped, 2 uncapped) for ₹18/14/11/18/14 Cr and ₹4 Cr, as in the 2025 IPL mega auction, without right-to-match. Public site only.
+- **10+1 rooms** — a host without a team chooses the sets and players and brings down the hammer. Public site only.
 - **Friends mode** — create a room, share a 6-character code, claim teams, ready-up, live bidding,
   presence, reconnection with full state, AI autopilot for disconnected owners.
 - **Player database** — all 249 players of the IPL 2027 squads, after the December 2026 auction (name,

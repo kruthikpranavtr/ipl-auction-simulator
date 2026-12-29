@@ -12,7 +12,7 @@ import { useAuth } from '../context/AuthContext.jsx';
 
 const CHOICES = [
   { id: 'mini', title: 'Mini Auction 2027', text: `Real kept squads and real purses. ${AUCTION_POOL.length} players to fight for.` },
-  { id: 'mega', title: 'Mega Auction', text: 'Everyone starts empty with ₹120 Cr. All ' + PLAYER_COUNT + ' players go in.' },
+  { id: 'mega', title: 'Mega Auction', text: BROWSER_MODE ? 'Keep up to 6 of your players first, then bid for all the others. ₹120 Cr purse.' : 'Everyone starts empty with ₹120 Cr. All ' + PLAYER_COUNT + ' players go in.' },
   { id: 'quick', title: 'Quick Auction', text: 'Four teams, 60 top players, ₹100 Cr each.' },
 ].filter((c) => BROWSER_MODE || c.id !== 'mini'); // the server does not know kept squads yet
 const LEVELS = [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']];
@@ -157,6 +157,7 @@ export default function Home() {
               <p className="min-w-0 flex-1 basis-64 text-sm text-slate-200">
                 {format === 'mini'
                   ? <>{DEFAULT_TEAMS[team].name} start with the {squad.kept.length} players {squad.code} kept, {formatMoney(squad.purseBefore)} to spend and {25 - squad.kept.length} free places.</>
+                  : format === 'mega' && BROWSER_MODE ? <>You choose which of the {squad.code} players {DEFAULT_TEAMS[team].name} keep. Each one costs part of your {formatMoney(FORMATS.mega.rules.budget)}.</>
                   : <>{DEFAULT_TEAMS[team].name} start with an empty squad and {formatMoney(FORMATS[format].rules.budget)}.</>}
               </p>
               <button className="btn-primary min-h-12 w-full px-10 text-lg sm:w-auto" disabled={busy}>{busy ? 'Opening…' : 'Enter the auction'}</button>
