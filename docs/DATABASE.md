@@ -40,6 +40,6 @@ Players are seeded from `scripts/data/players-ipl2025.csv` when the collection i
 ## Import format
 
 CSV headers (or JSON keys): `name, nationality, role, basePrice, rating` required;
-optional `battingStyle, bowlingStyle, previousTeam, season, available, isDemo, photoUrl, photoCredit, dataSource`
+optional `battingStyle, bowlingStyle, previousTeam, season, available, isDemo, photoUrl, photoCredit, photoSourceUrl, dataSource` (photo URLs must be `https://`)
 and stats as `stats_matches, stats_runs, stats_battingAverage, stats_strikeRate, stats_wickets, stats_economy, stats_bowlingAverage, stats_source`
 (JSON: nested `stats` object). Invalid rows are reported per row; valid rows are still imported.

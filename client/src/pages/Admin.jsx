@@ -40,7 +40,7 @@ function Overview() {
   );
 }
 
-const EMPTY = { name: '', nationality: 'India', role: 'BAT', battingStyle: '', bowlingStyle: '', basePrice: 50, rating: 70, previousTeam: '', season: '2025', available: true, photoUrl: '', photoCredit: '', isDemo: true };
+const EMPTY = { name: '', nationality: 'India', role: 'BAT', battingStyle: '', bowlingStyle: '', basePrice: 50, rating: 70, previousTeam: '', season: '2025', available: true, photoUrl: '', photoCredit: '', photoSourceUrl: '', isDemo: true };
 
 function PlayerForm({ initial, onSaved, onCancel }) {
   const toast = useToast();
@@ -48,7 +48,7 @@ function PlayerForm({ initial, onSaved, onCancel }) {
   const set = (k, num) => (e) => setF((x) => ({ ...x, [k]: e.target.type === 'checkbox' ? e.target.checked : num ? Number(e.target.value) : e.target.value }));
   const save = async (e) => {
     e.preventDefault();
-    const body = { name: f.name, nationality: f.nationality, role: f.role, battingStyle: f.battingStyle, bowlingStyle: f.bowlingStyle, basePrice: f.basePrice, rating: f.rating, previousTeam: f.previousTeam, season: f.season, available: f.available, photoUrl: f.photoUrl, photoCredit: f.photoCredit, isDemo: f.isDemo };
+    const body = { name: f.name, nationality: f.nationality, role: f.role, battingStyle: f.battingStyle, bowlingStyle: f.bowlingStyle, basePrice: f.basePrice, rating: f.rating, previousTeam: f.previousTeam, season: f.season, available: f.available, photoUrl: f.photoUrl, photoCredit: f.photoCredit, photoSourceUrl: f.photoSourceUrl, isDemo: f.isDemo };
     try {
       if (initial?.id) await api(`/players/${initial.id}`, { method: 'PUT', body });
       else await api('/players', { method: 'POST', body });
@@ -70,7 +70,8 @@ function PlayerForm({ initial, onSaved, onCancel }) {
       <div><label className="label">Previous team</label><input className="input" value={f.previousTeam} onChange={set('previousTeam')} /></div>
       <div><label className="label">Season</label><input className="input" value={f.season} onChange={set('season')} /></div>
       <div className="sm:col-span-2"><label className="label">Photo URL (licensed images only)</label><input className="input" type="url" value={f.photoUrl} onChange={set('photoUrl')} placeholder="https://…" /></div>
-      <div className="sm:col-span-2"><label className="label">Photo credit / licence</label><input className="input" value={f.photoCredit} onChange={set('photoCredit')} /></div>
+      <div className="sm:col-span-2"><label className="label">Photo credit / licence</label><input className="input" value={f.photoCredit} onChange={set('photoCredit')} placeholder="Author · licence · source" /></div>
+      <div className="sm:col-span-2"><label className="label">Photo licence page</label><input className="input" type="url" value={f.photoSourceUrl} onChange={set('photoSourceUrl')} placeholder="https://commons.wikimedia.org/wiki/File:…" /></div>
       <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={f.available} onChange={set('available')} className="accent-orange-500" /> Available for auctions</label>
       <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={f.isDemo} onChange={set('isDemo')} className="accent-orange-500" /> Demo data (unverified)</label>
       <div className="flex justify-end gap-2 sm:col-span-2"><button type="button" className="btn-ghost" onClick={onCancel}>Cancel</button><button className="btn-primary">Save</button></div>
@@ -192,7 +193,7 @@ function ImportAdmin() {
       <div className="panel space-y-2 p-5 text-sm text-slate-300">
         <h3 className="font-display text-lg uppercase">Format</h3>
         <p>Required: <code>name, nationality, role, basePrice, rating</code>. Role accepts BAT/BOWL/AR/WK or words like “Batter”, “Wicketkeeper”.</p>
-        <p>Optional: <code>battingStyle, bowlingStyle, previousTeam, season, available, isDemo, photoUrl, photoCredit, dataSource</code>. Stats via <code>stats_matches, stats_runs, stats_strikeRate, stats_wickets, stats_economy, stats_source</code>.</p>
+        <p>Optional: <code>battingStyle, bowlingStyle, previousTeam, season, available, isDemo, photoUrl, photoCredit, photoSourceUrl, dataSource</code>. Stats via <code>stats_matches, stats_runs, stats_strikeRate, stats_wickets, stats_economy, stats_source</code>.</p>
         <p>Rows upsert by <code>name + season</code>. Base price is in integer lakhs (₹1 Cr = 100).</p>
         <p className="text-amber-300/90">Only import statistics and images you have the rights to use. Do not scrape unauthorised sites.</p>
       </div>

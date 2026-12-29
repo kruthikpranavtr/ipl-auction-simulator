@@ -14,8 +14,9 @@ strongest balanced squad within your purse.
   scarcity, competition-aware caps, dynamic budget, jump bids).
 - **Friends mode** — create a room, share a 6-character code, claim teams, ready-up, live bidding,
   presence, reconnection with full state, AI autopilot for disconnected owners.
-- **Player database** — 167 real players from public IPL 2025 squad lists (name, nationality, role,
-  batting/bowling style, 2025 team). Search, filter, sort, detail view. CSV/JSON import.
+- **Player database** — 231 players from the IPL 2025 squads (name, nationality, role, batting/bowling
+  style, 2025 team) across all four categories, with licensed photos where available. Category chips,
+  search, team/country/overseas filters, sort, detail view. CSV/JSON import.
 - **Team dashboard & comparison** — purse, role counts vs requirements, overseas, best XI, strength score.
 - **Results** — rankings podium, highest/lowest-priced player, best-balanced squad, spending, role distribution.
 - **Admin panel** — players CRUD, inline rating/base-price edits, imports, auction history, live rooms, user roles.
@@ -29,10 +30,10 @@ strongest balanced squad within your purse.
 
 | Field | Source |
 |---|---|
-| Name, nationality, role, batting/bowling style, 2025 team | Public IPL 2025 squad lists (`scripts/data/players-ipl2025.csv`) — verify before relying on them |
+| Name, nationality, role, batting/bowling style, 2025 team | IPL 2025 squads (`scripts/data/players-ipl2025.csv`). Sources, revisions and review notes: [`scripts/data/PLAYER_DATA_REPORT.md`](scripts/data/PLAYER_DATA_REPORT.md) |
 | Rating, base price | **Simulator demo values**, not official |
 | IPL statistics | **Not bundled.** Import from a verified, licensed source via the admin panel |
-| Photos | **None bundled.** Initials avatars are generated; admins may add licensed `photoUrl` + `photoCredit` |
+| Photos | Free-licensed images from **Wikimedia Commons** (CC BY / CC BY-SA / CC0 / public domain / GODL-India), linked with author and licence for every photo. Players without a free photo get a default avatar |
 
 All demo data is flagged `isDemo: true` and labelled in the UI.
 

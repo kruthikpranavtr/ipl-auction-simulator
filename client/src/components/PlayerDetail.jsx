@@ -1,4 +1,4 @@
-import { formatMoney } from '@ipl/shared';
+import { ROLE_LABELS, formatMoney } from '@ipl/shared';
 import PlayerAvatar from './PlayerAvatar.jsx';
 import RoleBadge, { OverseasBadge } from './RoleBadge.jsx';
 import RatingBar from './RatingBar.jsx';
@@ -11,7 +11,7 @@ export default function PlayerDetail({ player }) {
   return (
     <div className="space-y-5">
       <div className="flex items-center gap-4">
-        <PlayerAvatar player={player} size={84} />
+        <PlayerAvatar player={player} size={112} />
         <div className="min-w-0">
           <h4 className="font-display text-3xl font-semibold uppercase leading-tight">{player.name}</h4>
           <div className="mt-2 flex flex-wrap gap-1.5">
@@ -24,10 +24,11 @@ export default function PlayerDetail({ player }) {
       <dl className="grid grid-cols-2 gap-3 text-sm">
         {[
           ['Nationality', player.nationality],
+          ['Role', ROLE_LABELS[player.role] || player.role],
           ['Base price', formatMoney(player.basePrice)],
           ['Batting', player.battingStyle || '—'],
           ['Bowling', player.bowlingStyle || '—'],
-          [`Previous team${player.season ? ` (${player.season})` : ''}`, player.previousTeam || '—'],
+          [`IPL team${player.season ? ` (${player.season})` : ''}`, player.previousTeam || '—'],
           ['Data', player.isDemo ? 'Demo ratings/prices' : 'Verified'],
         ].map(([k, v]) => (
           <div key={k} className="rounded-xl border border-white/5 bg-white/[0.02] p-3">
@@ -58,7 +59,18 @@ export default function PlayerDetail({ player }) {
           <p className="rounded-xl border border-dashed border-white/10 p-3 text-sm text-slate-400">No verified statistics have been imported for this player. Admins can add them via a CSV/JSON import from a licensed source.</p>
         )}
       </div>
-      {player.dataSource && <p className="text-xs text-slate-500">{player.dataSource}</p>}
+      {player.photoUrl && player.photoCredit && (
+        <p className="text-xs text-slate-500">
+          Photo: {player.photoCredit}
+          {player.photoSourceUrl && <> (<a className="underline hover:text-gold-300" href={player.photoSourceUrl} target="_blank" rel="noopener noreferrer">licence &amp; source</a>)</>}
+        </p>
+      )}
+      {player.dataSource && (
+        <p className="text-xs text-slate-500">
+          {player.dataSource.replace(/https?:\/\/\S+/, '').trim()}{' '}
+          {/https?:\/\/\S+/.test(player.dataSource) && <a className="underline hover:text-gold-300" href={player.dataSource.match(/https?:\/\/\S+/)[0]} target="_blank" rel="noopener noreferrer">source</a>}
+        </p>
+      )}
     </div>
   );
 }

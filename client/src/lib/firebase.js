@@ -5,7 +5,7 @@
 // Local development: with no VITE_FIREBASE_API_KEY set, the app uses the Auth emulator
 // (npm run emulators:auth) with the demo-ipl-auction project, so no real Firebase project is needed.
 import { initializeApp } from 'firebase/app';
-import { connectAuthEmulator, getAuth } from 'firebase/auth';
+import { connectAuthEmulator, getAuth, signOut } from 'firebase/auth';
 
 const env = import.meta.env;
 const useEmulator = env.VITE_USE_AUTH_EMULATOR === 'true' || (!env.VITE_FIREBASE_API_KEY && env.DEV);
@@ -31,9 +31,22 @@ if (useEmulator) {
 export const authReady = auth.authStateReady();
 
 /** Current user's ID token (refreshed by Firebase when close to expiry), or null when signed out. */
+// Errors meaning the saved session can never be refreshed (account deleted or disabled, refresh
+// token revoked). Network errors are not in this list: they are retried by the caller.
+const DEAD_SESSION = new Set(['auth/invalid-refresh-token', 'auth/user-token-expired', 'auth/user-not-found', 'auth/user-disabled', 'auth/invalid-user-token']);
+
 export async function currentIdToken(forceRefresh = false) {
   await authReady;
-  return auth.currentUser ? auth.currentUser.getIdToken(forceRefresh) : null;
+  const user = auth.currentUser;
+  if (!user) return null;
+  try {
+    return await user.getIdToken(forceRefresh);
+  } catch (e) {
+    if (!DEAD_SESSION.has(e?.code)) throw e;
+    // Sign out so public pages keep working and protected pages send the user to the login screen.
+    await signOut(auth).catch(() => {});
+    return null;
+  }
 }
 
 /** Friendly messages for Firebase Auth error codes. */

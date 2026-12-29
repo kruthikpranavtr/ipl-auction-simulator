@@ -1,168 +1,232 @@
-name,nationality,role,battingStyle,bowlingStyle,basePrice,rating,previousTeam,season,available
-Ruturaj Gaikwad,India,BAT,Right-hand bat,Right-arm offbreak,200,86,CSK,2025,true
-MS Dhoni,India,WK,Right-hand bat,Right-arm medium,100,80,CSK,2025,true
-Ravindra Jadeja,India,AR,Left-hand bat,Left-arm orthodox,200,88,CSK,2025,true
-Shivam Dube,India,AR,Left-hand bat,Right-arm medium,200,83,CSK,2025,true
-Matheesha Pathirana,Sri Lanka,BOWL,Right-hand bat,Right-arm fast,200,84,CSK,2025,true
-Devon Conway,New Zealand,BAT,Left-hand bat,Right-arm medium,200,82,CSK,2025,true
-Rachin Ravindra,New Zealand,AR,Left-hand bat,Left-arm orthodox,150,81,CSK,2025,true
-Noor Ahmad,Afghanistan,BOWL,Right-hand bat,Left-arm wrist-spin,200,85,CSK,2025,true
-Ravichandran Ashwin,India,BOWL,Right-hand bat,Right-arm offbreak,200,80,CSK,2025,false
-Khaleel Ahmed,India,BOWL,Right-hand bat,Left-arm fast-medium,200,80,CSK,2025,true
-Rahul Tripathi,India,BAT,Right-hand bat,Right-arm medium,75,74,CSK,2025,true
-Sam Curran,England,AR,Left-hand bat,Left-arm medium-fast,200,82,CSK,2025,true
-Deepak Hooda,India,AR,Right-hand bat,Right-arm offbreak,75,72,CSK,2025,true
-Anshul Kamboj,India,BOWL,Right-hand bat,Right-arm medium-fast,30,74,CSK,2025,true
-Jamie Overton,England,AR,Right-hand bat,Right-arm fast,150,75,CSK,2025,true
-Nathan Ellis,Australia,BOWL,Right-hand bat,Right-arm fast-medium,125,78,CSK,2025,true
-Vijay Shankar,India,AR,Right-hand bat,Right-arm medium,30,70,CSK,2025,true
-Ayush Mhatre,India,BAT,Right-hand bat,Right-arm offbreak,30,76,CSK,2025,true
-Dewald Brevis,South Africa,BAT,Right-hand bat,Legbreak googly,75,80,CSK,2025,true
-Jasprit Bumrah,India,BOWL,Right-hand bat,Right-arm fast,200,97,MI,2025,true
-Suryakumar Yadav,India,BAT,Right-hand bat,Right-arm medium,200,91,MI,2025,true
-Hardik Pandya,India,AR,Right-hand bat,Right-arm fast-medium,200,87,MI,2025,true
-Rohit Sharma,India,BAT,Right-hand bat,Right-arm offbreak,200,86,MI,2025,true
-Tilak Varma,India,BAT,Left-hand bat,Right-arm offbreak,200,84,MI,2025,true
-Trent Boult,New Zealand,BOWL,Right-hand bat,Left-arm fast-medium,200,86,MI,2025,true
-Deepak Chahar,India,BOWL,Right-hand bat,Right-arm medium-fast,200,78,MI,2025,true
-Will Jacks,England,AR,Right-hand bat,Right-arm offbreak,200,80,MI,2025,true
-Ryan Rickelton,South Africa,WK,Left-hand bat,,100,79,MI,2025,true
-Naman Dhir,India,AR,Right-hand bat,Right-arm offbreak,30,73,MI,2025,true
-Mitchell Santner,New Zealand,AR,Left-hand bat,Left-arm orthodox,200,81,MI,2025,true
-Karn Sharma,India,BOWL,Left-hand bat,Legbreak googly,50,72,MI,2025,true
-Corbin Bosch,South Africa,AR,Right-hand bat,Right-arm fast-medium,75,72,MI,2025,true
-Reece Topley,England,BOWL,Right-hand bat,Left-arm fast-medium,75,74,MI,2025,true
-Ashwani Kumar,India,BOWL,Left-hand bat,Left-arm medium-fast,30,70,MI,2025,true
-Vignesh Puthur,India,BOWL,Right-hand bat,Left-arm wrist-spin,30,68,MI,2025,true
-Robin Minz,India,WK,Left-hand bat,,30,65,MI,2025,true
-Virat Kohli,India,BAT,Right-hand bat,Right-arm medium,200,93,RCB,2025,true
-Rajat Patidar,India,BAT,Right-hand bat,Right-arm offbreak,200,80,RCB,2025,true
-Phil Salt,England,WK,Right-hand bat,,200,85,RCB,2025,true
-Josh Hazlewood,Australia,BOWL,Left-hand bat,Right-arm fast-medium,200,87,RCB,2025,true
-Bhuvneshwar Kumar,India,BOWL,Right-hand bat,Right-arm medium-fast,200,82,RCB,2025,true
-Krunal Pandya,India,AR,Left-hand bat,Left-arm orthodox,200,79,RCB,2025,true
-Liam Livingstone,England,AR,Right-hand bat,Legbreak,200,79,RCB,2025,true
-Jitesh Sharma,India,WK,Right-hand bat,,100,77,RCB,2025,true
-Tim David,Australia,BAT,Right-hand bat,Right-arm offbreak,200,80,RCB,2025,true
-Yash Dayal,India,BOWL,Left-hand bat,Left-arm medium-fast,100,77,RCB,2025,true
-Devdutt Padikkal,India,BAT,Left-hand bat,Right-arm offbreak,200,76,RCB,2025,true
-Suyash Sharma,India,BOWL,Right-hand bat,Legbreak googly,30,74,RCB,2025,true
-Romario Shepherd,West Indies,AR,Right-hand bat,Right-arm fast-medium,150,75,RCB,2025,true
-Lungi Ngidi,South Africa,BOWL,Right-hand bat,Right-arm fast,100,77,RCB,2025,true
-Jacob Bethell,England,AR,Left-hand bat,Left-arm orthodox,125,74,RCB,2025,true
-Rasikh Salam,India,BOWL,Right-hand bat,Right-arm medium-fast,30,71,RCB,2025,true
-Sunil Narine,West Indies,AR,Left-hand bat,Right-arm offbreak,200,88,KKR,2025,true
-Andre Russell,West Indies,AR,Right-hand bat,Right-arm fast,200,84,KKR,2025,true
-Varun Chakaravarthy,India,BOWL,Right-hand bat,Legbreak,200,89,KKR,2025,true
-Rinku Singh,India,BAT,Left-hand bat,Right-arm offbreak,200,82,KKR,2025,true
-Harshit Rana,India,BOWL,Right-hand bat,Right-arm fast-medium,200,79,KKR,2025,true
-Venkatesh Iyer,India,AR,Left-hand bat,Right-arm medium,200,77,KKR,2025,true
-Ramandeep Singh,India,AR,Right-hand bat,Right-arm medium,50,71,KKR,2025,true
-Quinton de Kock,South Africa,WK,Left-hand bat,,200,81,KKR,2025,true
-Rahmanullah Gurbaz,Afghanistan,WK,Right-hand bat,,200,77,KKR,2025,true
-Ajinkya Rahane,India,BAT,Right-hand bat,Right-arm medium,150,77,KKR,2025,true
-Anrich Nortje,South Africa,BOWL,Right-hand bat,Right-arm fast,200,78,KKR,2025,true
-Spencer Johnson,Australia,BOWL,Left-hand bat,Left-arm fast,200,74,KKR,2025,true
-Moeen Ali,England,AR,Left-hand bat,Right-arm offbreak,200,76,KKR,2025,true
-Vaibhav Arora,India,BOWL,Right-hand bat,Right-arm medium-fast,30,74,KKR,2025,true
-Angkrish Raghuvanshi,India,BAT,Right-hand bat,,30,73,KKR,2025,true
-Rovman Powell,West Indies,BAT,Right-hand bat,Right-arm medium,150,74,KKR,2025,true
-Manish Pandey,India,BAT,Right-hand bat,Right-arm offbreak,75,70,KKR,2025,true
-Umran Malik,India,BOWL,Right-hand bat,Right-arm fast,75,71,KKR,2025,true
-Pat Cummins,Australia,BOWL,Right-hand bat,Right-arm fast,200,89,SRH,2025,true
-Travis Head,Australia,BAT,Left-hand bat,Right-arm offbreak,200,90,SRH,2025,true
-Heinrich Klaasen,South Africa,WK,Right-hand bat,,200,91,SRH,2025,true
-Abhishek Sharma,India,BAT,Left-hand bat,Left-arm orthodox,200,89,SRH,2025,true
-Nitish Kumar Reddy,India,AR,Right-hand bat,Right-arm medium-fast,200,78,SRH,2025,true
-Ishan Kishan,India,WK,Left-hand bat,,200,82,SRH,2025,true
-Mohammed Shami,India,BOWL,Right-hand bat,Right-arm fast,200,82,SRH,2025,true
-Harshal Patel,India,BOWL,Right-hand bat,Right-arm medium-fast,200,81,SRH,2025,true
-Adam Zampa,Australia,BOWL,Right-hand bat,Legbreak,200,78,SRH,2025,true
-Rahul Chahar,India,BOWL,Right-hand bat,Legbreak googly,100,73,SRH,2025,true
-Abhinav Manohar,India,BAT,Right-hand bat,Legbreak,30,68,SRH,2025,true
-Kamindu Mendis,Sri Lanka,AR,Left-hand bat,Ambidextrous spin,75,75,SRH,2025,true
-Jaydev Unadkat,India,BOWL,Right-hand bat,Left-arm medium-fast,100,72,SRH,2025,true
-Simarjeet Singh,India,BOWL,Right-hand bat,Right-arm medium-fast,30,68,SRH,2025,true
-Aniket Verma,India,BAT,Right-hand bat,,30,72,SRH,2025,true
-Eshan Malinga,Sri Lanka,BOWL,Right-hand bat,Right-arm fast,75,72,SRH,2025,true
-Sanju Samson,India,WK,Right-hand bat,,200,86,RR,2025,true
-Yashasvi Jaiswal,India,BAT,Left-hand bat,Legbreak,200,89,RR,2025,true
-Riyan Parag,India,AR,Right-hand bat,Right-arm offbreak,200,79,RR,2025,true
-Dhruv Jurel,India,WK,Right-hand bat,,200,78,RR,2025,true
-Shimron Hetmyer,West Indies,BAT,Left-hand bat,,200,79,RR,2025,true
-Sandeep Sharma,India,BOWL,Right-hand bat,Right-arm medium,100,79,RR,2025,true
-Jofra Archer,England,BOWL,Right-hand bat,Right-arm fast,200,84,RR,2025,true
-Wanindu Hasaranga,Sri Lanka,AR,Right-hand bat,Legbreak googly,200,82,RR,2025,true
-Maheesh Theekshana,Sri Lanka,BOWL,Right-hand bat,Right-arm offbreak,200,78,RR,2025,true
-Tushar Deshpande,India,BOWL,Left-hand bat,Right-arm medium-fast,100,73,RR,2025,true
-Nitish Rana,India,BAT,Left-hand bat,Right-arm offbreak,150,74,RR,2025,true
-Fazalhaq Farooqi,Afghanistan,BOWL,Right-hand bat,Left-arm fast-medium,200,75,RR,2025,true
-Vaibhav Suryavanshi,India,BAT,Left-hand bat,Left-arm orthodox,30,80,RR,2025,true
-Kwena Maphaka,South Africa,BOWL,Right-hand bat,Left-arm fast,75,72,RR,2025,true
-Akash Madhwal,India,BOWL,Right-hand bat,Right-arm medium-fast,30,70,RR,2025,true
-Shubham Dubey,India,BAT,Left-hand bat,,30,68,RR,2025,true
-Shubman Gill,India,BAT,Right-hand bat,Right-arm offbreak,200,91,GT,2025,true
-Rashid Khan,Afghanistan,BOWL,Right-hand bat,Legbreak googly,200,90,GT,2025,true
-Sai Sudharsan,India,BAT,Left-hand bat,Legbreak,200,88,GT,2025,true
-Jos Buttler,England,WK,Right-hand bat,,200,90,GT,2025,true
-Mohammed Siraj,India,BOWL,Right-hand bat,Right-arm fast,200,85,GT,2025,true
-Kagiso Rabada,South Africa,BOWL,Left-hand bat,Right-arm fast,200,86,GT,2025,true
-Prasidh Krishna,India,BOWL,Right-hand bat,Right-arm fast-medium,200,84,GT,2025,true
-Rahul Tewatia,India,AR,Left-hand bat,Legbreak,100,75,GT,2025,true
-Shahrukh Khan,India,BAT,Right-hand bat,Right-arm offbreak,75,73,GT,2025,true
-Washington Sundar,India,AR,Left-hand bat,Right-arm offbreak,200,80,GT,2025,true
-Glenn Phillips,New Zealand,AR,Right-hand bat,Right-arm offbreak,200,79,GT,2025,true
-Gerald Coetzee,South Africa,BOWL,Right-hand bat,Right-arm fast,125,74,GT,2025,true
-Sai Kishore,India,BOWL,Left-hand bat,Left-arm orthodox,75,78,GT,2025,true
-Arshad Khan,India,AR,Left-hand bat,Left-arm medium-fast,30,70,GT,2025,true
-Ishant Sharma,India,BOWL,Right-hand bat,Right-arm fast-medium,75,71,GT,2025,true
-Sherfane Rutherford,West Indies,BAT,Left-hand bat,Right-arm medium,150,75,GT,2025,true
-Kumar Kushagra,India,WK,Right-hand bat,,30,64,GT,2025,true
-Nicholas Pooran,West Indies,WK,Left-hand bat,,200,90,LSG,2025,true
-Rishabh Pant,India,WK,Left-hand bat,,200,86,LSG,2025,true
-Ravi Bishnoi,India,BOWL,Right-hand bat,Legbreak googly,200,79,LSG,2025,true
-Mayank Yadav,India,BOWL,Right-hand bat,Right-arm fast,200,76,LSG,2025,true
-Ayush Badoni,India,BAT,Right-hand bat,Right-arm offbreak,100,77,LSG,2025,true
-Abdul Samad,India,BAT,Right-hand bat,Legbreak,75,73,LSG,2025,true
-David Miller,South Africa,BAT,Left-hand bat,Right-arm offbreak,200,80,LSG,2025,true
-Aiden Markram,South Africa,BAT,Right-hand bat,Right-arm offbreak,200,83,LSG,2025,true
-Mitchell Marsh,Australia,AR,Right-hand bat,Right-arm medium,200,85,LSG,2025,true
-Avesh Khan,India,BOWL,Right-hand bat,Right-arm fast-medium,200,76,LSG,2025,true
-Akash Deep,India,BOWL,Right-hand bat,Right-arm fast-medium,100,72,LSG,2025,true
-Shahbaz Ahmed,India,AR,Left-hand bat,Left-arm orthodox,100,72,LSG,2025,true
-Shardul Thakur,India,AR,Right-hand bat,Right-arm medium-fast,200,76,LSG,2025,true
-Digvesh Rathi,India,BOWL,Right-hand bat,Legbreak,30,74,LSG,2025,true
-Shamar Joseph,West Indies,BOWL,Left-hand bat,Right-arm fast,75,72,LSG,2025,true
-Axar Patel,India,AR,Left-hand bat,Left-arm orthodox,200,86,DC,2025,true
-Kuldeep Yadav,India,BOWL,Left-hand bat,Left-arm wrist-spin,200,87,DC,2025,true
-Tristan Stubbs,South Africa,BAT,Right-hand bat,Right-arm offbreak,200,82,DC,2025,true
-Abishek Porel,India,WK,Left-hand bat,,100,75,DC,2025,true
-Mitchell Starc,Australia,BOWL,Left-hand bat,Left-arm fast,200,86,DC,2025,true
-KL Rahul,India,WK,Right-hand bat,,200,87,DC,2025,true
-Jake Fraser-McGurk,Australia,BAT,Right-hand bat,Legbreak,200,74,DC,2025,true
-T Natarajan,India,BOWL,Left-hand bat,Left-arm medium-fast,200,76,DC,2025,true
-Faf du Plessis,South Africa,BAT,Right-hand bat,Legbreak,200,76,DC,2025,true
-Mukesh Kumar,India,BOWL,Right-hand bat,Right-arm medium-fast,100,75,DC,2025,true
-Mohit Sharma,India,BOWL,Right-hand bat,Right-arm medium,75,72,DC,2025,true
-Sameer Rizvi,India,BAT,Right-hand bat,Right-arm offbreak,30,71,DC,2025,true
-Ashutosh Sharma,India,BAT,Right-hand bat,,30,76,DC,2025,true
-Karun Nair,India,BAT,Right-hand bat,Right-arm offbreak,30,73,DC,2025,true
-Dushmantha Chameera,Sri Lanka,BOWL,Right-hand bat,Right-arm fast,75,74,DC,2025,true
-Vipraj Nigam,India,AR,Right-hand bat,Legbreak,30,71,DC,2025,true
-Shreyas Iyer,India,BAT,Right-hand bat,Legbreak,200,88,PBKS,2025,true
-Arshdeep Singh,India,BOWL,Left-hand bat,Left-arm medium-fast,200,87,PBKS,2025,true
-Yuzvendra Chahal,India,BOWL,Right-hand bat,Legbreak googly,200,83,PBKS,2025,true
-Marcus Stoinis,Australia,AR,Right-hand bat,Right-arm medium,200,79,PBKS,2025,true
-Glenn Maxwell,Australia,AR,Right-hand bat,Right-arm offbreak,200,76,PBKS,2025,true
-Shashank Singh,India,BAT,Right-hand bat,Right-arm medium,30,78,PBKS,2025,true
-Prabhsimran Singh,India,WK,Right-hand bat,,100,80,PBKS,2025,true
-Marco Jansen,South Africa,AR,Right-hand bat,Left-arm fast,200,82,PBKS,2025,true
-Josh Inglis,Australia,WK,Right-hand bat,,200,79,PBKS,2025,true
-Lockie Ferguson,New Zealand,BOWL,Right-hand bat,Right-arm fast,200,77,PBKS,2025,true
-Nehal Wadhera,India,BAT,Left-hand bat,Legbreak,30,75,PBKS,2025,true
-Harpreet Brar,India,AR,Left-hand bat,Left-arm orthodox,30,72,PBKS,2025,true
-Azmatullah Omarzai,Afghanistan,AR,Right-hand bat,Right-arm fast-medium,150,77,PBKS,2025,true
-Priyansh Arya,India,BAT,Left-hand bat,,30,80,PBKS,2025,true
-Vijaykumar Vyshak,India,BOWL,Right-hand bat,Right-arm medium-fast,30,71,PBKS,2025,true
-Xavier Bartlett,Australia,BOWL,Right-hand bat,Right-arm fast-medium,75,72,PBKS,2025,true
-Kyle Jamieson,New Zealand,BOWL,Right-hand bat,Right-arm fast-medium,150,74,PBKS,2025,true
+name,nationality,role,battingStyle,bowlingStyle,basePrice,rating,previousTeam,season,available,photoUrl,photoCredit,photoSourceUrl,dataSource
+Ruturaj Gaikwad,India,BAT,Right-hand bat,Right-arm offbreak,200,86,CSK,2025,true,https://upload.wikimedia.org/wikipedia/commons/2/27/Ruturaj_Gaikwad.jpeg,Prime Minister's Office · GODL-India · Wikimedia Commons,https://commons.wikimedia.org/wiki/File:Ruturaj_Gaikwad.jpeg,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Chennai_Super_Kings_season&oldid=1389966921
+MS Dhoni,India,WK,Right-hand bat,Right-arm medium,100,80,CSK,2025,true,https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/Mahendra_Singh_Dhoni_receiving_Padma_Bhushan.jpg/500px-Mahendra_Singh_Dhoni_receiving_Padma_Bhushan.jpg,President's Secretariat · GODL-India · Wikimedia Commons,https://commons.wikimedia.org/wiki/File:Mahendra_Singh_Dhoni_receiving_Padma_Bhushan.jpg,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Chennai_Super_Kings_season&oldid=1389966921
+Ravindra Jadeja,India,AR,Left-hand bat,Left-arm orthodox,200,88,CSK,2025,true,https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b1/Ravindra_Jadeja_in_2018.jpg/500px-Ravindra_Jadeja_in_2018.jpg,SR Vlogs · CC BY 3.0 · Wikimedia Commons,https://commons.wikimedia.org/wiki/File:Ravindra_Jadeja_in_2018.jpg,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Chennai_Super_Kings_season&oldid=1389966921
+Shivam Dube,India,AR,Left-hand bat,Right-arm medium,200,83,CSK,2025,true,https://thumb.wikimedia.org/wikipedia/commons/thumb/6/63/Shivam_Dube_in_PMO_New_Delhi.jpg/500px-Shivam_Dube_in_PMO_New_Delhi.jpg,Prime Minister's Office · GODL-India · Wikimedia Commons,https://commons.wikimedia.org/wiki/File:Shivam_Dube_in_PMO_New_Delhi.jpg,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Chennai_Super_Kings_season&oldid=1389966921
+Matheesha Pathirana,Sri Lanka,BOWL,Right-hand bat,Right-arm fast,200,84,CSK,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Chennai_Super_Kings_season&oldid=1389966921
+Devon Conway,New Zealand,BAT,Left-hand bat,Right-arm medium,200,82,CSK,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Chennai_Super_Kings_season&oldid=1389966921
+Rachin Ravindra,New Zealand,AR,Left-hand bat,Left-arm orthodox,150,81,CSK,2025,true,https://thumb.wikimedia.org/wikipedia/commons/thumb/3/39/Rachin_Ravindra.jpg/500px-Rachin_Ravindra.jpg,JaumeBG · CC BY-SA 4.0 · Wikimedia Commons,https://commons.wikimedia.org/wiki/File:Rachin_Ravindra.jpg,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Chennai_Super_Kings_season&oldid=1389966921
+Noor Ahmad,Afghanistan,BOWL,Right-hand bat,Left-arm wrist-spin,200,85,CSK,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Chennai_Super_Kings_season&oldid=1389966921
+Ravichandran Ashwin,India,BOWL,Right-hand bat,Right-arm offbreak,200,80,CSK,2025,false,https://upload.wikimedia.org/wikipedia/commons/8/81/Ravi_Ashwin.jpg,Dee03 · CC BY-SA 3.0 · Wikimedia Commons,https://commons.wikimedia.org/wiki/File:Ravi_Ashwin.jpg,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Chennai_Super_Kings_season&oldid=1389966921
+Khaleel Ahmed,India,BOWL,Right-hand bat,Left-arm fast-medium,200,80,CSK,2025,true,https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f8/2_29_Khaleel_mugshot.jpg/500px-2_29_Khaleel_mugshot.jpg,Dave Morton · Public domain · Wikimedia Commons,https://commons.wikimedia.org/wiki/File:2_29_Khaleel_mugshot.jpg,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Chennai_Super_Kings_season&oldid=1389966921
+Rahul Tripathi,India,BAT,Right-hand bat,Right-arm medium,75,74,CSK,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Chennai_Super_Kings_season&oldid=1389966921
+Sam Curran,England,AR,Left-hand bat,Left-arm medium-fast,200,82,CSK,2025,true,https://upload.wikimedia.org/wikipedia/commons/1/1b/The_Prime_Minister_welcomes_the_World_Cup_winning_cricketers_%2852764650104%29_-_Sam_Curran_%28cropped%29.jpg,Number 10 · CC BY 2.0 · Wikimedia Commons,https://commons.wikimedia.org/wiki/File:The_Prime_Minister_welcomes_the_World_Cup_winning_cricketers_(52764650104)_-_Sam_Curran_(cropped).jpg,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Chennai_Super_Kings_season&oldid=1389966921
+Deepak Hooda,India,AR,Right-hand bat,Right-arm offbreak,75,72,CSK,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Chennai_Super_Kings_season&oldid=1389966921
+Anshul Kamboj,India,BOWL,Right-hand bat,Right-arm medium-fast,30,74,CSK,2025,true,https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/Anshul_Kamboj.jpg/500px-Anshul_Kamboj.jpg,JaumeBG · CC BY-SA 4.0 · Wikimedia Commons,https://commons.wikimedia.org/wiki/File:Anshul_Kamboj.jpg,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Chennai_Super_Kings_season&oldid=1389966921
+Jamie Overton,England,AR,Right-hand bat,Right-arm fast,150,75,CSK,2025,true,https://upload.wikimedia.org/wikipedia/commons/b/ba/Jamie_Overton.jpg,Harrias · CC BY-SA 3.0 · Wikimedia Commons,https://commons.wikimedia.org/wiki/File:Jamie_Overton.jpg,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Chennai_Super_Kings_season&oldid=1389966921
+Nathan Ellis,Australia,BOWL,Right-hand bat,Right-arm fast-medium,125,78,CSK,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Chennai_Super_Kings_season&oldid=1389966921
+Vijay Shankar,India,AR,Right-hand bat,Right-arm medium,30,70,CSK,2025,true,https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/Vijay_Shankar_3.jpg/500px-Vijay_Shankar_3.jpg,Dee03 · CC BY-SA 4.0 · Wikimedia Commons,https://commons.wikimedia.org/wiki/File:Vijay_Shankar_3.jpg,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Chennai_Super_Kings_season&oldid=1389966921
+Ayush Mhatre,India,BAT,Right-hand bat,Right-arm offbreak,30,76,CSK,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Chennai_Super_Kings_season&oldid=1389966921
+Dewald Brevis,South Africa,BAT,Right-hand bat,Legbreak googly,75,80,CSK,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Chennai_Super_Kings_season&oldid=1389966921
+Jasprit Bumrah,India,BOWL,Right-hand bat,Right-arm fast,200,97,MI,2025,true,https://thumb.wikimedia.org/wikipedia/commons/thumb/0/02/Jasprit_Bumrah_in_PMO_New_Delhi.jpg/500px-Jasprit_Bumrah_in_PMO_New_Delhi.jpg,Prime Minister's Office · GODL-India · Wikimedia Commons,https://commons.wikimedia.org/wiki/File:Jasprit_Bumrah_in_PMO_New_Delhi.jpg,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Mumbai_Indians_season&oldid=1390298962
+Suryakumar Yadav,India,BAT,Right-hand bat,Right-arm medium,200,91,MI,2025,true,https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c4/Suryakumar_Yadav_%281%29.jpg/500px-Suryakumar_Yadav_%281%29.jpg,Kolkata Knight Riders - Official · CC BY 3.0 · Wikimedia Commons,https://commons.wikimedia.org/wiki/File:Suryakumar_Yadav_(1).jpg,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Mumbai_Indians_season&oldid=1390298962
+Hardik Pandya,India,AR,Right-hand bat,Right-arm fast-medium,200,87,MI,2025,true,https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fc/Hardik_Pandya_in_PMO_New_Delhi.jpg/500px-Hardik_Pandya_in_PMO_New_Delhi.jpg,Prime Minister's Office · GODL-India · Wikimedia Commons,https://commons.wikimedia.org/wiki/File:Hardik_Pandya_in_PMO_New_Delhi.jpg,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Mumbai_Indians_season&oldid=1390298962
+Rohit Sharma,India,BAT,Right-hand bat,Right-arm offbreak,200,86,MI,2025,true,https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b9/Rohit_Sharma_in_PMO_New_Delhi.jpg/500px-Rohit_Sharma_in_PMO_New_Delhi.jpg,Prime Minister's Office · GODL-India · Wikimedia Commons,https://commons.wikimedia.org/wiki/File:Rohit_Sharma_in_PMO_New_Delhi.jpg,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Mumbai_Indians_season&oldid=1390298962
+Tilak Varma,India,BAT,Left-hand bat,Right-arm offbreak,200,84,MI,2025,true,https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0b/Tilak_Varma_in_March_2026.png/500px-Tilak_Varma_in_March_2026.png,Buchi Babu Sana · CC BY 4.0 · Wikimedia Commons,https://commons.wikimedia.org/wiki/File:Tilak_Varma_in_March_2026.png,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Mumbai_Indians_season&oldid=1390298962
+Trent Boult,New Zealand,BOWL,Right-hand bat,Left-arm fast-medium,200,86,MI,2025,true,https://thumb.wikimedia.org/wikipedia/commons/thumb/2/29/Trent_Boult.jpg/500px-Trent_Boult.jpg,YellowMonkey/Blnguyen · CC BY-SA 4.0 · Wikimedia Commons,https://commons.wikimedia.org/wiki/File:Trent_Boult.jpg,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Mumbai_Indians_season&oldid=1390298962
+Deepak Chahar,India,BOWL,Right-hand bat,Right-arm medium-fast,200,78,MI,2025,true,https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7b/Deepak_Chahar.jpg/500px-Deepak_Chahar.jpg,"G. D. GOENKA SCHOOL, AGRA · CC BY 3.0 · Wikimedia Commons",https://commons.wikimedia.org/wiki/File:Deepak_Chahar.jpg,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Mumbai_Indians_season&oldid=1390298962
+Will Jacks,England,AR,Right-hand bat,Right-arm offbreak,200,80,MI,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Mumbai_Indians_season&oldid=1390298962
+Ryan Rickelton,South Africa,WK,Left-hand bat,,100,79,MI,2025,true,https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9b/2_40_Ryan_Rickleton.jpg/500px-2_40_Ryan_Rickleton.jpg,Dave Morton · Public domain · Wikimedia Commons,https://commons.wikimedia.org/wiki/File:2_40_Ryan_Rickleton.jpg,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Mumbai_Indians_season&oldid=1390298962
+Naman Dhir,India,AR,Right-hand bat,Right-arm offbreak,30,73,MI,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Mumbai_Indians_season&oldid=1390298962
+Mitchell Santner,New Zealand,AR,Left-hand bat,Left-arm orthodox,200,81,MI,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Mumbai_Indians_season&oldid=1390298962
+Karn Sharma,India,BOWL,Left-hand bat,Legbreak googly,50,72,MI,2025,true,https://thumb.wikimedia.org/wikipedia/commons/thumb/2/28/Karn_Sharma_2015.jpg/500px-Karn_Sharma_2015.jpg,NAPARAZZI · CC BY-SA 2.0 · Wikimedia Commons,https://commons.wikimedia.org/wiki/File:Karn_Sharma_2015.jpg,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Mumbai_Indians_season&oldid=1390298962
+Corbin Bosch,South Africa,AR,Right-hand bat,Right-arm fast-medium,75,72,MI,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Mumbai_Indians_season&oldid=1390298962
+Reece Topley,England,BOWL,Right-hand bat,Left-arm fast-medium,75,74,MI,2025,true,https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c4/Reece_Topley.png/500px-Reece_Topley.png,Kyle Andrews · CC BY-SA 4.0 · Wikimedia Commons,https://commons.wikimedia.org/wiki/File:Reece_Topley.png,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Mumbai_Indians_season&oldid=1390298962
+Ashwani Kumar,India,BOWL,Left-hand bat,Left-arm medium-fast,30,70,MI,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Mumbai_Indians_season&oldid=1390298962
+Vignesh Puthur,India,BOWL,Right-hand bat,Left-arm wrist-spin,30,68,MI,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Mumbai_Indians_season&oldid=1390298962
+Robin Minz,India,WK,Left-hand bat,,30,65,MI,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Mumbai_Indians_season&oldid=1390298962
+Virat Kohli,India,BAT,Right-hand bat,Right-arm medium,200,93,RCB,2025,true,https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9b/Virat_Kohli_in_PMO_New_Delhi.jpg/500px-Virat_Kohli_in_PMO_New_Delhi.jpg,Prime Minister's Office · GODL-India · Wikimedia Commons,https://commons.wikimedia.org/wiki/File:Virat_Kohli_in_PMO_New_Delhi.jpg,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Royal_Challengers_Bengaluru_season&oldid=1390298987
+Rajat Patidar,India,BAT,Right-hand bat,Right-arm offbreak,200,80,RCB,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Royal_Challengers_Bengaluru_season&oldid=1390298987
+Phil Salt,England,WK,Right-hand bat,,200,85,RCB,2025,true,https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4b/2_02_Phil_Salt.jpg/500px-2_02_Phil_Salt.jpg,Dave Morton · Public domain · Wikimedia Commons,https://commons.wikimedia.org/wiki/File:2_02_Phil_Salt.jpg,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Royal_Challengers_Bengaluru_season&oldid=1390298987
+Josh Hazlewood,Australia,BOWL,Left-hand bat,Right-arm fast-medium,200,87,RCB,2025,true,https://thumb.wikimedia.org/wikipedia/commons/thumb/9/90/RSA_vs_AUS_Day_1_-_Josh_Hazlewood-1_%28cropped%29.jpg/500px-RSA_vs_AUS_Day_1_-_Josh_Hazlewood-1_%28cropped%29.jpg,EGilham · CC BY-SA 4.0 · Wikimedia Commons,https://commons.wikimedia.org/wiki/File:RSA_vs_AUS_Day_1_-_Josh_Hazlewood-1_(cropped).jpg,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Royal_Challengers_Bengaluru_season&oldid=1390298987
+Bhuvneshwar Kumar,India,BOWL,Right-hand bat,Right-arm medium-fast,200,82,RCB,2025,true,https://thumb.wikimedia.org/wikipedia/commons/thumb/2/27/Bhuvneshwar_kumar_With_Rashid_Zirak_%28Bhuvneshwar_Kumar_cropped%29.jpg/500px-Bhuvneshwar_kumar_With_Rashid_Zirak_%28Bhuvneshwar_Kumar_cropped%29.jpg,Akshayparmar.gu · CC BY-SA 4.0 · Wikimedia Commons,https://commons.wikimedia.org/wiki/File:Bhuvneshwar_kumar_With_Rashid_Zirak_(Bhuvneshwar_Kumar_cropped).jpg,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Royal_Challengers_Bengaluru_season&oldid=1390298987
+Krunal Pandya,India,AR,Left-hand bat,Left-arm orthodox,200,79,RCB,2025,true,https://upload.wikimedia.org/wikipedia/commons/7/73/Krunal_Pandya_and_Hardik_Pandya_%28cropped%29_1.jpg,Bollywood Hungama · CC BY 3.0 · Wikimedia Commons,https://commons.wikimedia.org/wiki/File:Krunal_Pandya_and_Hardik_Pandya_(cropped)_1.jpg,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Royal_Challengers_Bengaluru_season&oldid=1390298987
+Liam Livingstone,England,AR,Right-hand bat,Legbreak,200,79,RCB,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Royal_Challengers_Bengaluru_season&oldid=1390298987
+Jitesh Sharma,India,WK,Right-hand bat,,100,77,RCB,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Royal_Challengers_Bengaluru_season&oldid=1390298987
+Tim David,Australia,BAT,Right-hand bat,Right-arm offbreak,200,80,RCB,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Royal_Challengers_Bengaluru_season&oldid=1390298987
+Yash Dayal,India,BOWL,Left-hand bat,Left-arm medium-fast,100,77,RCB,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Royal_Challengers_Bengaluru_season&oldid=1390298987
+Devdutt Padikkal,India,BAT,Left-hand bat,Right-arm offbreak,200,76,RCB,2025,true,https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ab/Devdutt_Padikkal.jpg/500px-Devdutt_Padikkal.jpg,JaumeBG · CC BY-SA 4.0 · Wikimedia Commons,https://commons.wikimedia.org/wiki/File:Devdutt_Padikkal.jpg,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Royal_Challengers_Bengaluru_season&oldid=1390298987
+Suyash Sharma,India,BOWL,Right-hand bat,Legbreak googly,30,74,RCB,2025,true,https://upload.wikimedia.org/wikipedia/commons/a/ae/Suyash_Sharma.png,Kolkata Knight Riders · CC BY 3.0 · Wikimedia Commons,https://commons.wikimedia.org/wiki/File:Suyash_Sharma.png,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Royal_Challengers_Bengaluru_season&oldid=1390298987
+Romario Shepherd,West Indies,AR,Right-hand bat,Right-arm fast-medium,150,75,RCB,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Royal_Challengers_Bengaluru_season&oldid=1390298987
+Lungi Ngidi,South Africa,BOWL,Right-hand bat,Right-arm fast,100,77,RCB,2025,true,https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f0/Lungi_Ngidi.jpg/500px-Lungi_Ngidi.jpg,Starc99 · CC BY-SA 4.0 · Wikimedia Commons,https://commons.wikimedia.org/wiki/File:Lungi_Ngidi.jpg,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Royal_Challengers_Bengaluru_season&oldid=1390298987
+Jacob Bethell,England,AR,Left-hand bat,Left-arm orthodox,125,74,RCB,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Royal_Challengers_Bengaluru_season&oldid=1390298987
+Rasikh Salam,India,BOWL,Right-hand bat,Right-arm medium-fast,30,71,RCB,2025,true,https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4c/IG_20231222_080959.jpg/500px-IG_20231222_080959.jpg,Wani Moomin · CC BY-SA 4.0 · Wikimedia Commons,https://commons.wikimedia.org/wiki/File:IG_20231222_080959.jpg,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Royal_Challengers_Bengaluru_season&oldid=1390298987
+Sunil Narine,West Indies,AR,Left-hand bat,Right-arm offbreak,200,88,KKR,2025,true,https://upload.wikimedia.org/wikipedia/commons/e/ee/Sunil_Narine.jpg,Kolkata Knight Riders - Official · CC BY 3.0 · Wikimedia Commons,https://commons.wikimedia.org/wiki/File:Sunil_Narine.jpg,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Kolkata_Knight_Riders_season&oldid=1388448633
+Andre Russell,West Indies,AR,Right-hand bat,Right-arm fast,200,84,KKR,2025,true,https://upload.wikimedia.org/wikipedia/commons/a/a6/Andre_Russell.jpg,The Madras · CC BY-SA 3.0 · Wikimedia Commons,https://commons.wikimedia.org/wiki/File:Andre_Russell.jpg,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Kolkata_Knight_Riders_season&oldid=1388448633
+Varun Chakaravarthy,India,BOWL,Right-hand bat,Legbreak,200,89,KKR,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Kolkata_Knight_Riders_season&oldid=1388448633
+Rinku Singh,India,BAT,Left-hand bat,Right-arm offbreak,200,82,KKR,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Kolkata_Knight_Riders_season&oldid=1388448633
+Harshit Rana,India,BOWL,Right-hand bat,Right-arm fast-medium,200,79,KKR,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Kolkata_Knight_Riders_season&oldid=1388448633
+Venkatesh Iyer,India,AR,Left-hand bat,Right-arm medium,200,77,KKR,2025,true,https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c3/Venkatesh_Iyer.png/500px-Venkatesh_Iyer.png,Kolkata Knight Riders · CC BY 3.0 · Wikimedia Commons,https://commons.wikimedia.org/wiki/File:Venkatesh_Iyer.png,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Kolkata_Knight_Riders_season&oldid=1388448633
+Ramandeep Singh,India,AR,Right-hand bat,Right-arm medium,50,71,KKR,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Kolkata_Knight_Riders_season&oldid=1388448633
+Quinton de Kock,South Africa,WK,Left-hand bat,,200,81,KKR,2025,true,https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bd/QUINTON_DE_KOCK_%2815085160584%29.jpg/500px-QUINTON_DE_KOCK_%2815085160584%29.jpg,NAPARAZZI · CC BY-SA 2.0 · Wikimedia Commons,https://commons.wikimedia.org/wiki/File:QUINTON_DE_KOCK_(15085160584).jpg,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Kolkata_Knight_Riders_season&oldid=1388448633
+Rahmanullah Gurbaz,Afghanistan,WK,Right-hand bat,,200,77,KKR,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Kolkata_Knight_Riders_season&oldid=1388448633
+Ajinkya Rahane,India,BAT,Right-hand bat,Right-arm medium,150,77,KKR,2025,true,https://upload.wikimedia.org/wikipedia/commons/b/b8/Ajinkya_Rahane.jpg,Bollywood Hungama · CC BY 3.0 · Wikimedia Commons,https://commons.wikimedia.org/wiki/File:Ajinkya_Rahane.jpg,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Kolkata_Knight_Riders_season&oldid=1388448633
+Anrich Nortje,South Africa,BOWL,Right-hand bat,Right-arm fast,200,78,KKR,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Kolkata_Knight_Riders_season&oldid=1388448633
+Spencer Johnson,Australia,BOWL,Left-hand bat,Left-arm fast,200,74,KKR,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Kolkata_Knight_Riders_season&oldid=1388448633
+Moeen Ali,England,AR,Left-hand bat,Right-arm offbreak,200,76,KKR,2025,true,https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d1/2018.01.06.17.47.32-Moeen_Ali_%2838876905344%29_%28cropped%29.jpg/500px-2018.01.06.17.47.32-Moeen_Ali_%2838876905344%29_%28cropped%29.jpg,"www.davidmolloyphotography.com from Sydney, Australia · CC BY 2.0 · Wikimedia Commons",https://commons.wikimedia.org/wiki/File:2018.01.06.17.47.32-Moeen_Ali_(38876905344)_(cropped).jpg,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Kolkata_Knight_Riders_season&oldid=1388448633
+Vaibhav Arora,India,BOWL,Right-hand bat,Right-arm medium-fast,30,74,KKR,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Kolkata_Knight_Riders_season&oldid=1388448633
+Angkrish Raghuvanshi,India,BAT,Right-hand bat,,30,73,KKR,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Kolkata_Knight_Riders_season&oldid=1388448633
+Rovman Powell,West Indies,BAT,Right-hand bat,Right-arm medium,150,74,KKR,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Kolkata_Knight_Riders_season&oldid=1388448633
+Manish Pandey,India,BAT,Right-hand bat,Right-arm offbreak,75,70,KKR,2025,true,https://upload.wikimedia.org/wikipedia/commons/b/bb/Manish_Pandey_%281%29.jpg,Kolkata Knight Riders - Official · CC BY 3.0 · Wikimedia Commons,https://commons.wikimedia.org/wiki/File:Manish_Pandey_(1).jpg,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Kolkata_Knight_Riders_season&oldid=1388448633
+Umran Malik,India,BOWL,Right-hand bat,Right-arm fast,75,71,KKR,2025,true,https://upload.wikimedia.org/wikipedia/commons/9/93/Umran_Malik_in_GGM.jpg,Gorav Sharma · CC BY-SA 4.0 · Wikimedia Commons,https://commons.wikimedia.org/wiki/File:Umran_Malik_in_GGM.jpg,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Kolkata_Knight_Riders_season&oldid=1388448633
+Pat Cummins,Australia,BOWL,Right-hand bat,Right-arm fast,200,89,SRH,2025,true,https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b5/RSA_vs_AUS_Day_1_-_Pat_Cummins.jpg/500px-RSA_vs_AUS_Day_1_-_Pat_Cummins.jpg,EGilham · CC BY-SA 4.0 · Wikimedia Commons,https://commons.wikimedia.org/wiki/File:RSA_vs_AUS_Day_1_-_Pat_Cummins.jpg,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Sunrisers_Hyderabad_season&oldid=1388945086
+Travis Head,Australia,BAT,Left-hand bat,Right-arm offbreak,200,90,SRH,2025,true,https://thumb.wikimedia.org/wikipedia/commons/thumb/0/05/Travis_Head_bowling_at_Perth_Stadium%2C_First_Test_Australia_versus_West_Indies%2C_2_December_2022_03_%28cropped%29.jpg/500px-Travis_Head_bowling_at_Perth_Stadium%2C_First_Test_Australia_versus_West_Indies%2C_2_December_2022_03_%28cropped%29.jpg,Calistemon · CC BY-SA 4.0 · Wikimedia Commons,"https://commons.wikimedia.org/wiki/File:Travis_Head_bowling_at_Perth_Stadium,_First_Test_Australia_versus_West_Indies,_2_December_2022_03_(cropped).jpg",IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Sunrisers_Hyderabad_season&oldid=1388945086
+Heinrich Klaasen,South Africa,WK,Right-hand bat,,200,91,SRH,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Sunrisers_Hyderabad_season&oldid=1388945086
+Abhishek Sharma,India,BAT,Left-hand bat,Left-arm orthodox,200,89,SRH,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Sunrisers_Hyderabad_season&oldid=1388945086
+Nitish Kumar Reddy,India,AR,Right-hand bat,Right-arm medium-fast,200,78,SRH,2025,true,https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1e/Nitish_Kumar_Reddy_BGT_2024_%28cropped%29_2.jpg/500px-Nitish_Kumar_Reddy_BGT_2024_%28cropped%29_2.jpg,WikiWanderer261 · CC0 · Wikimedia Commons,https://commons.wikimedia.org/wiki/File:Nitish_Kumar_Reddy_BGT_2024_(cropped)_2.jpg,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Sunrisers_Hyderabad_season&oldid=1388945086
+Ishan Kishan,India,WK,Left-hand bat,,200,82,SRH,2025,true,https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d7/Ishan_Kishan.jpg/500px-Ishan_Kishan.jpg,Tata Ipl 2022 · CC BY 3.0 · Wikimedia Commons,https://commons.wikimedia.org/wiki/File:Ishan_Kishan.jpg,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Sunrisers_Hyderabad_season&oldid=1388945086
+Mohammed Shami,India,BOWL,Right-hand bat,Right-arm fast,200,82,SRH,2025,true,https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9b/Mohammed_Shami_%28Indian_Cricket_team_training_SCG_2015%29.jpg/500px-Mohammed_Shami_%28Indian_Cricket_team_training_SCG_2015%29.jpg,NAPARAZZI · CC BY-SA 2.0 · Wikimedia Commons,https://commons.wikimedia.org/wiki/File:Mohammed_Shami_(Indian_Cricket_team_training_SCG_2015).jpg,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Sunrisers_Hyderabad_season&oldid=1388945086
+Harshal Patel,India,BOWL,Right-hand bat,Right-arm medium-fast,200,81,SRH,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Sunrisers_Hyderabad_season&oldid=1388945086
+Adam Zampa,Australia,BOWL,Right-hand bat,Legbreak,200,78,SRH,2025,true,https://thumb.wikimedia.org/wikipedia/commons/thumb/5/51/Adam_Zampa_2023.jpg/500px-Adam_Zampa_2023.jpg,Storm machine · CC BY-SA 4.0 · Wikimedia Commons,https://commons.wikimedia.org/wiki/File:Adam_Zampa_2023.jpg,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Sunrisers_Hyderabad_season&oldid=1388945086
+Rahul Chahar,India,BOWL,Right-hand bat,Legbreak googly,100,73,SRH,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Sunrisers_Hyderabad_season&oldid=1388945086
+Abhinav Manohar,India,BAT,Right-hand bat,Legbreak,30,68,SRH,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Sunrisers_Hyderabad_season&oldid=1388945086
+Kamindu Mendis,Sri Lanka,AR,Left-hand bat,Ambidextrous spin,75,75,SRH,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Sunrisers_Hyderabad_season&oldid=1388945086
+Jaydev Unadkat,India,BOWL,Right-hand bat,Left-arm medium-fast,100,72,SRH,2025,true,https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7f/2_09_Jaydev_Unadkat_1.jpg/500px-2_09_Jaydev_Unadkat_1.jpg,Dave Morton · Public domain · Wikimedia Commons,https://commons.wikimedia.org/wiki/File:2_09_Jaydev_Unadkat_1.jpg,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Sunrisers_Hyderabad_season&oldid=1388945086
+Simarjeet Singh,India,BOWL,Right-hand bat,Right-arm medium-fast,30,68,SRH,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Sunrisers_Hyderabad_season&oldid=1388945086
+Aniket Verma,India,BAT,Right-hand bat,,30,72,SRH,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Sunrisers_Hyderabad_season&oldid=1388945086
+Eshan Malinga,Sri Lanka,BOWL,Right-hand bat,Right-arm fast,75,72,SRH,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Sunrisers_Hyderabad_season&oldid=1388945086
+Sanju Samson,India,WK,Right-hand bat,,200,86,RR,2025,true,https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/Sanju_Samson_in_PMO_New_Delhi.jpg/500px-Sanju_Samson_in_PMO_New_Delhi.jpg,Prime Minister's Office · GODL-India · Wikimedia Commons,https://commons.wikimedia.org/wiki/File:Sanju_Samson_in_PMO_New_Delhi.jpg,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Rajasthan_Royals_season&oldid=1390298974
+Yashasvi Jaiswal,India,BAT,Left-hand bat,Legbreak,200,89,RR,2025,true,https://thumb.wikimedia.org/wikipedia/commons/thumb/7/71/Yashasvi_Jaiswal_in_PMO_New_Delhi.jpg/500px-Yashasvi_Jaiswal_in_PMO_New_Delhi.jpg,Prime Minister's Office · GODL-India · Wikimedia Commons,https://commons.wikimedia.org/wiki/File:Yashasvi_Jaiswal_in_PMO_New_Delhi.jpg,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Rajasthan_Royals_season&oldid=1390298974
+Riyan Parag,India,AR,Right-hand bat,Right-arm offbreak,200,79,RR,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Rajasthan_Royals_season&oldid=1390298974
+Dhruv Jurel,India,WK,Right-hand bat,,200,78,RR,2025,true,https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a2/Dhruv_Jurel.jpg/500px-Dhruv_Jurel.jpg,JaumeBG · CC BY-SA 4.0 · Wikimedia Commons,https://commons.wikimedia.org/wiki/File:Dhruv_Jurel.jpg,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Rajasthan_Royals_season&oldid=1390298974
+Shimron Hetmyer,West Indies,BAT,Left-hand bat,,200,79,RR,2025,true,https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8a/Shimron_Hetmyer.jpg/500px-Shimron_Hetmyer.jpg,CRICKETNEXT · CC BY 3.0 · Wikimedia Commons,https://commons.wikimedia.org/wiki/File:Shimron_Hetmyer.jpg,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Rajasthan_Royals_season&oldid=1390298974
+Sandeep Sharma,India,BOWL,Right-hand bat,Right-arm medium,100,79,RR,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Rajasthan_Royals_season&oldid=1390298974
+Jofra Archer,England,BOWL,Right-hand bat,Right-arm fast,200,84,RR,2025,true,https://thumb.wikimedia.org/wikipedia/commons/thumb/8/81/Australia_captain_wicketkeeper_Tim_Paine_and_spin_bowler_Nathan_Lyon_of_Australia_discuss_tactics_as_Jofra_Archer_walks_to_the_wicket_on_Day_4_of_the_3rd_Test_of_the_2019_Ashes_at_Headingley_%2848630967226%29_%28Archer_cropped%29.jpg/500px-thumbnail.jpg,"Ben Sutherland from Crystal Palace, London, UK · CC BY 2.0 · Wikimedia Commons",https://commons.wikimedia.org/wiki/File:Australia_captain_wicketkeeper_Tim_Paine_and_spin_bowler_Nathan_Lyon_of_Australia_discuss_tactics_as_Jofra_Archer_walks_to_the_wicket_on_Day_4_of_the_3rd_Test_of_the_2019_Ashes_at_Headingley_(48630967226)_(Archer_cropped).jpg,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Rajasthan_Royals_season&oldid=1390298974
+Wanindu Hasaranga,Sri Lanka,AR,Right-hand bat,Legbreak googly,200,82,RR,2025,true,https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2c/Waniya.jpg/500px-Waniya.jpg,04 ATM 04 · CC BY-SA 4.0 · Wikimedia Commons,https://commons.wikimedia.org/wiki/File:Waniya.jpg,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Rajasthan_Royals_season&oldid=1390298974
+Maheesh Theekshana,Sri Lanka,BOWL,Right-hand bat,Right-arm offbreak,200,78,RR,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Rajasthan_Royals_season&oldid=1390298974
+Tushar Deshpande,India,BOWL,Left-hand bat,Right-arm medium-fast,100,73,RR,2025,true,https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e0/Tushar_Deshpande.jpg/500px-Tushar_Deshpande.jpg,Dee03 · CC BY-SA 4.0 · Wikimedia Commons,https://commons.wikimedia.org/wiki/File:Tushar_Deshpande.jpg,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Rajasthan_Royals_season&oldid=1390298974
+Nitish Rana,India,BAT,Left-hand bat,Right-arm offbreak,150,74,RR,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Rajasthan_Royals_season&oldid=1390298974
+Fazalhaq Farooqi,Afghanistan,BOWL,Right-hand bat,Left-arm fast-medium,200,75,RR,2025,true,https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2a/Fazalhaq_Farooqi.jpg/500px-Fazalhaq_Farooqi.jpg,Afghanistan Cricket Board Official · CC BY 3.0 · Wikimedia Commons,https://commons.wikimedia.org/wiki/File:Fazalhaq_Farooqi.jpg,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Rajasthan_Royals_season&oldid=1390298974
+Vaibhav Suryavanshi,India,BAT,Left-hand bat,Left-arm orthodox,30,80,RR,2025,true,https://upload.wikimedia.org/wikipedia/commons/6/68/Vaibhav_Suryavanshi_meets_PM_Modi.jpg,Prime Minister's Office · GODL-India · Wikimedia Commons,https://commons.wikimedia.org/wiki/File:Vaibhav_Suryavanshi_meets_PM_Modi.jpg,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Rajasthan_Royals_season&oldid=1390298974
+Kwena Maphaka,South Africa,BOWL,Right-hand bat,Left-arm fast,75,72,RR,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Rajasthan_Royals_season&oldid=1390298974
+Akash Madhwal,India,BOWL,Right-hand bat,Right-arm medium-fast,30,70,RR,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Rajasthan_Royals_season&oldid=1390298974
+Shubham Dubey,India,BAT,Left-hand bat,,30,68,RR,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Rajasthan_Royals_season&oldid=1390298974
+Shubman Gill,India,BAT,Right-hand bat,Right-arm offbreak,200,91,GT,2025,true,https://upload.wikimedia.org/wikipedia/commons/3/34/Shubman_Gill_2023_%28cropped%29.jpg,Bollywood Hungama · CC BY 3.0 · Wikimedia Commons,https://commons.wikimedia.org/wiki/File:Shubman_Gill_2023_(cropped).jpg,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Gujarat_Titans_season&oldid=1389647580
+Rashid Khan,Afghanistan,BOWL,Right-hand bat,Legbreak googly,200,90,GT,2025,true,https://thumb.wikimedia.org/wikipedia/commons/thumb/7/71/Rashid_Khan.jpg/500px-Rashid_Khan.jpg,Afghanistan Cricket Board · CC BY 3.0 · Wikimedia Commons,https://commons.wikimedia.org/wiki/File:Rashid_Khan.jpg,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Gujarat_Titans_season&oldid=1389647580
+Sai Sudharsan,India,BAT,Left-hand bat,Legbreak,200,88,GT,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Gujarat_Titans_season&oldid=1389647580
+Jos Buttler,England,WK,Right-hand bat,,200,90,GT,2025,true,https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7f/Jos_buttler.JPG/500px-Jos_buttler.JPG,Harrias · CC BY-SA 3.0 · Wikimedia Commons,https://commons.wikimedia.org/wiki/File:Jos_buttler.JPG,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Gujarat_Titans_season&oldid=1389647580
+Mohammed Siraj,India,BOWL,Right-hand bat,Right-arm fast,200,85,GT,2025,true,https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/Mohammad_Siraj_in_PMO_New_Delhi.jpg/500px-Mohammad_Siraj_in_PMO_New_Delhi.jpg,Prime Minister's Office · GODL-India · Wikimedia Commons,https://commons.wikimedia.org/wiki/File:Mohammad_Siraj_in_PMO_New_Delhi.jpg,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Gujarat_Titans_season&oldid=1389647580
+Kagiso Rabada,South Africa,BOWL,Left-hand bat,Right-arm fast,200,86,GT,2025,true,https://thumb.wikimedia.org/wikipedia/commons/thumb/0/08/Rabada.jpg/500px-Rabada.jpg,Blue Square Thing · CC BY-SA 4.0 · Wikimedia Commons,https://commons.wikimedia.org/wiki/File:Rabada.jpg,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Gujarat_Titans_season&oldid=1389647580
+Prasidh Krishna,India,BOWL,Right-hand bat,Right-arm fast-medium,200,84,GT,2025,true,https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3a/Prasidh_Krishna.jpg/500px-Prasidh_Krishna.jpg,JaumeBG · CC BY-SA 4.0 · Wikimedia Commons,https://commons.wikimedia.org/wiki/File:Prasidh_Krishna.jpg,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Gujarat_Titans_season&oldid=1389647580
+Rahul Tewatia,India,AR,Left-hand bat,Legbreak,100,75,GT,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Gujarat_Titans_season&oldid=1389647580
+Shahrukh Khan,India,BAT,Right-hand bat,Right-arm offbreak,75,73,GT,2025,true,https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d7/Shahrukh_Khan.jpg/500px-Shahrukh_Khan.jpg,Dee03 · CC BY-SA 4.0 · Wikimedia Commons,https://commons.wikimedia.org/wiki/File:Shahrukh_Khan.jpg,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Gujarat_Titans_season&oldid=1389647580
+Washington Sundar,India,AR,Left-hand bat,Right-arm offbreak,200,80,GT,2025,true,https://thumb.wikimedia.org/wikipedia/commons/thumb/2/23/Washington_Sundar.jpg/500px-Washington_Sundar.jpg,Dee03 · CC BY-SA 4.0 · Wikimedia Commons,https://commons.wikimedia.org/wiki/File:Washington_Sundar.jpg,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Gujarat_Titans_season&oldid=1389647580
+Glenn Phillips,New Zealand,AR,Right-hand bat,Right-arm offbreak,200,79,GT,2025,true,https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7b/Glenn_Phillips.jpg/500px-Glenn_Phillips.jpg,JaumeBG · CC BY-SA 4.0 · Wikimedia Commons,https://commons.wikimedia.org/wiki/File:Glenn_Phillips.jpg,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Gujarat_Titans_season&oldid=1389647580
+Gerald Coetzee,South Africa,BOWL,Right-hand bat,Right-arm fast,125,74,GT,2025,true,https://thumb.wikimedia.org/wikipedia/commons/thumb/5/51/RSA_vs_AUS_Day_2_-_Gerald_Coetzee.jpg/500px-RSA_vs_AUS_Day_2_-_Gerald_Coetzee.jpg,EGilham · CC BY-SA 4.0 · Wikimedia Commons,https://commons.wikimedia.org/wiki/File:RSA_vs_AUS_Day_2_-_Gerald_Coetzee.jpg,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Gujarat_Titans_season&oldid=1389647580
+Sai Kishore,India,BOWL,Left-hand bat,Left-arm orthodox,75,78,GT,2025,true,https://thumb.wikimedia.org/wikipedia/commons/thumb/1/18/Sai_Kishore.jpg/500px-Sai_Kishore.jpg,Dee03 · CC BY-SA 4.0 · Wikimedia Commons,https://commons.wikimedia.org/wiki/File:Sai_Kishore.jpg,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Gujarat_Titans_season&oldid=1389647580
+Arshad Khan,India,AR,Left-hand bat,Left-arm medium-fast,30,70,GT,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Gujarat_Titans_season&oldid=1389647580
+Ishant Sharma,India,BOWL,Right-hand bat,Right-arm fast-medium,75,71,GT,2025,true,https://upload.wikimedia.org/wikipedia/commons/0/06/Ishant_Sharma_4.jpg,Dee03 · CC BY-SA 3.0 · Wikimedia Commons,https://commons.wikimedia.org/wiki/File:Ishant_Sharma_4.jpg,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Gujarat_Titans_season&oldid=1389647580
+Sherfane Rutherford,West Indies,BAT,Left-hand bat,Right-arm medium,150,75,GT,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Gujarat_Titans_season&oldid=1389647580
+Kumar Kushagra,India,WK,Right-hand bat,,30,64,GT,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Gujarat_Titans_season&oldid=1389647580
+Nicholas Pooran,West Indies,WK,Left-hand bat,,200,90,LSG,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Lucknow_Super_Giants_season&oldid=1389647622
+Rishabh Pant,India,WK,Left-hand bat,,200,86,LSG,2025,true,https://thumb.wikimedia.org/wikipedia/commons/thumb/7/77/Rishabh_Pant.jpg/500px-Rishabh_Pant.jpg,Prime Minister's Office · GODL-India · Wikimedia Commons,https://commons.wikimedia.org/wiki/File:Rishabh_Pant.jpg,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Lucknow_Super_Giants_season&oldid=1389647622
+Ravi Bishnoi,India,BOWL,Right-hand bat,Legbreak googly,200,79,LSG,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Lucknow_Super_Giants_season&oldid=1389647622
+Mayank Yadav,India,BOWL,Right-hand bat,Right-arm fast,200,76,LSG,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Lucknow_Super_Giants_season&oldid=1389647622
+Ayush Badoni,India,BAT,Right-hand bat,Right-arm offbreak,100,77,LSG,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Lucknow_Super_Giants_season&oldid=1389647622
+Abdul Samad,India,BAT,Right-hand bat,Legbreak,75,73,LSG,2025,true,https://upload.wikimedia.org/wikipedia/commons/c/c0/Abdul_Samad.png,SunrisersIPL · CC BY 3.0 · Wikimedia Commons,https://commons.wikimedia.org/wiki/File:Abdul_Samad.png,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Lucknow_Super_Giants_season&oldid=1389647622
+David Miller,South Africa,BAT,Left-hand bat,Right-arm offbreak,200,80,LSG,2025,true,https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c5/DAVID_MILLER_%2815704846295%29.jpg/500px-DAVID_MILLER_%2815704846295%29.jpg,NAPARAZZI · CC BY-SA 2.0 · Wikimedia Commons,https://commons.wikimedia.org/wiki/File:DAVID_MILLER_(15704846295).jpg,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Lucknow_Super_Giants_season&oldid=1389647622
+Aiden Markram,South Africa,BAT,Right-hand bat,Right-arm offbreak,200,83,LSG,2025,true,https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6a/Aiden_Markram.jpg/500px-Aiden_Markram.jpg,Marcel Sigg · CC0 · Wikimedia Commons,https://commons.wikimedia.org/wiki/File:Aiden_Markram.jpg,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Lucknow_Super_Giants_season&oldid=1389647622
+Mitchell Marsh,Australia,AR,Right-hand bat,Right-arm medium,200,85,LSG,2025,true,https://upload.wikimedia.org/wikipedia/commons/7/73/Mitchell_Marsh.jpg,www.davidmolloyphotography.com · CC BY 2.0 · Wikimedia Commons,https://commons.wikimedia.org/wiki/File:Mitchell_Marsh.jpg,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Lucknow_Super_Giants_season&oldid=1389647622
+Avesh Khan,India,BOWL,Right-hand bat,Right-arm fast-medium,200,76,LSG,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Lucknow_Super_Giants_season&oldid=1389647622
+Akash Deep,India,BOWL,Right-hand bat,Right-arm fast-medium,100,72,LSG,2025,true,https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bf/Akash_Deep.jpg/500px-Akash_Deep.jpg,JaumeBG · CC BY-SA 4.0 · Wikimedia Commons,https://commons.wikimedia.org/wiki/File:Akash_Deep.jpg,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Lucknow_Super_Giants_season&oldid=1389647622
+Shahbaz Ahmed,India,AR,Left-hand bat,Left-arm orthodox,100,72,LSG,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Lucknow_Super_Giants_season&oldid=1389647622
+Shardul Thakur,India,AR,Right-hand bat,Right-arm medium-fast,200,76,LSG,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Lucknow_Super_Giants_season&oldid=1389647622
+Digvesh Rathi,India,BOWL,Right-hand bat,Legbreak,30,74,LSG,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Lucknow_Super_Giants_season&oldid=1389647622
+Shamar Joseph,West Indies,BOWL,Left-hand bat,Right-arm fast,75,72,LSG,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Lucknow_Super_Giants_season&oldid=1389647622
+Axar Patel,India,AR,Left-hand bat,Left-arm orthodox,200,86,DC,2025,true,https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9c/Axar.Patel.jpg/500px-Axar.Patel.jpg,Anand Anil · CC BY-SA 4.0 · Wikimedia Commons,https://commons.wikimedia.org/wiki/File:Axar.Patel.jpg,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Delhi_Capitals_season&oldid=1389966935
+Kuldeep Yadav,India,BOWL,Left-hand bat,Left-arm wrist-spin,200,87,DC,2025,true,https://thumb.wikimedia.org/wikipedia/commons/thumb/9/91/Kuldeep_Yadav_in_PMO_New_Delhi.jpg/500px-Kuldeep_Yadav_in_PMO_New_Delhi.jpg,Prime Minister's Office · GODL-India · Wikimedia Commons,https://commons.wikimedia.org/wiki/File:Kuldeep_Yadav_in_PMO_New_Delhi.jpg,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Delhi_Capitals_season&oldid=1389966935
+Tristan Stubbs,South Africa,BAT,Right-hand bat,Right-arm offbreak,200,82,DC,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Delhi_Capitals_season&oldid=1389966935
+Abishek Porel,India,WK,Left-hand bat,,100,75,DC,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Delhi_Capitals_season&oldid=1389966935
+Mitchell Starc,Australia,BOWL,Left-hand bat,Left-arm fast,200,86,DC,2025,true,https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6b/RSA_vs_AUS_Day_1_-_Mitchel_Starch_-2.jpg/500px-RSA_vs_AUS_Day_1_-_Mitchel_Starch_-2.jpg,EGilham · CC BY-SA 4.0 · Wikimedia Commons,https://commons.wikimedia.org/wiki/File:RSA_vs_AUS_Day_1_-_Mitchel_Starch_-2.jpg,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Delhi_Capitals_season&oldid=1389966935
+KL Rahul,India,WK,Right-hand bat,,200,87,DC,2025,true,https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5c/LOKESH_RAHUL-15573141953_%28cropped%29.JPG/500px-LOKESH_RAHUL-15573141953_%28cropped%29.JPG,NAPARAZZI · CC BY-SA 2.0 · Wikimedia Commons,https://commons.wikimedia.org/wiki/File:LOKESH_RAHUL-15573141953_(cropped).JPG,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Delhi_Capitals_season&oldid=1389966935
+Jake Fraser-McGurk,Australia,BAT,Right-hand bat,Legbreak,200,74,DC,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Delhi_Capitals_season&oldid=1389966935
+T Natarajan,India,BOWL,Left-hand bat,Left-arm medium-fast,200,76,DC,2025,true,https://thumb.wikimedia.org/wikipedia/commons/thumb/6/65/T_Natarajan.jpg/500px-T_Natarajan.jpg,Dee03 · CC BY-SA 4.0 · Wikimedia Commons,https://commons.wikimedia.org/wiki/File:T_Natarajan.jpg,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Delhi_Capitals_season&oldid=1389966935
+Faf du Plessis,South Africa,BAT,Right-hand bat,Legbreak,200,76,DC,2025,true,https://thumb.wikimedia.org/wikipedia/commons/thumb/8/87/Faf_du_Plessis_2019_Boxing_Day.jpg/500px-Faf_du_Plessis_2019_Boxing_Day.jpg,Dave Morton · Public domain · Wikimedia Commons,https://commons.wikimedia.org/wiki/File:Faf_du_Plessis_2019_Boxing_Day.jpg,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Delhi_Capitals_season&oldid=1389966935
+Mukesh Kumar,India,BOWL,Right-hand bat,Right-arm medium-fast,100,75,DC,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Delhi_Capitals_season&oldid=1389966935
+Mohit Sharma,India,BOWL,Right-hand bat,Right-arm medium,75,72,DC,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Delhi_Capitals_season&oldid=1389966935
+Sameer Rizvi,India,BAT,Right-hand bat,Right-arm offbreak,30,71,DC,2025,true,https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c5/Sameer_rizvi_With_Rashid_Zirak.jpg/500px-Sameer_rizvi_With_Rashid_Zirak.jpg,Akshayparmar.gu · CC BY-SA 4.0 · Wikimedia Commons,https://commons.wikimedia.org/wiki/File:Sameer_rizvi_With_Rashid_Zirak.jpg,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Delhi_Capitals_season&oldid=1389966935
+Ashutosh Sharma,India,BAT,Right-hand bat,,30,76,DC,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Delhi_Capitals_season&oldid=1389966935
+Karun Nair,India,BAT,Right-hand bat,Right-arm offbreak,30,73,DC,2025,true,https://upload.wikimedia.org/wikipedia/commons/d/d8/Karun_nair_With_Rashid_Zirak.jpg,User:Vishu@2008 · CC BY-SA 4.0 · Wikimedia Commons,https://commons.wikimedia.org/wiki/File:Karun_nair_With_Rashid_Zirak.jpg,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Delhi_Capitals_season&oldid=1389966935
+Dushmantha Chameera,Sri Lanka,BOWL,Right-hand bat,Right-arm fast,75,74,DC,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Delhi_Capitals_season&oldid=1389966935
+Vipraj Nigam,India,AR,Right-hand bat,Legbreak,30,71,DC,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Delhi_Capitals_season&oldid=1389966935
+Shreyas Iyer,India,BAT,Right-hand bat,Legbreak,200,88,PBKS,2025,true,https://upload.wikimedia.org/wikipedia/commons/9/96/Shreyas_Iyer_2021.jpg,247 Entertainment · CC BY 3.0 · Wikimedia Commons,https://commons.wikimedia.org/wiki/File:Shreyas_Iyer_2021.jpg,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Punjab_Kings_season&oldid=1389310751
+Arshdeep Singh,India,BOWL,Left-hand bat,Left-arm medium-fast,200,87,PBKS,2025,true,https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a1/Arshdeep_Singh_in_PMO_New_Delhi.jpg/500px-Arshdeep_Singh_in_PMO_New_Delhi.jpg,Prime Minister's Office · GODL-India · Wikimedia Commons,https://commons.wikimedia.org/wiki/File:Arshdeep_Singh_in_PMO_New_Delhi.jpg,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Punjab_Kings_season&oldid=1389310751
+Yuzvendra Chahal,India,BOWL,Right-hand bat,Legbreak googly,200,83,PBKS,2025,true,https://thumb.wikimedia.org/wikipedia/commons/thumb/d/df/Yuzvendra_Chahal_in_PMO_New_Delhi.jpg/500px-Yuzvendra_Chahal_in_PMO_New_Delhi.jpg,Prime Minister's Office · GODL-India · Wikimedia Commons,https://commons.wikimedia.org/wiki/File:Yuzvendra_Chahal_in_PMO_New_Delhi.jpg,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Punjab_Kings_season&oldid=1389310751
+Marcus Stoinis,Australia,AR,Right-hand bat,Right-arm medium,200,79,PBKS,2025,true,https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2b/2018.01.21.15.22.25-Stoinis_%2839081521620%29.jpg/500px-2018.01.21.15.22.25-Stoinis_%2839081521620%29.jpg,"www.davidmolloyphotography.com from Sydney, Australia · CC BY 2.0 · Wikimedia Commons",https://commons.wikimedia.org/wiki/File:2018.01.21.15.22.25-Stoinis_(39081521620).jpg,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Punjab_Kings_season&oldid=1389310751
+Glenn Maxwell,Australia,AR,Right-hand bat,Right-arm offbreak,200,76,PBKS,2025,true,https://thumb.wikimedia.org/wikipedia/commons/thumb/4/43/Glenn_Maxwell_3.jpg/500px-Glenn_Maxwell_3.jpg,paddynapper · CC BY-SA 2.0 · Wikimedia Commons,https://commons.wikimedia.org/wiki/File:Glenn_Maxwell_3.jpg,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Punjab_Kings_season&oldid=1389310751
+Shashank Singh,India,BAT,Right-hand bat,Right-arm medium,30,78,PBKS,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Punjab_Kings_season&oldid=1389310751
+Prabhsimran Singh,India,WK,Right-hand bat,,100,80,PBKS,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Punjab_Kings_season&oldid=1389310751
+Marco Jansen,South Africa,AR,Right-hand bat,Left-arm fast,200,82,PBKS,2025,true,https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/RSA_vs_AUS_Day_2_-_Marco_Jansen.jpg/500px-RSA_vs_AUS_Day_2_-_Marco_Jansen.jpg,EGilham · CC BY-SA 4.0 · Wikimedia Commons,https://commons.wikimedia.org/wiki/File:RSA_vs_AUS_Day_2_-_Marco_Jansen.jpg,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Punjab_Kings_season&oldid=1389310751
+Josh Inglis,Australia,WK,Right-hand bat,,200,79,PBKS,2025,true,https://upload.wikimedia.org/wikipedia/commons/9/95/Josh_Inglis_The_Test_clip.png,Prime Video AU &amp; NZ · CC BY 3.0 · Wikimedia Commons,https://commons.wikimedia.org/wiki/File:Josh_Inglis_The_Test_clip.png,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Punjab_Kings_season&oldid=1389310751
+Lockie Ferguson,New Zealand,BOWL,Right-hand bat,Right-arm fast,200,77,PBKS,2025,true,https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1d/Lockie_Ferguson.jpg/500px-Lockie_Ferguson.jpg,CRICKETNEXT · CC BY 3.0 · Wikimedia Commons,https://commons.wikimedia.org/wiki/File:Lockie_Ferguson.jpg,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Punjab_Kings_season&oldid=1389310751
+Nehal Wadhera,India,BAT,Left-hand bat,Legbreak,30,75,PBKS,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Punjab_Kings_season&oldid=1389310751
+Harpreet Brar,India,AR,Left-hand bat,Left-arm orthodox,30,72,PBKS,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Punjab_Kings_season&oldid=1389310751
+Azmatullah Omarzai,Afghanistan,AR,Right-hand bat,Right-arm fast-medium,150,77,PBKS,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Punjab_Kings_season&oldid=1389310751
+Priyansh Arya,India,BAT,Left-hand bat,,30,80,PBKS,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Punjab_Kings_season&oldid=1389310751
+Vijaykumar Vyshak,India,BOWL,Right-hand bat,Right-arm medium-fast,30,71,PBKS,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Punjab_Kings_season&oldid=1389310751
+Xavier Bartlett,Australia,BOWL,Right-hand bat,Right-arm fast-medium,75,72,PBKS,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Punjab_Kings_season&oldid=1389310751
+Kyle Jamieson,New Zealand,BOWL,Right-hand bat,Right-arm fast-medium,150,74,PBKS,2025,true,https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d9/Kyle_Jamieson_2015_%28cropped%29.jpg/500px-Kyle_Jamieson_2015_%28cropped%29.jpg,Photographer - David Hollander · CC BY 3.0 nz · Wikimedia Commons,https://commons.wikimedia.org/wiki/File:Kyle_Jamieson_2015_(cropped).jpg,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Punjab_Kings_season&oldid=1389310751
+Ramakrishna Ghosh,India,AR,Right-hand bat,Right-arm fast-medium,30,60,CSK,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Chennai_Super_Kings_season&oldid=1389966921
+Shreyas Gopal,India,AR,Right-hand bat,Right-arm leg spin,30,60,CSK,2025,true,https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/Rajasthan_Royals_player_Shreyas_Gopal_in_a_post-match_presentation_during_2019_Indian_Premier_League.png/500px-Rajasthan_Royals_player_Shreyas_Gopal_in_a_post-match_presentation_during_2019_Indian_Premier_League.png,CRICKETNEXT · CC BY 3.0 · Wikimedia Commons,https://commons.wikimedia.org/wiki/File:Rajasthan_Royals_player_Shreyas_Gopal_in_a_post-match_presentation_during_2019_Indian_Premier_League.png,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Chennai_Super_Kings_season&oldid=1389966921
+Urvil Patel,India,WK,Right-hand bat,,30,60,CSK,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Chennai_Super_Kings_season&oldid=1389966921
+Mukesh Choudhary,India,BOWL,Left-hand bat,Left-arm fast-medium,30,60,CSK,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Chennai_Super_Kings_season&oldid=1389966921
+Kamlesh Nagarkoti,India,BOWL,Right-hand bat,Right-arm fast,30,63,CSK,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Chennai_Super_Kings_season&oldid=1389966921
+Shaik Rasheed,India,BAT,Right-hand bat,Right-arm leg spin,30,60,CSK,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Chennai_Super_Kings_season&oldid=1389966921
+Satyanarayana Raju,India,BOWL,Right-hand bat,Right-arm medium-fast,30,60,MI,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Mumbai_Indians_season&oldid=1390298962
+Jonny Bairstow,England,WK,Right-hand bat,,200,81,MI,2025,true,https://upload.wikimedia.org/wikipedia/commons/5/50/Jonny_Bairstow.jpg,Mcadge · CC BY-SA 4.0 · Wikimedia Commons,https://commons.wikimedia.org/wiki/File:Jonny_Bairstow.jpg,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Mumbai_Indians_season&oldid=1390298962
+Mujeeb Ur Rahman,Afghanistan,BOWL,Right-hand bat,Right-arm off break,200,77,MI,2025,true,https://upload.wikimedia.org/wikipedia/commons/e/e1/Mujeeb_Ur_Rahman_celebrating.jpg,Afghanistan Cricket Board · CC BY 3.0 · Wikimedia Commons,https://commons.wikimedia.org/wiki/File:Mujeeb_Ur_Rahman_celebrating.jpg,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Mumbai_Indians_season&oldid=1390298962
+Arjun Tendulkar,India,BOWL,Left-hand bat,Left-arm medium-fast,30,60,MI,2025,true,https://upload.wikimedia.org/wikipedia/commons/0/05/Sachin_Tendulkar_family_%28cropped%29.jpg,Bollywood Hungama · CC BY 3.0 · Wikimedia Commons,https://commons.wikimedia.org/wiki/File:Sachin_Tendulkar_family_(cropped).jpg,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Mumbai_Indians_season&oldid=1390298962
+Charith Asalanka,Sri Lanka,AR,Left-hand bat,Right-arm off break,75,67,MI,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Mumbai_Indians_season&oldid=1390298962
+Richard Gleeson,England,BOWL,Right-hand bat,Right-arm fast-medium,100,69,MI,2025,true,https://thumb.wikimedia.org/wikipedia/commons/thumb/3/30/Richard_Gleeson.jpg/500px-Richard_Gleeson.jpg,Charltonkyle · CC BY-SA 4.0 · Wikimedia Commons,https://commons.wikimedia.org/wiki/File:Richard_Gleeson.jpg,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Mumbai_Indians_season&oldid=1390298962
+Bevon Jacobs,New Zealand,BAT,Right-hand bat,Right-arm medium-fast,30,60,MI,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Mumbai_Indians_season&oldid=1390298962
+Raghu Sharma,India,BOWL,Right-hand bat,Right-arm leg break,30,60,MI,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Mumbai_Indians_season&oldid=1390298962
+KL Shrijith,India,WK,Left-hand bat,,30,60,MI,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Mumbai_Indians_season&oldid=1390298962
+Mayank Agarwal,India,BAT,Right-hand bat,Right-arm off-break,100,69,RCB,2025,true,https://upload.wikimedia.org/wikipedia/commons/e/ec/Mayank_agarwal_%28cropped%29.jpg,Akshayparmar.gu · CC BY-SA 4.0 · Wikimedia Commons,https://commons.wikimedia.org/wiki/File:Mayank_agarwal_(cropped).jpg,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Royal_Challengers_Bengaluru_season&oldid=1390298987
+Manoj Bhandage,India,AR,Left-hand bat,Right-arm medium-fast,30,60,RCB,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Royal_Challengers_Bengaluru_season&oldid=1390298987
+Swapnil Singh,India,BOWL,Right-hand bat,Left-arm orthodox,50,64,RCB,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Royal_Challengers_Bengaluru_season&oldid=1390298987
+Tim Seifert,New Zealand,WK,Right-hand bat,,200,77,RCB,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Royal_Challengers_Bengaluru_season&oldid=1390298987
+Blessing Muzarabani,Zimbabwe,BOWL,Right-hand bat,Right-arm fast-medium,75,70,RCB,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Royal_Challengers_Bengaluru_season&oldid=1390298987
+Nuwan Thushara,Sri Lanka,BOWL,Right-hand bat,Right-arm fast-medium,150,75,RCB,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Royal_Challengers_Bengaluru_season&oldid=1390298987
+Mayank Markande,India,BOWL,Right-hand bat,Right-arm leg break,30,63,KKR,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Kolkata_Knight_Riders_season&oldid=1388448633
+Anukul Roy,India,AR,Left-hand bat,Slow left-arm orthodox,30,62,KKR,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Kolkata_Knight_Riders_season&oldid=1388448633
+Luvnith Sisodia,India,WK,Left-hand bat,,30,60,KKR,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Kolkata_Knight_Riders_season&oldid=1388448633
+Harsh Dubey,India,AR,Left-hand bat,Left-arm orthodox,30,60,SRH,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Sunrisers_Hyderabad_season&oldid=1388945086
+Sachin Baby,India,BAT,Left-hand bat,Right-arm off break,30,60,SRH,2025,true,https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d4/Sachin_baby.jpg/500px-Sachin_baby.jpg,Adityadnair15 · CC BY-SA 4.0 · Wikimedia Commons,https://commons.wikimedia.org/wiki/File:Sachin_baby.jpg,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Sunrisers_Hyderabad_season&oldid=1388945086
+Wiaan Mulder,South Africa,AR,Right-hand bat,Right-arm medium-fast,75,70,SRH,2025,true,https://thumb.wikimedia.org/wikipedia/commons/thumb/4/43/RSA_vs_AUS_Day_2-38.jpg/500px-RSA_vs_AUS_Day_2-38.jpg,EGilham · CC BY-SA 4.0 · Wikimedia Commons,https://commons.wikimedia.org/wiki/File:RSA_vs_AUS_Day_2-38.jpg,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Sunrisers_Hyderabad_season&oldid=1388945086
+Atharva Taide,India,BAT,Left-hand bat,Left-arm orthodox,30,60,SRH,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Sunrisers_Hyderabad_season&oldid=1388945086
+Kunal Singh Rathore,India,WK,Left-hand bat,Right-arm off break,30,60,RR,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Rajasthan_Royals_season&oldid=1390298974
+Kumar Kartikeya,India,BOWL,Right-hand bat,Left-arm unorthodox,30,60,RR,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Rajasthan_Royals_season&oldid=1390298974
+Yudhvir Singh,India,BOWL,Right-hand bat,Right-arm medium-fast,30,61,RR,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Rajasthan_Royals_season&oldid=1390298974
+Nandre Burger,South Africa,BOWL,Left-hand bat,Left-arm fast-medium,200,81,RR,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Rajasthan_Royals_season&oldid=1390298974
+Lhuan-dre Pretorius,South Africa,WK,Left-hand bat,,30,60,RR,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Rajasthan_Royals_season&oldid=1390298974
+Manav Suthar,India,AR,Left-hand bat,Left-arm orthodox,30,60,GT,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Gujarat_Titans_season&oldid=1389647580
+Kulwant Khejroliya,India,BOWL,Left-hand bat,Left-arm medium-fast,30,60,GT,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Gujarat_Titans_season&oldid=1389647580
+Jayant Yadav,India,AR,Right-hand bat,Right-arm off break,75,70,GT,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Gujarat_Titans_season&oldid=1389647580
+Gurnoor Brar,India,BOWL,Left-hand bat,Right-arm medium-fast,125,71,GT,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Gujarat_Titans_season&oldid=1389647580
+Karim Janat,Afghanistan,BAT,Right-hand bat,Right-arm medium-fast,75,70,GT,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Gujarat_Titans_season&oldid=1389647580
+Mahipal Lomror,India,AR,Left-hand bat,Left-arm orthodox,150,73,GT,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Gujarat_Titans_season&oldid=1389647580
+Kusal Mendis,Sri Lanka,WK,Right-hand bat,Right-arm leg break,75,70,GT,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Gujarat_Titans_season&oldid=1389647580
+Anuj Rawat,India,WK,Left-hand bat,,30,60,GT,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Gujarat_Titans_season&oldid=1389647580
+Dasun Shanaka,Sri Lanka,AR,Right-hand bat,Right-arm medium,75,70,GT,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Gujarat_Titans_season&oldid=1389647580
+Nishant Sindhu,India,AR,Left-hand bat,Left-arm orthodox,30,60,GT,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Gujarat_Titans_season&oldid=1389647580
+Prince Yadav,India,BOWL,Right-hand bat,Right-arm medium-fast,30,60,LSG,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Lucknow_Super_Giants_season&oldid=1389647622
+Manimaran Siddharth,India,BOWL,Right-hand bat,Left-arm orthodox,75,67,LSG,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Lucknow_Super_Giants_season&oldid=1389647622
+Matthew Breetzke,South Africa,BAT,Right-hand bat,Right-arm medium,75,70,LSG,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Lucknow_Super_Giants_season&oldid=1389647622
+Yuvraj Chaudhary,India,AR,Left-hand bat,Left-arm orthodox,30,60,LSG,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Lucknow_Super_Giants_season&oldid=1389647622
+Rajvardhan Hangargekar,India,AR,Right-hand bat,Right-arm medium-fast,30,60,LSG,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Lucknow_Super_Giants_season&oldid=1389647622
+Aryan Juyal,India,WK,Right-hand bat,,30,60,LSG,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Lucknow_Super_Giants_season&oldid=1389647622
+Will O'Rourke,New Zealand,BOWL,Right-hand bat,Right-arm fast,200,80,LSG,2025,true,https://thumb.wikimedia.org/wikipedia/commons/thumb/7/74/2_14_Will_O%27Rourke_mugshot.jpg/500px-2_14_Will_O%27Rourke_mugshot.jpg,Dave Morton · Public domain · Wikimedia Commons,https://commons.wikimedia.org/wiki/File:2_14_Will_O%27Rourke_mugshot.jpg,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Lucknow_Super_Giants_season&oldid=1389647622
+Akash Singh,India,BOWL,Right-hand bat,Left-arm medium-fast,30,60,LSG,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Lucknow_Super_Giants_season&oldid=1389647622
+Himmat Singh,India,BAT,Right-hand bat,Right-arm off break,30,60,LSG,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Lucknow_Super_Giants_season&oldid=1389647622
+Donovan Ferreira,South Africa,AR,Right-hand bat,Right-arm off break,75,70,DC,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Delhi_Capitals_season&oldid=1389966935
+Mustafizur Rahman,Bangladesh,BOWL,Left-hand bat,Left-arm fast-medium,200,85,DC,2025,true,https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a3/Mustafizur_Rahman_%284%29_%28cropped%29.jpg/500px-Mustafizur_Rahman_%284%29_%28cropped%29.jpg,Nurunnaby Chowdhury (Hasive) · CC BY-SA 4.0 · Wikimedia Commons,https://commons.wikimedia.org/wiki/File:Mustafizur_Rahman_(4)_(cropped).jpg,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Delhi_Capitals_season&oldid=1389966935
+Sediqullah Atal,Afghanistan,BAT,Left-hand bat,,125,73,DC,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Delhi_Capitals_season&oldid=1389966935
+Darshan Nalkande,India,BOWL,Right-hand bat,Right-arm fast-medium,30,60,DC,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Delhi_Capitals_season&oldid=1389966935
+Suryansh Shedge,India,AR,Right-hand bat,Right-arm medium-fast,30,60,PBKS,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Punjab_Kings_season&oldid=1389310751
+Mitchell Owen,Australia,AR,Right-hand bat,Right-arm medium,200,80,PBKS,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Punjab_Kings_season&oldid=1389310751
+Praveen Dubey,India,AR,Right-hand bat,Right-arm leg break,30,60,PBKS,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Punjab_Kings_season&oldid=1389310751
+Musheer Khan,India,AR,Right-hand bat,Left-arm orthodox,30,60,PBKS,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Punjab_Kings_season&oldid=1389310751
+Vishnu Vinod,India,WK,Right-hand bat,,75,68,PBKS,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Punjab_Kings_season&oldid=1389310751
+Aaron Hardie,Australia,AR,Right-hand bat,Right-arm medium-fast,125,73,PBKS,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Punjab_Kings_season&oldid=1389310751
+Kuldeep Sen,India,BOWL,Right-hand bat,Right-arm medium-fast,75,70,PBKS,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Punjab_Kings_season&oldid=1389310751
+Yash Thakur,India,BOWL,Right-hand bat,Right-arm medium-fast,150,72,PBKS,2025,true,,,,IPL 2025 squad: https://en.wikipedia.org/w/index.php?title=2025_Punjab_Kings_season&oldid=1389310751

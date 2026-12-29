@@ -194,6 +194,76 @@ test('players: search and filters; admin-only import with validation errors', as
   await request(app).delete(`/api/players/${tp.body.items[0].id}`).set('Authorization', `Bearer ${admin.token}`).expect(204);
 });
 
+test('players: all four categories, licensed photos or fallback, filters, and the full pool in Solo and Friends', async () => {
+  const { Player } = await import('../src/models/index.js');
+  const { buildEngineState } = await import('../src/services/auctionService.js');
+  const available = await Player.countDocuments({ available: true });
+
+  // Dataset: every category has players; no duplicate names; photos are https with credit + licence page.
+  const all = await request(app).get('/api/players').query({ limit: 500, available: 'all' }).expect(200);
+  assert.ok(all.body.total >= 200, `dataset has ${all.body.total} players`);
+  for (const r of ['BAT', 'BOWL', 'AR', 'WK']) assert.ok(all.body.roleCounts[r] > 0, `no ${r} players`);
+  assert.equal(new Set(all.body.items.map((p) => p.name.toLowerCase())).size, all.body.items.length, 'duplicate player names');
+  const withPhoto = all.body.items.filter((p) => p.photoUrl);
+  assert.ok(withPhoto.length > 0);
+  for (const p of withPhoto) {
+    assert.match(p.photoUrl, /^https:\/\//, p.name);
+    assert.ok(p.photoCredit && /^https:\/\//.test(p.photoSourceUrl), `${p.name}: photo without credit/licence page`);
+  }
+  for (const p of all.body.items) assert.ok(!p.stats?.matches, `${p.name}: unexpected statistics`);
+
+  // Category filter: counts match, items match, and the counts add up to the total.
+  let sum = 0;
+  for (const r of ['BAT', 'BOWL', 'AR', 'WK']) {
+    const res = await request(app).get('/api/players').query({ role: r, limit: 500, available: 'all' }).expect(200);
+    assert.equal(res.body.total, all.body.roleCounts[r]);
+    assert.ok(res.body.items.every((p) => p.role === r));
+    sum += res.body.total;
+  }
+  assert.equal(sum, all.body.total);
+  // Search + team + combined country/overseas filters.
+  const kohli = await request(app).get('/api/players').query({ q: 'kohli' }).expect(200);
+  assert.ok(kohli.body.items.some((p) => p.name === 'Virat Kohli'));
+  const mi = await request(app).get('/api/players').query({ team: 'MI', limit: 500 }).expect(200);
+  assert.ok(mi.body.total > 0 && mi.body.items.every((p) => p.previousTeam === 'MI'));
+  const ausOverseas = await request(app).get('/api/players').query({ nationality: 'Australia', overseas: 'true', limit: 500 }).expect(200);
+  assert.ok(ausOverseas.body.total > 0 && ausOverseas.body.items.every((p) => p.nationality === 'Australia'));
+  const ausIndian = await request(app).get('/api/players').query({ nationality: 'Australia', overseas: 'false' }).expect(200);
+  assert.equal(ausIndian.body.total, 0);
+  // Admins cannot set non-https photo URLs.
+  const admin = await adminSignIn();
+  await request(app).post('/api/players').set('Authorization', `Bearer ${admin.token}`)
+    .send({ name: 'Bad Url', nationality: 'India', role: 'BAT', basePrice: 30, rating: 60, photoUrl: 'javascript:alert(1)' }).expect(400);
+
+  // Pool: Solo and Friends auctions both get every available player; filters on the Players page do not
+  // affect it; sold + unsold + queue (+ current lot) always equals the pool.
+  const me = await guest('Pool Checker');
+  const auth = { Authorization: `Bearer ${me.token}` };
+  const solo = await request(app).post('/api/auctions').set(auth).send({ name: 'Pool Solo', mode: 'solo', aiDifficulty: 'easy', userTeamIndex: 0 }).expect(201);
+  const room = await request(app).post('/api/rooms').set(auth).send({ name: 'Pool Friends', aiDifficulty: 'easy' }).expect(201);
+  const check = (state) => {
+    const ids = Object.keys(state.players);
+    assert.equal(ids.length, available);
+    const roles = new Set(ids.map((id) => state.players[id].role));
+    for (const r of ['BAT', 'BOWL', 'AR', 'WK']) assert.ok(roles.has(r), `pool has no ${r}`);
+    assert.equal(state.queue.length + state.sold.length + state.unsold.length + (state.lot ? 1 : 0), ids.length);
+  };
+  const soloState = await buildEngineState(await Auction.findById(solo.body.auction.id));
+  const friendsState = await buildEngineState(await Auction.findById(room.body.room.auctionId));
+  check(soloState);
+  check(friendsState);
+  assert.deepEqual(Object.keys(soloState.players).sort(), Object.keys(friendsState.players).sort());
+
+  await request(app).post(`/api/auctions/${solo.body.auction.id}/start`).set(auth).expect(200);
+  const rt = await auctionManager.get(solo.body.auction.id);
+  check(rt.state);
+  const catalog = (await request(app).get(`/api/auctions/${solo.body.auction.id}`).set(auth).expect(200)).body.catalog;
+  assert.equal(Object.keys(catalog).length, available);
+  assert.ok(Object.values(catalog).some((p) => p.photoUrl && p.photoSourceUrl), 'catalog carries photo fields');
+  await request(app).post(`/api/auctions/${solo.body.auction.id}/end`).set(auth).expect(200);
+  check((await auctionManager.get(solo.body.auction.id)).state);
+});
+
 test('solo: create auction with 10 teams, AI bids, valid/invalid bids, purse + squads + persistence', async () => {
   const me = await guest('Solo Sam');
   const auth = { Authorization: `Bearer ${me.token}` };

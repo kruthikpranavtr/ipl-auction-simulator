@@ -17,6 +17,9 @@ const toBool = (v, dflt) => {
 };
 const optNum = z.preprocess((v) => (v === '' || v === null || v === undefined ? undefined : Number(v)), z.number().finite().optional());
 
+// Images are loaded by every client, so only https URLs are accepted.
+const httpsUrl = z.string().trim().url().max(500).refine((u) => /^https:\/\//i.test(u), 'Must be an https:// URL');
+
 export const playerInputSchema = z.object({
   name: z.string().trim().min(2).max(80),
   nationality: z.string().trim().min(2).max(40),
@@ -25,8 +28,9 @@ export const playerInputSchema = z.object({
   bowlingStyle: z.string().trim().max(40).optional().default(''),
   basePrice: z.preprocess((v) => Number(v), z.number().int().min(1).max(5000)),
   rating: z.preprocess((v) => Number(v), z.number().min(1).max(100)),
-  photoUrl: z.string().trim().url().max(500).optional().or(z.literal('')).default(''),
+  photoUrl: httpsUrl.optional().or(z.literal('')).default(''),
   photoCredit: z.string().trim().max(120).optional().default(''),
+  photoSourceUrl: httpsUrl.optional().or(z.literal('')).default(''),
   previousTeam: z.string().trim().max(40).optional().default(''),
   season: z.preprocess((v) => (v === undefined || v === null ? '' : String(v)), z.string().max(10)).default(''),
   available: z.preprocess((v) => toBool(v, true), z.boolean()).default(true),
