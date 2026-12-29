@@ -6,6 +6,7 @@ import { api } from '../lib/api.js';
 import Spinner from '../components/Spinner.jsx';
 import Modal from '../components/Modal.jsx';
 import { TeamComparison, TeamDashboard } from '../components/TeamPanel.jsx';
+import PlayerAvatar from '../components/PlayerAvatar.jsx';
 
 const ROLE_COLOR = { BAT: 'bg-orange-400', BOWL: 'bg-emerald-400', AR: 'bg-blue-400', WK: 'bg-cyan-400' };
 
@@ -115,7 +116,7 @@ export default function Results() {
         <div className="grid gap-2 sm:grid-cols-2">
           {results.topBuys.map((b, i) => (
             <div key={b.playerId} className="flex items-center justify-between rounded-lg bg-white/[0.02] px-3 py-2 text-sm">
-              <span><span className="mr-2 font-display text-slate-500">{i + 1}</span>{b.playerName} <span className="text-slate-500">→ {b.teamName}</span></span>
+              <span className="flex min-w-0 items-center gap-2"><span className="font-display text-slate-500">{i + 1}</span><PlayerAvatar player={catalog?.[b.playerId] || { name: b.playerName }} size={32} rounded="rounded-lg" /><span className="truncate">{b.playerName} <span className="text-slate-500">→ {b.teamName}</span></span></span>
               <span className="font-display text-gold-300">{formatMoney(b.price)}</span>
             </div>
           ))}

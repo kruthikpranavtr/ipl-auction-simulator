@@ -72,6 +72,23 @@ export default function Players() {
           <option value="all">All</option>
         </select>
       </div>
+      <div className="flex flex-wrap gap-2" role="group" aria-label="Player category">
+        {[['', 'All players'], ...ROLES.map((r) => [r, ROLE_LABELS[r]])].map(([r, label]) => {
+          const n = data?.roleCounts ? (r ? data.roleCounts[r] : Object.values(data.roleCounts).reduce((a, b) => a + b, 0)) : null;
+          const active = filters.role === r;
+          return (
+            <button
+              key={r || 'all'}
+              type="button"
+              aria-pressed={active}
+              onClick={() => { setPage(1); setFilters((f) => ({ ...f, role: r })); }}
+              className={`rounded-full border px-4 py-1.5 text-sm font-semibold transition ${active ? 'border-flame-400 bg-flame-500/20 text-gold-200' : 'border-white/10 bg-white/[0.03] text-slate-300 hover:border-flame-500/40'}`}
+            >
+              {label}{n !== null && <span className="ml-1.5 text-xs font-normal text-slate-400">{n}</span>}
+            </button>
+          );
+        })}
+      </div>
       {err && <p className="text-red-300">{err}</p>}
       {!data ? (
         <div className="grid place-items-center py-20"><Spinner /></div>
@@ -80,15 +97,20 @@ export default function Players() {
       ) : (
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {data.items.map((p) => (
-            <button key={p.id} onClick={() => setSelected(p)} className="panel group flex flex-col gap-3 p-4 text-left transition hover:-translate-y-0.5 hover:border-flame-500/40">
-              <div className="flex items-center gap-3">
-                <PlayerAvatar player={p} size={52} />
+            <button key={p.id} onClick={() => setSelected(p)} data-testid="player-card" className="panel group flex flex-col gap-3 p-4 text-left transition hover:-translate-y-0.5 hover:border-flame-500/40">
+              <div className="flex items-start gap-3">
+                <PlayerAvatar player={p} size={72} />
                 <div className="min-w-0 flex-1">
                   <div className="truncate font-semibold group-hover:text-gold-300">{p.name}</div>
-                  <div className="truncate text-xs text-slate-400">{p.nationality} · {p.previousTeam || '—'} {p.season}</div>
+                  <div className="truncate text-xs text-slate-400">{p.nationality}</div>
+                  {p.previousTeam && <div className="mt-1 inline-block rounded-md bg-white/5 px-1.5 py-0.5 font-display text-[11px] tracking-wider text-gold-300">{p.previousTeam} {p.season}</div>}
                 </div>
               </div>
               <div className="flex flex-wrap gap-1.5"><RoleBadge role={p.role} />{p.overseas && <OverseasBadge />}</div>
+              <dl className="grid grid-cols-2 gap-x-2 text-[11px] leading-snug">
+                <div className="min-w-0"><dt className="text-slate-500">Batting</dt><dd className="truncate text-slate-300">{p.battingStyle || '—'}</dd></div>
+                <div className="min-w-0"><dt className="text-slate-500">Bowling</dt><dd className="truncate text-slate-300">{p.bowlingStyle || '—'}</dd></div>
+              </dl>
               <RatingBar value={p.rating} />
               <div className="flex items-center justify-between text-xs text-slate-400">
                 <span>Base price</span>

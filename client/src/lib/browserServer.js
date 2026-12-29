@@ -4,10 +4,11 @@
  * Friends mode, accounts and the admin panel need the real server.
  */
 import {
-  AUCTION_STATUS, DEFAULT_TEAMS, ERR_MESSAGES, aiTeams, closeLot, completeAuction, computeResults, computeTeamStats, createAuctionState,
+  AUCTION_STATUS, DEFAULT_TEAMS, ERR_MESSAGES, ROLES, aiTeams, closeLot, completeAuction, computeResults, computeTeamStats, createAuctionState,
   nominatePlayer, normalizeRules, openNextLot, pauseAuction, pickAiBid, placeBid, playOut, publicState, resumeAuction, skipLot, startAuction,
 } from '@ipl/shared';
 import csv from '../../../scripts/data/players-ipl2027.csv?raw';
+import PHOTOS from '../../../scripts/data/player-photos.json';
 
 const NEEDS_SERVER = 'This public page runs only in your browser. Friends mode, accounts and the admin panel need the server (see the project on GitHub).';
 const KEEP = 8; // finished and paused auctions that stay on this device
@@ -18,7 +19,7 @@ const PLAYERS = lines.map((cells, i) => {
   const p = Object.fromEntries(head.map((name, k) => [name, cells[k] ?? '']));
   return {
     ...p, id: `p${i + 1}`, basePrice: Number(p.basePrice), rating: Number(p.rating), lastPrice: p.lastPrice ? Number(p.lastPrice) : undefined,
-    available: p.available === 'true', overseas: p.nationality !== 'India', isDemo: true, photoUrl: '', photoCredit: '', stats: {},
+    available: p.available === 'true', overseas: p.nationality !== 'India', isDemo: true, photoUrl: '', photoCredit: '', photoSourceUrl: '', ...PHOTOS[p.name], stats: {},
     dataSource: 'IPL 2027 squads after the 16 December 2026 auction, from iplt20.com and Wikipedia. Ratings are simulator values.',
   };
 });
@@ -27,12 +28,14 @@ const PLAYER = Object.fromEntries(PLAYERS.map((p) => [p.id, p]));
 function listPlayers({ q, role, nationality, overseas, available, team, minRating, sort = '-rating', page = 1, limit = 48 }) {
   const by = sort.replace('-', '');
   const direction = sort.startsWith('-') ? -1 : 1;
-  const found = PLAYERS.filter((p) =>
-    (!q || p.name.toLowerCase().includes(String(q).trim().toLowerCase())) && (!role || p.role === role) && (!nationality || p.nationality === nationality) &&
+  const base = PLAYERS.filter((p) =>
+    (!q || p.name.toLowerCase().includes(String(q).trim().toLowerCase())) && (!nationality || p.nationality === nationality) &&
     (!overseas || p.overseas === (overseas === 'true')) && (available === 'all' || p.available === (available !== 'false')) &&
-    (!team || p.previousTeam === String(team).toUpperCase()) && (!minRating || p.rating >= Number(minRating)))
+    (!team || p.previousTeam === String(team).toUpperCase()) && (!minRating || p.rating >= Number(minRating)));
+  const roleCounts = Object.fromEntries(ROLES.map((r) => [r, base.filter((p) => p.role === r).length]));
+  const found = base.filter((p) => !role || p.role === role)
     .sort((a, b) => direction * (by === 'name' ? a.name.localeCompare(b.name) : a[by] - b[by]) || a.name.localeCompare(b.name));
-  return { items: found.slice((page - 1) * limit, page * limit), total: found.length, page: Number(page), pages: Math.ceil(found.length / limit), nationalities: [...new Set(PLAYERS.map((p) => p.nationality))].sort() };
+  return { items: found.slice((page - 1) * limit, page * limit), total: found.length, page: Number(page), pages: Math.ceil(found.length / limit), nationalities: [...new Set(PLAYERS.map((p) => p.nationality))].sort(), roleCounts };
 }
 const catalog = (state) => Object.fromEntries(Object.values(state.players).map((p) => [p.id, { ...PLAYER[p.id], basePrice: p.basePrice }]));
 

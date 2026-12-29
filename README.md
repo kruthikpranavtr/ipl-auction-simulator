@@ -17,10 +17,14 @@ strongest balanced squad within your purse.
 - **Friends mode** — create a room, share a 6-character code, claim teams, ready-up, live bidding,
   presence, reconnection with full state, AI autopilot for disconnected owners.
 - **Player database** — all 249 players of the IPL 2027 squads, after the December 2026 auction (name,
-  nationality, role, batting/bowling style, team, real 2027 price). Search, filter, sort, detail view. CSV/JSON import.
+  nationality, role, batting/bowling style, team, real 2027 price), with licensed photos where available.
+  Category chips, search, team/country/overseas filters, sort, detail view. CSV/JSON import.
 - **Team dashboard & comparison** — purse, role counts vs requirements, overseas, best XI, strength score.
 - **Results** — rankings podium, highest/lowest-priced player, best-balanced squad, spending, role distribution.
 - **Admin panel** — players CRUD, inline rating/base-price edits, imports, auction history, live rooms, user roles.
+- **Firebase Authentication** — email/password sign-up with email verification, log in, guest
+  (anonymous) play and password reset. The server verifies Firebase ID tokens on every protected
+  route and socket connection; passwords never reach the app server.
 - **MongoDB persistence** — every bid, sale and event is stored; auction snapshots survive server restarts
   (restored paused so nobody loses a lot unfairly).
 
@@ -33,13 +37,13 @@ strongest balanced squad within your purse.
 | Base price of retained players | **Simulator value**: retained players have no official base price |
 | Rating | **Simulator value**, not official. Fitted from the 2027 price; players from the older list keep two thirds of their earlier rating |
 | IPL statistics | **Not bundled.** Import from a verified, licensed source via the admin panel |
-| Photos | **None bundled.** Initials avatars are generated; admins may add licensed `photoUrl` + `photoCredit` |
+| Photos | Free-licensed images from **Wikimedia Commons** (CC BY / CC BY-SA / CC0 / public domain / GODL-India), linked with author and licence for every photo. Players without a free photo get a default avatar |
 
 All demo data is flagged `isDemo: true` and labelled in the UI.
 
 ## Tech
 
-React 18 + Vite + Tailwind CSS v4 · Node.js + Express · Socket.IO · MongoDB (Mongoose) · npm workspaces.
+React 18 + Vite + Tailwind CSS v4 · Firebase Authentication · Node.js + Express · Socket.IO · Firebase Admin SDK · MongoDB (Mongoose) · npm workspaces.
 
 ```
 client/   React app (pages, components, hooks, lib)
@@ -53,30 +57,33 @@ docs/     Database, local development and deployment guides
 
 ```bash
 npm install
-cp server/.env.example server/.env   # optional locally; set ADMIN_EMAIL/ADMIN_PASSWORD for an admin account
-npm run dev                    # API on :4000, web on :5173
+cp server/.env.example server/.env   # optional locally; set ADMIN_EMAIL for an admin account
+npm run dev                    # Auth emulator on :9099, API on :4000, web on :5173
 ```
 
 No MongoDB installed? Leave `MONGODB_URI` empty: in development the server starts an embedded
 `mongod` (via `mongodb-memory-server`, ~600 MB download on first run) persisted to `server/.data/`.
-The player dataset is seeded automatically when the database is empty.
+The player dataset is seeded automatically when the database is empty. Sign-in runs against the
+local Firebase Auth emulator, so no Firebase project is needed for development.
 
 ## Tests
 
 ```bash
-npm test
+npm test             # engine + server tests
+npm run test:auth    # real Firebase tokens against the Auth emulator
 ```
 
 - `shared/test` — engine unit tests: increments, valid/invalid bids, simultaneous bids, budget reserve,
   squad/overseas limits, pause/resume, re-auction, completion, and a full 10-team AI simulation
   (no negative purses, no duplicate purchases, purse + spend = budget).
-- `server/test` — integration tests against a real MongoDB: auth, admin-only imports, solo auction with
+- `server/test` — integration tests against a real MongoDB: Firebase token checks on routes and sockets, profile linking, admin-only imports, solo auction with
   AI bids and DB-mirrored purses/squads, multiplayer room join / team claim / synced bidding /
   simultaneous bids / reconnection, restart recovery, disconnect autopilot.
 
 ## Docs
 
 - [Local development](docs/LOCAL_DEVELOPMENT.md)
+- [Firebase Authentication](docs/FIREBASE_AUTH.md)
 - [Database setup & schema](docs/DATABASE.md)
 - [Deployment (Vercel + Render)](docs/DEPLOYMENT.md)
 - [API & socket reference](docs/API.md)

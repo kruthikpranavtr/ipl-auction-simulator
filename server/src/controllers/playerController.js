@@ -21,22 +21,28 @@ const escapeRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 export async function listPlayers(req, res) {
   const { q, role, nationality, overseas, available, team, minRating, sort, page, limit } = req.validQuery;
-  const filter = {};
-  if (q) filter.name = { $regex: escapeRegex(q), $options: 'i' };
-  if (role) filter.role = role;
-  if (nationality) filter.nationality = nationality;
-  if (overseas === 'true') filter.nationality = { $ne: 'India' };
-  if (overseas === 'false') filter.nationality = 'India';
-  if (available !== 'all') filter.available = available === 'false' ? false : true;
-  if (team) filter.previousTeam = team.toUpperCase();
-  if (minRating) filter.rating = { $gte: minRating };
+  const base = {};
+  if (q) base.name = { $regex: escapeRegex(q), $options: 'i' };
+  // Country and Indian/overseas combine (an overseas filter no longer overrides a chosen country).
+  const nat = [];
+  if (nationality) nat.push({ nationality });
+  if (overseas === 'true') nat.push({ nationality: { $ne: 'India' } });
+  if (overseas === 'false') nat.push({ nationality: 'India' });
+  if (nat.length) base.$and = nat;
+  if (available !== 'all') base.available = available === 'false' ? false : true;
+  if (team) base.previousTeam = team.toUpperCase();
+  if (minRating) base.rating = { $gte: minRating };
+  const filter = role ? { ...base, role } : base;
   const sortSpec = { [sort.replace('-', '')]: sort.startsWith('-') ? -1 : 1, name: 1 };
-  const [items, total, nationalities] = await Promise.all([
+  const [items, total, nationalities, byRole] = await Promise.all([
     Player.find(filter).sort(sortSpec).skip((page - 1) * limit).limit(limit).lean(),
     Player.countDocuments(filter),
     Player.distinct('nationality'),
+    // Per-category counts for the other active filters (ignoring the role filter itself).
+    Player.aggregate([{ $match: base }, { $group: { _id: '$role', n: { $sum: 1 } } }]),
   ]);
-  res.json({ items: items.map(dto), total, page, pages: Math.ceil(total / limit), nationalities: nationalities.sort() });
+  const roleCounts = Object.fromEntries(ROLES.map((r) => [r, byRole.find((x) => x._id === r)?.n || 0]));
+  res.json({ items: items.map(dto), total, page, pages: Math.ceil(total / limit), nationalities: nationalities.sort(), roleCounts });
 }
 
 export function dto(p) {

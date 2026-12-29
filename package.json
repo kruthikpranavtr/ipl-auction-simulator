@@ -3,16 +3,25 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "workspaces": ["shared", "server", "client"],
+  "workspaces": [
+    "shared",
+    "server",
+    "client"
+  ],
   "scripts": {
-    "dev": "concurrently -k -n server,client -c yellow,cyan \"npm run dev -w server\" \"npm run dev -w client\"",
+    "dev": "concurrently -k -n auth,server,client -c magenta,yellow,cyan \"npm run emulators:auth\" \"npm run dev -w server\" \"npm run dev -w client\"",
     "build": "npm run build -w client",
     "start": "npm start -w server",
     "seed": "npm run seed -w server",
-    "test": "npm test -w shared && npm test -w server"
+    "test": "npm test -w shared && npm test -w server",
+    "emulators:auth": "firebase emulators:start --only auth --project demo-ipl-auction --import=firebase/emulator-data --export-on-exit",
+    "test:auth": "firebase emulators:exec --only auth --project demo-ipl-auction \"npm run test:auth -w server\""
   },
   "devDependencies": {
-    "concurrently": "^9.1.2"
+    "concurrently": "^9.1.2",
+    "firebase-tools": "^15.39.0"
   },
-  "engines": { "node": ">=20" }
+  "engines": {
+    "node": ">=20"
+  }
 }

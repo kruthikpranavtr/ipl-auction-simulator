@@ -10,8 +10,9 @@ const playerSchema = new mongoose.Schema(
     bowlingStyle: { type: String, trim: true, default: '' },
     basePrice: { type: Number, required: true, min: 1, validate: Number.isInteger }, // lakhs
     rating: { type: Number, required: true, min: 1, max: 100 },
-    photoUrl: { type: String, default: '' }, // only properly licensed images
-    photoCredit: { type: String, default: '' },
+    photoUrl: { type: String, default: '' }, // only properly licensed images (https)
+    photoCredit: { type: String, default: '' }, // author · licence · source
+    photoSourceUrl: { type: String, default: '' }, // licence/description page of the image
     // Verified IPL statistics. Left empty unless imported from a verified, licensed source.
     stats: {
       season: { type: String, default: '' },

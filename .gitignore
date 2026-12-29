@@ -19,3 +19,14 @@ server/.data/
 npm-debug.log*
 .DS_Store
 Thumbs.db
+
+# Firebase: local caches, emulator logs/exports, and credentials (never commit)
+.firebase/
+firebase-debug*.log
+firestore-debug.log
+ui-debug.log
+database-debug.log
+pubsub-debug.log
+firebase/emulator-data/
+*serviceAccount*.json
+*-firebase-adminsdk-*.json

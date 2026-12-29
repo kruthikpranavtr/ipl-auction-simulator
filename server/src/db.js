@@ -31,6 +31,11 @@ export async function connectDB({ uri = config.mongoUri, ephemeral = false } = {
 }
 
 export async function disconnectDB() {
+  // The embedded mongod is stopped abruptly (no clean shutdown), and WiredTiger only checkpoints
+  // about once a minute, so flush to disk first or the last writes would be lost.
+  if (memoryServer && mongoose.connection.readyState === 1) {
+    await mongoose.connection.db.admin().command({ fsync: 1 }).catch((e) => console.error('[db] fsync failed:', e.message));
+  }
   await mongoose.disconnect();
   if (memoryServer) await memoryServer.stop();
   memoryServer = null;

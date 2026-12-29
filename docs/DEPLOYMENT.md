@@ -12,9 +12,9 @@ Create a cluster and a database user, then copy the `mongodb+srv://` connection 
 - Environment variables:
   - `NODE_ENV=production`
   - `MONGODB_URI` = Atlas URI
-  - `JWT_SECRET` = 32+ random chars (Blueprint generates one)
+  - `FIREBASE_PROJECT_ID` = your Firebase project ID (do **not** set `FIREBASE_AUTH_EMULATOR_HOST`)
   - `CLIENT_ORIGIN` = your Vercel URL, e.g. `https://ipl-auction.vercel.app` (comma-separate several)
-  - optional `ADMIN_EMAIL` / `ADMIN_PASSWORD` for the first admin
+  - optional `ADMIN_EMAIL` for the first admin (promoted when that user signs in with a verified email)
 - Use an always-on instance for real play: free instances sleep, which drops WebSocket connections and
   in-memory timers (state is still restored from MongoDB, paused, on wake).
 - Run a **single instance**. Live auction runtimes live in process memory; horizontal scaling would need
@@ -23,7 +23,10 @@ Create a cluster and a database user, then copy the `mongodb+srv://` connection 
 ## 3. Frontend on Vercel
 - Import the repo. Root directory: repository root (the root `vercel.json` sets
   `buildCommand: npm run build -w client`, `outputDirectory: client/dist` and SPA rewrites).
-- Environment variable: `VITE_API_URL=https://<your-render-service>.onrender.com`
+- Environment variables: `VITE_API_URL=https://<your-render-service>.onrender.com` and the Firebase web config
+  `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_APP_ID`
+  (public identifiers). In Firebase, enable Email/Password and Anonymous sign-in and add the Vercel domain
+  to Authorized domains. See [FIREBASE_AUTH.md](FIREBASE_AUTH.md).
 - Redeploy after changing env vars (Vite inlines them at build time).
 
 ## 4. Verify
@@ -33,4 +36,5 @@ Create a cluster and a database user, then copy the `mongodb+srv://` connection 
 4. Create a Friends room and join from a second browser with the code.
 
 ## Secrets
-Never commit `.env` files (they are git-ignored). The frontend only ever receives `VITE_API_URL`.
+Never commit `.env` files (they are git-ignored). The frontend only receives `VITE_API_URL` and the public Firebase web config. No Firebase
+service-account key is needed: the server verifies tokens with the project ID alone.
