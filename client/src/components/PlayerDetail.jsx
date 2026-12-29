@@ -63,13 +63,13 @@ export default function PlayerDetail({ player }) {
       {player.photoUrl && player.photoCredit && (
         <p className="text-xs text-slate-500">
           Photo: {player.photoCredit}
-          {player.photoSourceUrl && <> (<a className="underline hover:text-gold-300" href={player.photoSourceUrl} target="_blank" rel="noopener noreferrer">licence &amp; source</a>)</>}
+          {/^https:\/\//.test(player.photoSourceUrl || '') && <> (<a className="underline hover:text-gold-300" href={player.photoSourceUrl} target="_blank" rel="noopener noreferrer">licence &amp; source</a>)</>}
         </p>
       )}
       {player.dataSource && (
         <p className="text-xs text-slate-500">
           {player.dataSource.replace(/https?:\/\/\S+/, '').trim()}{' '}
-          {/https?:\/\/\S+/.test(player.dataSource) && <a className="underline hover:text-gold-300" href={player.dataSource.match(/https?:\/\/\S+/)[0]} target="_blank" rel="noopener noreferrer">source</a>}
+          {/https:\/\/\S+/.test(player.dataSource) && <a className="underline hover:text-gold-300" href={player.dataSource.match(/https:\/\/\S+/)[0]} target="_blank" rel="noopener noreferrer">source</a>}
         </p>
       )}
     </div>

@@ -8,6 +8,7 @@ import {
   nominatePlayer, normalizeRules, openNextLot, pauseAuction, pickAiBid, placeBid, playOut, publicState, resumeAuction, skipLot, startAuction,
 } from '@ipl/shared';
 import { joinRoom, openRoom } from './peer.js';
+import { fingerprint, newHostKey, roomKey } from './secure.js';
 import csv from '../../../scripts/data/players-ipl2027.csv?raw';
 import PHOTOS from '../../../scripts/data/player-photos.json';
 import REAL from '../../../scripts/data/auction-2027.json';
@@ -248,7 +249,7 @@ function retain(a, team, ids) {
   if (!retentionOf(a)) return no('Retentions are closed');
   if (!team) return no(ERR_MESSAGES.UNKNOWN_TEAM);
   const squad = squadOf(team);
-  const players = Array.isArray(ids) ? ids.map((id) => squad.find((p) => p.id === id)) : [];
+  const players = Array.isArray(ids) && ids.length <= 10 ? ids.map((id) => squad.find((p) => p.id === id)) : [];
   if (players.includes(undefined)) return no('This player is not in your squad');
   const r = priceRetentions(players);
   if (!r.ok) return no(r.error);
@@ -277,7 +278,7 @@ const seats = (a) => a.teams.length + (a.hostOnly ? 1 : 0); // 10+1: a host with
 function roomState(a) {
   const on = online(a);
   return {
-    id: a.id, code: a.room.code, format: a.format, status: a.room.status, auctionId: a.id, name: a.name, hostId: a.userId, rules: a.rules, aiDifficulty: a.aiDifficulty, maxParticipants: seats(a), hostOnly: Boolean(a.hostOnly),
+    id: a.id, code: a.room.code, print: a.room.print, format: a.format, status: a.room.status, auctionId: a.id, name: a.name, hostId: a.userId, rules: a.rules, aiDifficulty: a.aiDifficulty, maxParticipants: seats(a), hostOnly: Boolean(a.hostOnly),
     participants: a.room.people.map((p) => ({ userId: p.id, name: p.name, teamId: a.teams.find((t) => t.ownerId === p.id)?.id || null, ready: p.ready, connected: on.includes(p.id) })), teams: a.teams,
   };
 }
@@ -309,10 +310,12 @@ function host(a, retry) {
 }
 async function openHost(a, retry) {
   const { code } = a.room;
+  a.room.hostKey ??= await newHostKey();
+  a.room.print = await fingerprint(a.room.hostKey.pub);
   const room = await openRoom(code, {
-    retry,
+    retry, hostKey: a.room.hostKey,
     hello: ({ id, key, name }) => {
-      if (typeof id !== 'string' || !/^u-\w{6,20}$/.test(id) || typeof key !== 'string' || id === a.userId) return no('Please enter your name again');
+      if (typeof id !== 'string' || !/^u-\w{6,20}$/.test(id) || typeof key !== 'string' || key.length < 40 || key.length > 60 || id === a.userId) return no('Please enter your name again');
       const known = a.room.people.find((p) => p.id === id);
       if (known && known.key !== key) return no('This place belongs to somebody else');
       if (!known) {
@@ -321,8 +324,7 @@ async function openHost(a, retry) {
         a.room.people.push({ id, key, name: String(name || 'Friend').trim().slice(0, 40) || 'Friend', ready: false });
         save(a);
       }
-      clearTimeout(away.get(id));
-      autoPilot(a, id, false);
+      leftBy(a, id); // connected, but he is back only when his page joins the auction
       setTimeout(() => presence(a), 0);
       return { ok: true };
     },
@@ -427,18 +429,49 @@ function serve(a, userId, name, payload) {
 }
 
 // ---------- friends: a room in somebody else's browser ----------
+/** What a host sends is shown on this page, so take only what is needed: no links, pictures or styles of his choice. */
+function clean(data, code) {
+  const walk = (x) => {
+    if (!x || typeof x !== 'object') return x;
+    for (const [k, v] of Object.entries(x)) {
+      if (k === 'color') x[k] = /^#[0-9a-f]{6}$/i.test(v) ? v : '#475569';
+      else if (k === 'auctionId') x[k] = `f-${code}`;
+      else if (['name', 'shortName', 'ownerName', 'message', 'set', 'teamName', 'playerName', 'code', 'completionReason'].includes(k)) x[k] = v == null ? v : String(v).slice(0, 200);
+      else walk(v);
+    }
+    return x;
+  };
+  const catalogs = [data, data?.results].filter((x) => x?.catalog && typeof x.catalog === 'object');
+  for (const x of catalogs) {
+    x.catalog = Object.fromEntries(Object.entries(x.catalog).map(([id, p]) => [id, {
+      ...(PLAYER[id] || { id, name: String(p?.name).slice(0, 60), role: ROLES.includes(p?.role) ? p.role : 'BAT', nationality: String(p?.nationality).slice(0, 40), overseas: Boolean(p?.overseas), rating: Number(p?.rating) || 50, stats: {} }),
+      basePrice: Number(p?.basePrice) || 0, set: String(p?.set || '').slice(0, 40),
+    }]));
+  }
+  return walk(data);
+}
+const FROM_HOST = ['room:state', 'room:started', 'auction:state', 'auction:event', 'auction:presence', 'auction:retention'];
 let guest = null; // { code, room }
-function visit(code) {
+function visit(code, host) {
   if (guest?.code === code) return guest.room;
+  if (!/^[A-Z2-9]{6}$/.test(code)) return { request: async () => no('This is not a room code'), close() {} };
   guest?.room.close();
+  // The invite link names the host; without it, the host of the first visit counts
+  const pins = read('hosts', {});
   const room = joinRoom(code, {
-    me: () => { const { id, key, name } = whoAmI() || {}; return { id, key, name }; },
+    host: /^[A-Z2-9]{12}$/.test(host || '') ? host : pins[code],
+    onHost: (print) => { if (pins[code] !== print) write('hosts', Object.fromEntries([[code, print], ...Object.entries(pins).filter(([k]) => k !== code)].slice(0, 20))); },
+    me: async () => { const { id, key, name } = whoAmI() || {}; return { id, key: await roomKey(key, code), name }; },
     onLink: (on) => tell(on ? 'connect' : 'disconnect'),
-    onEvent: (name, data) => {
+    onEvent: (name, raw) => {
+      if (!FROM_HOST.includes(name)) return;
+      const data = clean(raw, code);
       tell(name, data);
       if (name === 'auction:event' && data.type === 'completed') friendResults(`f-${code}`).catch(() => {});
     },
   });
+  const { request } = room;
+  room.request = async (name, payload) => clean(await request(name, payload), code);
   guest = { code, room };
   return room;
 }
@@ -449,6 +482,8 @@ async function friendResults(id) {
   if (old?.final) return old;
   const r = await visit(id.slice(2)).request('auction:results', {});
   if (!r.ok) fail(r.message, 404);
+  if (!Array.isArray(r.results?.results?.rankings) || !Array.isArray(r.results.teams)) fail('The host sent results that cannot be read.');
+  r.results.auction = { ...r.results.auction, id, name: String(r.results.auction?.name || 'Auction').slice(0, 60), mode: 'friends' };
   if (r.results.final) {
     write('friend_results', [r.results, ...saved.filter((x) => x.auction.id !== id)].slice(0, 4));
     const user = whoAmI();
@@ -482,7 +517,10 @@ export async function ask(name, payload = {}) {
   const code = name.startsWith('room:') ? String(payload.code || '').toUpperCase() : String(auctionId).startsWith('f-') ? auctionId.slice(2) : null;
   if (code) {
     const mine = roomOf(code);
-    if (!mine) return visit(code).request(name, payload);
+    if (!mine) {
+      const { host: print, ...body } = payload;
+      return visit(code, print).request(name, body);
+    }
     if (mine.state?.status !== AUCTION_STATUS.COMPLETED && !name.endsWith(':leave')) {
       try { await host(mine, true); } catch (e) { return no(e.message); }
     }

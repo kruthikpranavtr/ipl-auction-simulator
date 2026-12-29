@@ -12,8 +12,11 @@ export function createApp() {
   app.disable('x-powered-by');
   app.use(helmet());
   app.use(cors({ origin: config.clientOrigins, credentials: true }));
-  app.use(express.json({ limit: '6mb' }));
-  app.use('/api', apiLimiter, routes);
+  app.use('/api', apiLimiter);
+  // Only the admin's player import needs large requests; its route reads them after checking the admin
+  const json = express.json({ limit: '100kb' });
+  app.use((req, res, next) => (req.path === '/api/players/import' ? next() : json(req, res, next)));
+  app.use('/api', routes);
   app.use(notFoundHandler);
   app.use(errorHandler);
   return app;

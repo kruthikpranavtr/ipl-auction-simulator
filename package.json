@@ -19,9 +19,9 @@
   },
   "devDependencies": {
     "concurrently": "^9.1.2",
-    "firebase-tools": "^15.39.0"
+    "firebase-tools": "^16.0.1"
   },
   "engines": {
-    "node": ">=20 <25"
+    "node": ">=22 <27"
   }
 }
