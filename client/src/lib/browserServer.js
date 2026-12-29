@@ -4,11 +4,12 @@
  * Friends mode, accounts and the admin panel need the real server.
  */
 import {
-  AUCTION_STATUS, DEFAULT_TEAMS, ERR_MESSAGES, ROLES, aiTeams, closeLot, completeAuction, computeResults, computeTeamStats, createAuctionState,
+  AUCTION_STATUS, DEFAULT_TEAMS, FORMATS, ERR_MESSAGES, ROLES, aiTeams, closeLot, completeAuction, computeResults, computeTeamStats, createAuctionState,
   nominatePlayer, normalizeRules, openNextLot, pauseAuction, pickAiBid, placeBid, playOut, publicState, resumeAuction, skipLot, startAuction,
 } from '@ipl/shared';
 import csv from '../../../scripts/data/players-ipl2027.csv?raw';
 import PHOTOS from '../../../scripts/data/player-photos.json';
+import REAL from '../../../scripts/data/auction-2027.json';
 
 const NEEDS_SERVER = 'This public page runs only in your browser. Friends mode, accounts and the admin panel need the server (see the project on GitHub).';
 const KEEP = 8; // finished and paused auctions that stay on this device
@@ -24,6 +25,21 @@ const PLAYERS = lines.map((cells, i) => {
   };
 });
 const PLAYER = Object.fromEntries(PLAYERS.map((p) => [p.id, p]));
+
+// ---------- the real 2027 squads ----------
+const SOLD = new Set(REAL.sold);
+export const AUCTION_POOL = PLAYERS.filter((p) => SOLD.has(p.name));
+// Same order as DEFAULT_TEAMS: the simulator's Mumbai team starts with the players that MI kept, and so on.
+export const SQUADS = [
+  ['MI', 'Mumbai Indians'], ['CSK', 'Chennai Super Kings'], ['RCB', 'Royal Challengers Bengaluru'], ['KKR', 'Kolkata Knight Riders'], ['DC', 'Delhi Capitals'],
+  ['PBKS', 'Punjab Kings'], ['RR', 'Rajasthan Royals'], ['SRH', 'Sunrisers Hyderabad'], ['GT', 'Gujarat Titans'], ['LSG', 'Lucknow Super Giants'],
+].map(([code, name], i) => {
+  const players = PLAYERS.filter((p) => p.previousTeam === code).map((p) => ({ ...p, isNew: SOLD.has(p.name) })).sort((a, b) => b.lastPrice - a.lastPrice);
+  const kept = players.filter((p) => !p.isNew);
+  const remaining = REAL.remaining[code]; // official figure: it is not always 130 crore minus the prices above
+  const boughtFor = players.filter((p) => p.isNew).reduce((sum, p) => sum + p.lastPrice, 0);
+  return { code, name, color: DEFAULT_TEAMS[i].color, players, kept, remaining, spent: REAL.purse - remaining, purseBefore: remaining + boughtFor, overseas: players.filter((p) => p.overseas).length };
+});
 
 function listPlayers({ q, role, nationality, overseas, available, team, minRating, sort = '-rating', page = 1, limit = 48 }) {
   const by = sort.replace('-', '');
@@ -72,7 +88,7 @@ export const browserSocket = {
   disconnect() {},
 };
 const tell = (name, data) => (listeners.get(name) || []).forEach((fn) => fn(data));
-const meta = (a) => ({ id: a.id, name: a.name, mode: 'solo', hostId: a.userId, roomCode: null });
+const meta = (a) => ({ id: a.id, name: a.name, format: a.format || null, mode: 'solo', hostId: a.userId, roomCode: null });
 const snapshot = (a) => JSON.parse(JSON.stringify({ auction: meta(a), ...publicState(a.state, Date.now()) }));
 
 // ---------- the running auction (same steps as server/src/services/auctionManager.js) ----------
@@ -171,7 +187,7 @@ export async function ask(name, { auctionId, amount, action, ...rest } = {}) {
   if (!a) return { ok: false, error: 'NOT_FOUND', message: 'This auction is not saved on this device.' };
   const started = a.state.status !== AUCTION_STATUS.READY;
   if (name === 'auction:join') {
-    return { ok: true, meta: { ...meta(a), status: a.state.status }, myTeamId: a.myTeamId, isHost: true, state: started ? snapshot(a) : null, catalog: started ? catalog(a.state) : null, online: [a.userId] };
+    return { ok: true, meta: { ...meta(a), status: a.state.status }, myTeamId: a.myTeamId, isHost: true, team: a.state.teams[a.myTeamId], state: started ? snapshot(a) : null, catalog: started ? catalog(a.state) : null, online: [a.userId] };
   }
   if (name === 'auction:leave') {
     // Nobody is there to bid: wait until the page is opened again
@@ -193,10 +209,12 @@ export async function ask(name, { auctionId, amount, action, ...rest } = {}) {
 // ---------- requests ----------
 const fail = (message, status = 400, code = 'BAD_REQUEST') => { throw Object.assign(new Error(message), { status, code }); };
 
-function createAuction({ name, teams, rules: wanted, aiDifficulty = 'medium', userTeamIndex = 0 }) {
+function createAuction({ name, teams, rules: wanted, aiDifficulty = 'medium', userTeamIndex = 0, format }) {
   const user = read('user', null) || fail('Please enter a name first.', 401);
   let rules;
   try { rules = normalizeRules(wanted || {}); } catch (e) { fail(e.message); }
+  const mini = format === 'mini';
+  if (mini) rules = normalizeRules(FORMATS.mini.rules); // needs all ten squads
   const chosen = Array.from({ length: rules.teamCount }, (_, i) => teams?.[i] || DEFAULT_TEAMS[i]);
   if (new Set(chosen.map((t) => t.name.trim().toLowerCase())).size !== chosen.length) fail('Team names must be unique');
   const id = Date.now().toString(36);
@@ -205,17 +223,18 @@ function createAuction({ name, teams, rules: wanted, aiDifficulty = 'medium', us
     teams: chosen.map((t, i) => ({
       id: `${id}-${i}`, name: t.name.trim(), shortName: t.shortName.toUpperCase(), color: t.color || DEFAULT_TEAMS[i].color, ownerType: i === userTeamIndex ? 'human' : 'ai',
       ownerId: i === userTeamIndex ? user.id : null, ownerName: i === userTeamIndex ? user.name : t.ownerName || `AI (${aiDifficulty})`, aiDifficulty,
+      ...(mini && { purse: SQUADS[i].purseBefore, retained: SQUADS[i].kept.map((p) => ({ player: p, price: p.lastPrice })) }),
     })),
-    players: PLAYERS.filter((p) => p.available),
+    players: mini ? AUCTION_POOL : PLAYERS.filter((p) => p.available),
   });
-  auctions[id] = { id, name: name.trim(), userId: user.id, myTeamId: `${id}-${userTeamIndex}`, createdAt: Date.now(), state };
+  auctions[id] = { id, name: name.trim(), format: FORMATS[format] ? format : null, userId: user.id, myTeamId: `${id}-${userTeamIndex}`, createdAt: Date.now(), state };
   save(auctions[id]);
   return { auction: { id, name, mode: 'solo', status: state.status } };
 }
 
 export async function browserApi(path, { method = 'GET', body, query = {} } = {}) {
   if (path === '/auth/guest') {
-    const user = { id: 'me', name: body.name.trim(), role: 'user', isGuest: true, stats: { auctionsPlayed: 0, auctionsWon: 0 } };
+    const user = { id: 'me', name: body.name.trim(), role: 'user', isGuest: true, stats: read('user', null)?.stats || { auctionsPlayed: 0, auctionsWon: 0 } };
     write('user', user);
     return { token: 'this-browser', user };
   }
@@ -228,7 +247,7 @@ export async function browserApi(path, { method = 'GET', body, query = {} } = {}
   const a = auctions[id] || fail('This auction is not saved on this device.', 404);
   const s = a.state;
   return {
-    auction: { id: a.id, name: a.name, mode: 'solo', status: s.status, completedAt: s.completedAt }, final: s.status === AUCTION_STATUS.COMPLETED, rules: s.rules, results: computeResults(s),
+    auction: { id: a.id, name: a.name, mode: 'solo', status: s.status, completedAt: s.completedAt }, final: s.status === AUCTION_STATUS.COMPLETED, rules: s.rules, results: computeResults(s), myTeamId: a.myTeamId, format: a.format || null,
     teams: s.teamOrder.map((t) => ({ ...computeTeamStats(s.teams[t], s.players, s.rules), squad: s.teams[t].squad, aiDifficulty: s.teams[t].aiDifficulty })),
     unsold: Object.values(s.players).filter((p) => p.status === 'unsold').map((p) => p.id), catalog: catalog(s),
   };

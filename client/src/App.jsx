@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import Layout from './components/Layout.jsx';
@@ -6,6 +7,7 @@ import Home from './pages/Home.jsx';
 import Login from './pages/Login.jsx';
 import HowToPlay from './pages/HowToPlay.jsx';
 import Players from './pages/Players.jsx';
+import Squads from './pages/Squads.jsx';
 import Setup from './pages/Setup.jsx';
 import JoinRoom from './pages/JoinRoom.jsx';
 import Lobby from './pages/Lobby.jsx';
@@ -24,6 +26,7 @@ const Page = ({ children }) => (
 
 export default function App() {
   const location = useLocation();
+  useEffect(() => { window.scrollTo(0, 0); }, [location.pathname]);
   const fullBleed = location.pathname.startsWith('/auction/');
   return (
     <Layout fullBleed={fullBleed}>
@@ -33,6 +36,7 @@ export default function App() {
           <Route path="/login" element={<Page><Login /></Page>} />
           <Route path="/how-to-play" element={<Page><HowToPlay /></Page>} />
           <Route path="/players" element={<Page><Players /></Page>} />
+          <Route path="/squads" element={<Page><Squads /></Page>} />
           <Route path="/new" element={<RequireAuth><Page><Setup /></Page></RequireAuth>} />
           <Route path="/join" element={<RequireAuth><Page><JoinRoom /></Page></RequireAuth>} />
           <Route path="/room/:code" element={<RequireAuth><Page><Lobby /></Page></RequireAuth>} />

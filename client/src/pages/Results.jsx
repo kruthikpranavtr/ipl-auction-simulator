@@ -7,6 +7,7 @@ import Spinner from '../components/Spinner.jsx';
 import Modal from '../components/Modal.jsx';
 import { TeamComparison, TeamDashboard } from '../components/TeamPanel.jsx';
 import PlayerAvatar from '../components/PlayerAvatar.jsx';
+import PlayingTwelve from '../components/PlayingTwelve.jsx';
 
 const ROLE_COLOR = { BAT: 'bg-orange-400', BOWL: 'bg-emerald-400', AR: 'bg-blue-400', WK: 'bg-cyan-400' };
 
@@ -35,6 +36,7 @@ export default function Results() {
     </div>
   );
   const teamRules = data.rules;
+  const mine = teamsById[data.myTeamId] || Object.values(teamsById).find((t) => t.ownerType === 'human');
 
   return (
     <div className="space-y-8">
@@ -45,7 +47,7 @@ export default function Results() {
         </div>
         <div className="flex gap-2">
           {!data.final && <Link to={`/auction/${id}`} className="btn-primary">Back to auction</Link>}
-          <Link to="/new" className="btn-ghost">New auction</Link>
+          <Link to="/" className="btn-ghost">New auction</Link>
         </div>
       </div>
 
@@ -62,6 +64,8 @@ export default function Results() {
         ))}
       </section>
 
+      {data.final && mine?.squad.length >= 12 && <PlayingTwelve team={mine} players={catalog} rank={results.rankings.find((r) => r.teamId === mine.teamId)?.rank} auctionName={data.auction.name} />}
+
       <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <Hi label="Highest-priced player" value={results.highestPriced ? formatMoney(results.highestPriced.price) : '—'} sub={results.highestPriced && `${results.highestPriced.playerName} → ${results.highestPriced.teamName}`} />
         <Hi label="Lowest-priced player" value={results.lowestPriced ? formatMoney(results.lowestPriced.price) : '—'} sub={results.lowestPriced && `${results.lowestPriced.playerName} → ${results.lowestPriced.teamName}`} />
@@ -77,7 +81,7 @@ export default function Results() {
               <button key={r.teamId} onClick={() => setTeam(r.teamId)} className="block w-full text-left">
                 <div className="flex justify-between text-xs"><span>{r.rank}. {r.name}</span><span className="font-display">{r.strength}</span></div>
                 <div className="mt-1 h-2.5 overflow-hidden rounded-full bg-white/5">
-                  <motion.div initial={{ width: 0 }} animate={{ width: `${(r.strength / maxStrength) * 100}%` }} transition={{ duration: 0.8 }} className="h-full rounded-full" style={{ background: `linear-gradient(90deg, ${r.color}, #2464fb)` }} />
+                  <motion.div initial={{ width: 0 }} animate={{ width: `${(r.strength / maxStrength) * 100}%` }} transition={{ duration: 0.8 }} className="h-full rounded-full" style={{ background: `linear-gradient(90deg, ${r.color}, #ffe28a)` }} />
                 </div>
               </button>
             ))}
@@ -115,9 +119,9 @@ export default function Results() {
         <h2 className="mb-3 font-display text-xl uppercase">Top buys</h2>
         <div className="grid gap-2 sm:grid-cols-2">
           {results.topBuys.map((b, i) => (
-            <div key={b.playerId} className="flex items-center justify-between rounded-lg bg-white/[0.02] px-3 py-2 text-sm">
+            <div key={b.playerId} className="flex min-w-0 items-center justify-between gap-3 rounded-lg bg-white/[0.02] px-3 py-2 text-sm">
               <span className="flex min-w-0 items-center gap-2"><span className="font-display text-slate-500">{i + 1}</span><PlayerAvatar player={catalog?.[b.playerId] || { name: b.playerName }} size={32} rounded="rounded-lg" /><span className="truncate">{b.playerName} <span className="text-slate-500">→ {b.teamName}</span></span></span>
-              <span className="font-display text-gold-300">{formatMoney(b.price)}</span>
+              <span className="shrink-0 whitespace-nowrap font-display text-gold-300">{formatMoney(b.price)}</span>
             </div>
           ))}
         </div>

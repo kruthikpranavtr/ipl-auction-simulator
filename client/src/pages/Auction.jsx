@@ -8,7 +8,7 @@ import PlayerAvatar from '../components/PlayerAvatar.jsx';
 import RoleBadge, { OverseasBadge } from '../components/RoleBadge.jsx';
 import RatingBar from '../components/RatingBar.jsx';
 import TimerRing from '../components/TimerRing.jsx';
-import Modal from '../components/Modal.jsx';
+import Modal, { Confirm } from '../components/Modal.jsx';
 import Spinner from '../components/Spinner.jsx';
 import { TeamComparison, TeamDashboard } from '../components/TeamPanel.jsx';
 
@@ -57,6 +57,7 @@ export default function Auction() {
   const [tab, setTab] = useState('squad');
   const [teamModal, setTeamModal] = useState(null);
   const [compareOpen, setCompareOpen] = useState(false);
+  const [ask, setAsk] = useState(null);
   const [busy, setBusy] = useState(false);
   const [flash, setFlash] = useState(null);
   const [nomQuery, setNomQuery] = useState('');
@@ -162,7 +163,7 @@ export default function Auction() {
         <div className="panel max-w-lg p-8 text-center">
           <div className="chip mx-auto border-gold-400/40 bg-gold-400/10 text-gold-300">{meta.mode === 'solo' ? 'Solo vs AI' : 'Friends'}</div>
           <h1 className="mt-3 font-display text-4xl uppercase">{meta.name}</h1>
-          <p className="mt-2 text-slate-400">{isHost ? 'Your franchise is ready. Your rival owners are waiting with their paddles.' : 'Waiting for the host to start the auction…'}</p>
+          <p className="mt-2 text-slate-400">{isHost ? meta.team?.squad.length ? `You start with ${meta.team.squad.length} players already in your squad and ${formatMoney(meta.team.purse)} to spend. Fill the gaps before your rivals do.` : 'Your franchise is ready. Your rival owners are waiting with their paddles.' : 'Waiting for the host to start the auction…'}</p>
           {isHost ? (
             <button className="btn-primary mt-6 px-10 py-3.5 text-lg" onClick={() => doControl('start')}>🔨 Start auction</button>
           ) : (
@@ -205,8 +206,8 @@ export default function Auction() {
             {isHost && !completed && (
               <>
                 {paused ? <button className="btn-primary px-3 py-1.5 text-xs" onClick={() => doControl('resume')}>▶ Resume</button> : <button className="btn-ghost px-3 py-1.5 text-xs" onClick={() => doControl('pause')}>⏸ Pause</button>}
-                {solo && !paused && <button className="btn-ghost px-3 py-1.5 text-xs" onClick={() => window.confirm('Let the AI finish the auction? It also bids for your team, and all remaining players are sold at once.') && doControl('playout')}>⏭ Finish with AI</button>}
-                <button className="btn-danger px-3 py-1.5 text-xs" onClick={() => window.confirm('End the auction now? Remaining players will not be auctioned.') && doControl('end')}>End</button>
+                {solo && !paused && <button className="btn-ghost px-3 py-1.5 text-xs" onClick={() => setAsk({ action: 'playout', title: 'Finish with AI', text: 'The AI also bids for your team, and all remaining players are sold at once.', yes: 'Finish auction' })}>⏭ Finish with AI</button>}
+                <button className="btn-danger px-3 py-1.5 text-xs" onClick={() => setAsk({ action: 'end', title: 'End auction', text: 'The players who are left will not be auctioned.', yes: 'End now' })}>End</button>
               </>
             )}
             {completed && <button className="btn-primary px-3 py-1.5 text-xs" onClick={() => nav(`/results/${id}`)}>View results →</button>}
@@ -271,7 +272,7 @@ export default function Auction() {
               <div className="relative mt-6 grid gap-4 rounded-2xl border border-white/10 bg-night-950/70 p-4 sm:grid-cols-2 sm:items-center">
                 <div>
                   <div className="text-[11px] uppercase tracking-[0.2em] text-slate-500">{lot.currentBid ? 'Current bid' : 'Opening at base price'}</div>
-                  <motion.div key={flash || 'x'} initial={{ scale: 1.25, color: '#8aacfd' }} animate={{ scale: 1, color: '#2464fb' }} className="font-display text-4xl font-bold tabular-nums sm:text-6xl">
+                  <motion.div key={flash || 'x'} initial={{ scale: 1.25, color: '#ffffff' }} animate={{ scale: 1, color: '#ffe28a' }} className="font-display text-4xl font-bold tabular-nums sm:text-6xl">
                     {formatMoney(lot.currentBid ?? lot.basePrice)}
                   </motion.div>
                 </div>
@@ -413,6 +414,7 @@ export default function Auction() {
         </div>
       </div>
 
+      <Confirm ask={ask} onClose={() => setAsk(null)} onYes={() => doControl(ask.action)} />
       <Modal open={Boolean(teamModal)} onClose={() => setTeamModal(null)} title="Team dashboard">
         {teamModal && catalog && <TeamDashboard team={teams[teamModal]} players={catalog} rules={state.rules} />}
       </Modal>

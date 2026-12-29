@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
+import { BROWSER_MODE } from '../lib/mode.js';
 import { useAuth } from '../context/AuthContext.jsx';
 
 const links = [
+  { to: '/squads', label: '2027 Squads' },
   { to: '/players', label: 'Players' },
   { to: '/how-to-play', label: 'How to Play' },
   { to: '/history', label: 'My Auctions' },
@@ -11,9 +13,12 @@ const links = [
 export function Logo({ small }) {
   return (
     <Link to="/" className="flex items-center gap-2.5">
-      <span className={`grid place-items-center rounded-xl bg-gradient-to-br from-gold-400 to-flame-600 font-display font-bold text-night-950 shadow-lg ${small ? 'h-8 w-8 text-sm' : 'h-9 w-9'}`}>IA</span>
+      <svg viewBox="0 0 40 40" className={small ? 'h-8 w-8' : 'h-9 w-9'} aria-hidden>
+        <circle cx="20" cy="20" r="19" fill="#c8202f" />
+        <path d="M12 3c5 11 5 23 0 34M28 3c-5 11-5 23 0 34" fill="none" stroke="#fff" strokeWidth="2" strokeDasharray="2.5 2.5" />
+      </svg>
       <span className="font-display text-lg font-semibold uppercase leading-none tracking-wide">
-        IPL <span className="text-gold-grad">Auction</span>
+        IPL Auction
         <span className="block text-[10px] font-medium tracking-[0.3em] text-slate-400">Simulator</span>
       </span>
     </Link>
@@ -45,15 +50,16 @@ export default function Layout({ children, fullBleed }) {
             ) : (
               <Link to="/login" className="btn-ghost py-1.5">Sign in</Link>
             )}
-            <Link to="/new" className="btn-primary py-1.5">New Auction</Link>
+            <Link to="/new" className="btn-ghost py-1.5">Custom rules</Link>
           </div>
           <button className="btn-ghost px-3 md:hidden" onClick={() => setOpen((o) => !o)} aria-label="Menu">☰</button>
         </div>
         {open && (
           <div className="border-t border-white/5 px-4 py-3 md:hidden" onClick={() => setOpen(false)}>
             <div className="flex flex-col gap-1">
-              <NavLink to="/new" className={navCls}>New Auction</NavLink>
-              <NavLink to="/join" className={navCls}>Join Room</NavLink>
+              <NavLink to="/" className={navCls}>Play</NavLink>
+              <NavLink to="/new" className={navCls}>Custom rules</NavLink>
+              {!BROWSER_MODE && <NavLink to="/join" className={navCls}>Join Room</NavLink>}
               {links.map((l) => <NavLink key={l.to} to={l.to} className={navCls}>{l.label}</NavLink>)}
               {user?.role === 'admin' && <NavLink to="/admin" className={navCls}>Admin</NavLink>}
               {user ? (

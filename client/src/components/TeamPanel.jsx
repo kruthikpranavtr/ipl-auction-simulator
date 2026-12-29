@@ -1,22 +1,23 @@
 import { ROLES, ROLE_LABELS, computeTeamStats, formatMoney } from '@ipl/shared';
 import PlayerAvatar from './PlayerAvatar.jsx';
 import RoleBadge from './RoleBadge.jsx';
+import { inkOn } from '../lib/color.js';
 
 /** Team dashboard: purse, role counts, strength, squad list. `players` maps id -> catalog player. */
 export function TeamDashboard({ team, players, rules }) {
   const st = computeTeamStats(team, players, rules);
-  const squad = team.squad.map((s) => ({ ...players[s.playerId], price: s.price, id: s.playerId })).sort((a, b) => b.price - a.price);
+  const squad = team.squad.map((s) => ({ ...players[s.playerId], price: s.price, retained: s.retained, id: s.playerId })).sort((a, b) => b.price - a.price);
   const best = new Set(st.bestXI);
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-3">
-        <span className="grid h-12 w-12 place-items-center rounded-xl font-display text-lg font-bold" style={{ background: team.color }}>{team.shortName}</span>
+        <span className="grid h-12 w-12 place-items-center rounded-xl font-display text-lg font-bold" style={{ background: team.color, color: inkOn(team.color) }}>{team.shortName}</span>
         <div>
           <div className="font-display text-2xl uppercase">{team.name}</div>
           <div className="text-sm text-slate-400">Owner: {team.ownerName}{team.ownerType === 'ai' ? ` · AI ${team.aiDifficulty}` : ''}</div>
         </div>
       </div>
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(112px,1fr))] gap-2">
         {[
           ['Purse left', formatMoney(team.purse)],
           ['Spent', formatMoney(st.spent)],
@@ -48,7 +49,7 @@ export function TeamDashboard({ team, players, rules }) {
             <PlayerAvatar player={p} size={34} />
             <div className="min-w-0 flex-1">
               <div className="truncate text-sm font-semibold">{p.name} {best.has(p.id) && <span className="ml-1 text-[10px] text-gold-300">XI</span>}</div>
-              <div className="text-[11px] text-slate-500">{p.nationality} · rating {p.rating}</div>
+              <div className="text-[11px] text-slate-500">{p.nationality} · rating {p.rating}{p.retained && ' · kept'}</div>
             </div>
             <RoleBadge role={p.role} short />
             <div className="w-20 text-right font-display text-gold-300">{formatMoney(p.price)}</div>
