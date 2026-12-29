@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
+import { safePath } from '../lib/safePath.js';
 import { BROWSER_MODE } from '../lib/api.js';
 import { useAuth } from '../context/AuthContext.jsx';
 
@@ -9,7 +10,7 @@ export default function Login() {
   const { user, firebaseUser, sessionError, login, register, guest, resetPassword, resendVerification, retrySession, logout } = useAuth();
   const [params] = useSearchParams();
   const next = params.get('next') || '/';
-  const target = next.startsWith('/') ? next : '/';
+  const target = safePath(next);
   const nav = useNavigate();
   const [tab, setTab] = useState('guest');
   const [form, setForm] = useState({ name: '', email: '', password: '' });

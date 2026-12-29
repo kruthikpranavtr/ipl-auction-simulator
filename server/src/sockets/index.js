@@ -28,6 +28,7 @@ export function createSocketServer(httpServer) {
     connectionStateRecovery: { maxDisconnectionDuration: 60_000 },
     pingInterval: 10_000,
     pingTimeout: 8_000,
+    maxHttpBufferSize: 100_000,
   });
   auctionManager.setIO(io);
 
@@ -54,11 +55,24 @@ export function createSocketServer(httpServer) {
     return room;
   };
 
+  // Wrong room codes per user in the last minute, so that codes cannot be guessed over many connections
+  const misses = new Map();
+  const sweep = setInterval(() => misses.clear(), 60_000);
+  sweep.unref();
+
   io.on('connection', (socket) => {
     const user = socket.data.user;
     const uid = user._id.toString();
     // simple per-socket bid throttle (max 8 bids / second)
     let bidWindow = { start: 0, count: 0 };
+    // and no more than 40 messages of any kind per second
+    let second = { start: 0, count: 0 };
+    socket.use((_packet, next) => {
+      const now = Date.now();
+      if (now - second.start > 1000) second = { start: now, count: 0 };
+      if (++second.count <= 40) next();
+      else if (second.count > 200) socket.disconnect(true);
+    });
 
     // ID tokens last about an hour; auctions can run longer. The socket is closed when its token
     // expires unless the client sends a fresh token for the SAME Firebase user with 'auth:refresh'.
@@ -140,7 +154,11 @@ export function createSocketServer(httpServer) {
 
     // ----- multiplayer lobby -----
     socket.on('room:join', handler(async ({ code }) => {
-      const room = await joinRoom(user, code);
+      if ((misses.get(uid) || 0) >= 10) throw Object.assign(new Error('Too many wrong codes. Try again in a minute.'), { status: 429, code: 'RATE_LIMITED' });
+      const room = await joinRoom(user, code).catch((e) => {
+        if (e.status === 404) misses.set(uid, (misses.get(uid) || 0) + 1);
+        throw e;
+      });
       socket.join(`room:${room.code}`);
       socket.data.lobbies.add(room.code);
       lobbyJoin(room.code, uid, socket.id);

@@ -3,6 +3,7 @@
  * First choice is a direct WebRTC connection (the free PeerJS broker only introduces the browsers to each other);
  * where a network blocks that, the messages go through relay.js.
  */
+import { acceptSecure, dialSecure } from './secure.js';
 import { RELAYS, relayDial, relayHost } from './relay.js';
 
 const PREFIX = 'ipl-auction-sim-';
@@ -56,9 +57,13 @@ async function peerDial(code) {
 }
 
 /** Opens a room; null when the code is taken. onRequest(user, name, payload) answers a friend; onGone(userId) when his last connection closes. */
-export async function openRoom(code, { hello, onRequest, onGone, retry }) {
+export async function openRoom(code, { hostKey, hello, onRequest, onGone, retry }) {
   const friends = new Map(); // connection -> user id
-  const onConn = (conn) => {
+  const onConn = (raw) => {
+    const late = setTimeout(() => raw.close(), 10000);
+    acceptSecure(raw, hostKey, (conn) => { clearTimeout(late); welcome(conn); });
+  };
+  const welcome = (conn) => {
     let second = { start: 0, count: 0 };
     const timer = setTimeout(() => { if (!friends.has(conn)) conn.close(); }, 20000);
     conn.onClose = () => {
@@ -72,6 +77,7 @@ export async function openRoom(code, { hello, onRequest, onGone, retry }) {
       if (now - second.start > 1000) second = { start: now, count: 0 };
       if (++second.count > 15) return;
       if (m.hello) {
+        if (friends.has(conn)) return; // one identity for each connection
         const r = hello(m.hello);
         if (r.ok) friends.set(conn, m.hello.id);
         conn.send({ re: m.n, data: r });
@@ -97,12 +103,13 @@ export async function openRoom(code, { hello, onRequest, onGone, retry }) {
 }
 
 /** Joins a friend's room and keeps the connection alive. onEvent(name, data), onLink(connected). */
-export function joinRoom(code, { me, onEvent, onLink }) {
+export function joinRoom(code, { host, onHost, me, onEvent, onLink }) {
   const waiting = new Map();
   let n = 0;
   let closed = false;
   let conn = null;
   let link = null;
+  let expected = host; // fingerprint of the host's key
   const call = (c, m) => new Promise((done) => {
     const id = ++n;
     const timer = setTimeout(() => { waiting.delete(id); done({ ok: false, error: 'TIMEOUT', message: 'The host does not answer. The host must keep the page open.' }); }, 10000);
@@ -113,9 +120,16 @@ export function joinRoom(code, { me, onEvent, onLink }) {
   const reach = async () => {
     let c = null;
     const keep = (x) => { if (c) { x.close(); throw new Error('late'); } c = x; return x; };
-    const direct = peerDial(code).then(keep);
-    const relays = Promise.race([wait(3500), direct.catch(() => {})]).then(() => { if (c) throw new Error('not needed'); return Promise.any(RELAYS.map((url) => relayDial(url, code).then(keep))); });
-    return Promise.any([direct, relays]).catch(() => { throw new Error('Could not reach the host. Check the code, and ask the host to keep the page open.'); });
+    const safe = async (raw) => {
+      if (c) { raw.close(); throw new Error('late'); }
+      const { channel, print } = await dialSecure(raw, expected);
+      keep(channel);
+      expected = print;
+      return channel;
+    };
+    const direct = peerDial(code).then(safe);
+    const relays = Promise.race([wait(3500), direct.catch(() => {})]).then(() => { if (c) throw new Error('not needed'); return Promise.any(RELAYS.map((url) => relayDial(url, code).then(safe))); });
+    return Promise.any([direct, relays]).catch((e) => { const known = e.errors?.flatMap((x) => x.errors || x).find((x) => x.final); throw known || new Error('Could not reach the host. Check the code, and ask the host to keep the page open.'); });
   };
   const dial = async () => {
     const c = await reach();
@@ -127,8 +141,9 @@ export function joinRoom(code, { me, onEvent, onLink }) {
       onLink(false);
       again();
     };
-    const r = await call(c, { hello: me() });
+    const r = await call(c, { hello: await me() });
     if (!r.ok) { c.onClose = null; c.close(); throw Object.assign(new Error(r.message), { final: r.error !== 'TIMEOUT' }); }
+    onHost(expected);
     if (closed) c.close();
     conn = c;
     return c;

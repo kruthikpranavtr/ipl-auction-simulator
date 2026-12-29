@@ -1,8 +1,8 @@
-import { Router } from 'express';
+import express, { Router } from 'express';
 import { ah } from '../utils/http.js';
 import { requireAdmin, requireAuth, requireToken } from '../middleware/auth.js';
 import { validate } from '../middleware/validate.js';
-import { authLimiter, bidLimiter } from '../middleware/rateLimit.js';
+import { authLimiter, bidLimiter, createLimiter, joinLimiter } from '../middleware/rateLimit.js';
 import * as auth from '../controllers/authController.js';
 import * as players from '../controllers/playerController.js';
 import * as auctions from '../controllers/auctionController.js';
@@ -22,13 +22,13 @@ r.get('/auth/me', ah(requireAuth), ah(auth.me));
 // players (read is public; writes are admin-only)
 r.get('/players', validate(players.listQuerySchema, 'query'), ah(players.listPlayers));
 r.get('/players/:id', ah(players.getPlayer));
-r.post('/players/import', ah(requireAuth), requireAdmin, validate(players.importSchema), ah(players.importHandler));
+r.post('/players/import', ah(requireAuth), requireAdmin, express.json({ limit: '6mb' }), validate(players.importSchema), ah(players.importHandler));
 r.post('/players', ah(requireAuth), requireAdmin, validate(playerInputSchema), ah(players.createPlayer));
 r.put('/players/:id', ah(requireAuth), requireAdmin, validate(players.updateSchema), ah(players.updatePlayer));
 r.delete('/players/:id', ah(requireAuth), requireAdmin, ah(players.deletePlayer));
 
 // auctions
-r.post('/auctions', ah(requireAuth), validate(createAuctionSchema), ah(auctions.create));
+r.post('/auctions', createLimiter, ah(requireAuth), validate(createAuctionSchema), ah(auctions.create));
 r.get('/auctions', ah(requireAuth), ah(auctions.listMine));
 r.get('/auctions/:id', ah(requireAuth), ah(auctions.getOne));
 r.post('/auctions/:id/start', ah(requireAuth), ah(auctions.start));
@@ -42,8 +42,8 @@ r.get('/auctions/:id/bids', ah(requireAuth), ah(auctions.bids));
 r.get('/auctions/:id/events', ah(requireAuth), ah(auctions.events));
 
 // rooms
-r.post('/rooms', ah(requireAuth), validate(rooms.createRoomSchema), ah(rooms.create));
-r.post('/rooms/join', ah(requireAuth), validate(rooms.joinSchema), ah(rooms.join));
+r.post('/rooms', createLimiter, ah(requireAuth), validate(rooms.createRoomSchema), ah(rooms.create));
+r.post('/rooms/join', joinLimiter, ah(requireAuth), validate(rooms.joinSchema), ah(rooms.join));
 r.get('/rooms/:id', ah(requireAuth), ah(rooms.get));
 
 // admin

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { formatMoney } from '@ipl/shared';
 import { emitAck, getSocket } from '../lib/socket.js';
 import { BROWSER_MODE } from '../lib/mode.js';
@@ -10,10 +10,11 @@ import TeamCrest from '../components/TeamCrest.jsx';
 import { Confirm } from '../components/Modal.jsx';
 import Spinner from '../components/Spinner.jsx';
 
-const inviteLink = (code) => (BROWSER_MODE ? `${window.location.href.split('#')[0]}#/room/${code}` : `${window.location.origin}/room/${code}`);
+const inviteLink = ({ code, print }) => (BROWSER_MODE ? `${window.location.origin}${window.location.pathname}#/room/${code}?h=${print}` : `${window.location.origin}/room/${code}`);
 
 export default function Lobby() {
   const { code } = useParams();
+  const host = useSearchParams()[0].get('h');
   const { user } = useAuth();
   const nav = useNavigate();
   const toast = useToast();
@@ -24,13 +25,13 @@ export default function Lobby() {
   const [ask, setAsk] = useState(null);
 
   const join = useCallback(async () => {
-    const r = await emitAck('room:join', { code });
+    const r = await emitAck('room:join', { code, ...(BROWSER_MODE && { host }) });
     if (!r.ok) return setError(r.message || 'Could not join the room');
     setError('');
     setOffline(false);
     setRoom(r.room);
     if (r.room.status !== 'lobby') nav(`/auction/${r.room.auctionId}`, { replace: true });
-  }, [code, nav]);
+  }, [code, host, nav]);
 
   useEffect(() => {
     const s = getSocket();
@@ -73,7 +74,7 @@ export default function Lobby() {
   const isHost = room.hostId === user.id;
   const myTeam = room.teams.find((t) => t.ownerId === user.id);
   const notReady = room.participants.filter((p) => p.teamId && !p.ready && p.userId !== room.hostId);
-  const link = inviteLink(room.code);
+  const link = inviteLink(room);
   const text = `Join my IPL auction! Room code ${room.code}`;
   const copy = async () => {
     try {
