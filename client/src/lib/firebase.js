@@ -6,11 +6,13 @@
 // (npm run emulators:auth) with the demo-ipl-auction project, so no real Firebase project is needed.
 import { initializeApp } from 'firebase/app';
 import { connectAuthEmulator, getAuth, signOut } from 'firebase/auth';
+import { BROWSER_MODE } from './mode.js';
 
 const env = import.meta.env;
 const useEmulator = env.VITE_USE_AUTH_EMULATOR === 'true' || (!env.VITE_FIREBASE_API_KEY && env.DEV);
 
-const app = initializeApp(
+// The public page (BROWSER_MODE) has no accounts, so Firebase is never started there.
+const app = BROWSER_MODE ? null : initializeApp(
   useEmulator && !env.VITE_FIREBASE_API_KEY
     ? { apiKey: 'demo-api-key', authDomain: 'demo-ipl-auction.firebaseapp.com', projectId: 'demo-ipl-auction' }
     : {
@@ -21,14 +23,14 @@ const app = initializeApp(
     },
 );
 
-export const auth = getAuth(app);
+export const auth = app && getAuth(app);
 
-if (useEmulator) {
+if (auth && useEmulator) {
   connectAuthEmulator(auth, env.VITE_AUTH_EMULATOR_URL || 'http://127.0.0.1:9099', { disableWarnings: true });
 }
 
 /** Resolves once Firebase has restored (or not) the previous session on page load. */
-export const authReady = auth.authStateReady();
+export const authReady = auth ? auth.authStateReady() : Promise.resolve();
 
 /** Current user's ID token (refreshed by Firebase when close to expiry), or null when signed out. */
 // Errors meaning the saved session can never be refreshed (account deleted or disabled, refresh
@@ -37,7 +39,7 @@ const DEAD_SESSION = new Set(['auth/invalid-refresh-token', 'auth/user-token-exp
 
 export async function currentIdToken(forceRefresh = false) {
   await authReady;
-  const user = auth.currentUser;
+  const user = auth?.currentUser;
   if (!user) return null;
   try {
     return await user.getIdToken(forceRefresh);

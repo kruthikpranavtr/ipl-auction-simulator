@@ -1,7 +1,9 @@
 import { io } from 'socket.io-client';
 import { onIdTokenChanged } from 'firebase/auth';
 import { SOCKET_URL } from './api.js';
+import { ask, browserSocket } from './browserServer.js';
 import { auth, currentIdToken } from './firebase.js';
+import { BROWSER_MODE } from './mode.js';
 
 let socket = null;
 let socketUid = null;
@@ -12,6 +14,7 @@ let socketUid = null;
  * with 'auth:refresh' so long auctions are not cut off when a token expires (~1 hour).
  */
 export function getSocket() {
+  if (BROWSER_MODE) return browserSocket;
   const uid = auth.currentUser?.uid || null;
   if (socket && socketUid === uid) return socket;
   if (socket) socket.disconnect();
@@ -37,7 +40,7 @@ export function getSocket() {
 }
 
 // Firebase refreshes ID tokens shortly before they expire; hand the new one to the server.
-onIdTokenChanged(auth, async (user) => {
+if (!BROWSER_MODE) onIdTokenChanged(auth, async (user) => {
   if (!socket) return;
   if (!user || user.uid !== socketUid) {
     resetSocket();
@@ -47,6 +50,7 @@ onIdTokenChanged(auth, async (user) => {
 });
 
 export function emitAck(event, payload, timeout = 8000) {
+  if (BROWSER_MODE) return ask(event, payload);
   const s = getSocket();
   return new Promise((resolve) => {
     s.timeout(timeout).emit(event, payload, (err, res) => {

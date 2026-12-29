@@ -8,7 +8,7 @@ import Modal from '../components/Modal.jsx';
 import { TeamComparison, TeamDashboard } from '../components/TeamPanel.jsx';
 import PlayerAvatar from '../components/PlayerAvatar.jsx';
 
-const ROLE_COLOR = { BAT: 'bg-sky-400', BOWL: 'bg-emerald-400', AR: 'bg-amber-400', WK: 'bg-fuchsia-400' };
+const ROLE_COLOR = { BAT: 'bg-orange-400', BOWL: 'bg-emerald-400', AR: 'bg-blue-400', WK: 'bg-cyan-400' };
 
 export default function Results() {
   const { id } = useParams();
@@ -51,7 +51,7 @@ export default function Results() {
 
       <section className="grid items-end gap-4 sm:grid-cols-3">
         {[podium[1], podium[0], podium[2]].filter(Boolean).map((r) => (
-          <motion.button key={r.teamId} onClick={() => setTeam(r.teamId)} initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: r.rank * 0.12 }} className={`panel relative overflow-hidden p-5 text-center ${r.rank === 1 ? 'border-gold-400/50 pb-10 pt-8 sm:order-none' : ''}`}>
+          <motion.button key={r.teamId} onClick={() => setTeam(r.teamId)} initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: r.rank * 0.12 }} className={`panel relative overflow-hidden p-5 text-center ${r.rank === 1 ? 'order-first border-gold-400/50 pb-10 pt-8 sm:order-none' : ''}`}>
             <div className="absolute inset-x-0 top-0 h-1" style={{ background: r.color }} />
             <div className="font-display text-5xl text-gold-grad">#{r.rank}</div>
             <div className="mt-1 font-display text-2xl uppercase">{r.name}</div>
@@ -77,7 +77,7 @@ export default function Results() {
               <button key={r.teamId} onClick={() => setTeam(r.teamId)} className="block w-full text-left">
                 <div className="flex justify-between text-xs"><span>{r.rank}. {r.name}</span><span className="font-display">{r.strength}</span></div>
                 <div className="mt-1 h-2.5 overflow-hidden rounded-full bg-white/5">
-                  <motion.div initial={{ width: 0 }} animate={{ width: `${(r.strength / maxStrength) * 100}%` }} transition={{ duration: 0.8 }} className="h-full rounded-full" style={{ background: `linear-gradient(90deg, ${r.color}, #fbbf24)` }} />
+                  <motion.div initial={{ width: 0 }} animate={{ width: `${(r.strength / maxStrength) * 100}%` }} transition={{ duration: 0.8 }} className="h-full rounded-full" style={{ background: `linear-gradient(90deg, ${r.color}, #2464fb)` }} />
                 </div>
               </button>
             ))}

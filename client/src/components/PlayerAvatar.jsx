@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 
 const ROLE_GRAD = {
-  BAT: 'from-sky-500/90 to-blue-800',
-  BOWL: 'from-emerald-500/90 to-teal-800',
-  AR: 'from-amber-400/90 to-orange-700',
-  WK: 'from-fuchsia-500/90 to-purple-800',
+  BAT: 'from-orange-500 to-orange-700',
+  BOWL: 'from-emerald-500 to-cyan-700',
+  AR: 'from-blue-400 to-blue-600',
+  WK: 'from-cyan-500 to-cyan-700',
 };
 
 const initialsOf = (name) => (name || '?').split(' ').filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();

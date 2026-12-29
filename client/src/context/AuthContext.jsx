@@ -5,6 +5,7 @@ import {
 } from 'firebase/auth';
 import { api } from '../lib/api.js';
 import { auth, authMessage } from '../lib/firebase.js';
+import { BROWSER_MODE } from '../lib/mode.js';
 import { resetSocket } from '../lib/socket.js';
 
 const AuthCtx = createContext(null);
@@ -17,7 +18,7 @@ const friendly = (e) => (e?.code?.startsWith?.('auth/') ? Object.assign(new Erro
  * the server is asked (POST /auth/session, with the Firebase ID token) for the app profile, which
  * it creates or links on first use. `user` is that profile ({ id, name, email, role, ... }).
  */
-export function AuthProvider({ children }) {
+function FirebaseAuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [firebaseUser, setFirebaseUser] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -124,5 +125,41 @@ export function AuthProvider({ children }) {
   );
   return <AuthCtx.Provider value={value}>{children}</AuthCtx.Provider>;
 }
+
+/** Public page without a server: only a name, kept in this browser (see lib/browserServer.js). */
+const SIGNED_IN = 'ipl_token';
+const signedIn = (value) => {
+  try {
+    if (value === undefined) return Boolean(localStorage.getItem(SIGNED_IN));
+    if (value) localStorage.setItem(SIGNED_IN, 'this-browser');
+    else localStorage.removeItem(SIGNED_IN);
+  } catch { /* storage blocked: signed in until the page closes */ }
+  return Boolean(value);
+};
+function BrowserAuthProvider({ children }) {
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(() => signedIn());
+
+  useEffect(() => {
+    if (!signedIn()) return;
+    api('/auth/me').then((d) => setUser(d.user)).catch(() => signedIn(false)).finally(() => setLoading(false));
+  }, []);
+
+  const value = useMemo(() => ({
+    user,
+    loading,
+    guest: async (name) => {
+      const d = await api('/auth/guest', { method: 'POST', body: { name } });
+      signedIn(true);
+      setUser(d.user);
+      return d.user;
+    },
+    refresh: () => api('/auth/me').then((d) => setUser(d.user)),
+    logout: async () => { signedIn(false); setUser(null); },
+  }), [user, loading]);
+  return <AuthCtx.Provider value={value}>{children}</AuthCtx.Provider>;
+}
+
+export const AuthProvider = BROWSER_MODE ? BrowserAuthProvider : FirebaseAuthProvider;
 
 export const useAuth = () => useContext(AuthCtx);

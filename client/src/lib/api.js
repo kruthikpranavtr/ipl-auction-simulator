@@ -1,6 +1,9 @@
+import { browserApi } from './browserServer.js';
 // No token is stored by the app: the Firebase SDK keeps the session and hands out fresh ID tokens.
 import { currentIdToken } from './firebase.js';
+import { BROWSER_MODE } from './mode.js';
 
+export { BROWSER_MODE };
 const BASE = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
 export class ApiError extends Error {
   constructor(status, message, code, details) {
@@ -12,6 +15,9 @@ export class ApiError extends Error {
 }
 
 export async function api(path, { method = 'GET', body, query } = {}) {
+  if (BROWSER_MODE) {
+    return browserApi(path, { method, body, query }).catch((e) => { throw new ApiError(e.status || 500, e.message, e.code); });
+  }
   const url = new URL(`${BASE}/api${path}`, window.location.origin);
   if (query) Object.entries(query).forEach(([k, v]) => v !== undefined && v !== '' && v !== null && url.searchParams.set(k, v));
   const send = async (forceRefresh) => {

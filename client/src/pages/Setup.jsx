@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { DEFAULT_RULES, DEFAULT_TEAMS, ROLES, ROLE_LABELS, formatMoney } from '@ipl/shared';
-import { api } from '../lib/api.js';
+import { api, BROWSER_MODE } from '../lib/api.js';
 import { useAuth } from '../context/AuthContext.jsx';
 
 const Field = ({ label, hint, children }) => (
@@ -12,11 +12,18 @@ const Field = ({ label, hint, children }) => (
   </label>
 );
 
+// How long an auction takes. The numbers can still be changed below.
+const LENGTHS = {
+  short: { label: 'Short', hint: '4 teams, 60 players', rules: { teamCount: 4, poolSize: 60, bidTimerSec: 10, bidResetSec: 6, intermissionSec: 2 } },
+  normal: { label: 'Normal', hint: '8 teams, 120 players', rules: { teamCount: 8, poolSize: 120, bidTimerSec: 12, bidResetSec: 8, intermissionSec: 2 } },
+  full: { label: 'Full', hint: '10 teams, all players', rules: { teamCount: 10, poolSize: 0, bidTimerSec: 15, bidResetSec: 10, intermissionSec: 3 } },
+};
+
 export default function Setup() {
   const [params] = useSearchParams();
   const { user } = useAuth();
   const nav = useNavigate();
-  const [mode, setMode] = useState(params.get('mode') === 'friends' ? 'friends' : 'solo');
+  const [mode, setMode] = useState(!BROWSER_MODE && params.get('mode') === 'friends' ? 'friends' : 'solo');
   const [name, setName] = useState(`${user?.name?.split(' ')[0] || 'My'}'s Auction`);
   const [aiDifficulty, setAi] = useState('medium');
   const [userTeamIndex, setUserTeam] = useState(0);
@@ -29,6 +36,7 @@ export default function Setup() {
   const setRule = (k, num = true) => (e) => setRules((r) => ({ ...r, [k]: e.target.type === 'checkbox' ? e.target.checked : num ? Number(e.target.value) : e.target.value }));
   const setTeam = (i, k) => (e) => setTeams((ts) => ts.map((t, j) => (j === i ? { ...t, [k]: k === 'shortName' ? e.target.value.toUpperCase() : e.target.value } : t)));
   const teamCount = rules.teamCount;
+  const length = Object.keys(LENGTHS).find((k) => Object.entries(LENGTHS[k].rules).every(([rule, v]) => rules[rule] === v));
 
   const submit = async (e) => {
     e.preventDefault();
@@ -62,17 +70,28 @@ export default function Setup() {
         <p className="text-sm text-slate-400">Every rule is configurable — defaults are a balanced demo, not official IPL regulations.</p>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2">
+      {!BROWSER_MODE && <div className="grid gap-3 sm:grid-cols-2">
         {[['solo', 'Solo Mode', 'You control one team; the rest are AI owners.'], ['friends', 'Friends Mode', 'Create a room code. Unclaimed teams are run by AI.']].map(([k, t, d]) => (
           <button type="button" key={k} onClick={() => setMode(k)} className={`panel p-5 text-left transition ${mode === k ? 'border-flame-500/60 ring-2 ring-flame-500/30' : 'opacity-70 hover:opacity-100'}`}>
             <div className="font-display text-2xl uppercase">{t}</div>
             <div className="text-sm text-slate-400">{d}</div>
           </button>
         ))}
-      </div>
+      </div>}
 
       <section className="panel grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-4">
         <div className="sm:col-span-2"><Field label="Auction name"><input className="input" value={name} onChange={(e) => setName(e.target.value)} minLength={2} maxLength={60} required /></Field></div>
+        <div className="sm:col-span-2">
+          <span className="label">Length</span>
+          <div className="grid grid-cols-3 gap-2" role="group" aria-label="Length">
+            {Object.entries(LENGTHS).map(([k, l]) => (
+              <button type="button" key={k} aria-pressed={length === k} onClick={() => { setRules((r) => ({ ...r, ...l.rules })); setUserTeam((i) => Math.min(i, l.rules.teamCount - 1)); }} className={`rounded-xl border px-2 py-2 text-left transition ${length === k ? 'border-gold-400 bg-gold-400/10' : 'border-white/10 bg-white/[0.02] hover:bg-white/[0.06]'}`}>
+                <span className="block font-display text-base uppercase">{l.label}</span>
+                <span className="block text-[11px] text-slate-400">{l.hint}</span>
+              </button>
+            ))}
+          </div>
+        </div>
         <Field label="AI difficulty">
           <select className="input" value={aiDifficulty} onChange={(e) => setAi(e.target.value)}>
             <option value="easy">Easy — conservative</option>
@@ -127,8 +146,8 @@ export default function Setup() {
               <Field label="AI takeover grace (sec)" hint="Friends mode: autopilot after disconnect"><input type="number" className="input" min={5} max={600} value={rules.disconnectGraceSec} onChange={setRule('disconnectGraceSec')} /></Field>
             </div>
             <div className="flex flex-wrap gap-6 text-sm">
-              <label className="flex items-center gap-2"><input type="checkbox" checked={rules.reauctionUnsold} onChange={setRule('reauctionUnsold')} className="h-4 w-4 accent-orange-500" /> Re-auction unsold players</label>
-              <label className="flex items-center gap-2"><input type="checkbox" checked={rules.aiTakeoverOnDisconnect} onChange={setRule('aiTakeoverOnDisconnect')} className="h-4 w-4 accent-orange-500" /> AI autopilot for disconnected owners</label>
+              <label className="flex items-center gap-2"><input type="checkbox" checked={rules.reauctionUnsold} onChange={setRule('reauctionUnsold')} className="h-4 w-4 accent-blue-500" /> Re-auction unsold players</label>
+              <label className="flex items-center gap-2"><input type="checkbox" checked={rules.aiTakeoverOnDisconnect} onChange={setRule('aiTakeoverOnDisconnect')} className="h-4 w-4 accent-blue-500" /> AI autopilot for disconnected owners</label>
             </div>
             <div>
               <div className="label">Bid increments (₹ lakhs)</div>
@@ -156,8 +175,8 @@ export default function Setup() {
           {teams.slice(0, teamCount).map((t, i) => (
             <div key={i} className={`flex flex-wrap items-center gap-2 rounded-xl border p-3 ${mode === 'solo' && userTeamIndex === i ? 'border-gold-400/60 bg-gold-400/5' : 'border-white/5 bg-white/[0.02]'}`}>
               <input type="color" aria-label="Team colour" value={t.color} onChange={setTeam(i, 'color')} className="h-9 w-9 cursor-pointer rounded-lg border-0 bg-transparent" />
-              <input aria-label="Team name" className="input min-w-0 flex-1" value={t.name} onChange={setTeam(i, 'name')} maxLength={40} required minLength={2} />
-              <input aria-label="Short name" className="input w-20 uppercase" value={t.shortName} onChange={setTeam(i, 'shortName')} maxLength={5} minLength={2} required />
+              <input aria-label="Team name" className="input min-w-0 flex-1 basis-48 sm:basis-0" value={t.name} onChange={setTeam(i, 'name')} maxLength={40} required minLength={2} />
+              <input aria-label="Short name" className="input w-20 flex-1 uppercase sm:flex-none" value={t.shortName} onChange={setTeam(i, 'shortName')} maxLength={5} minLength={2} required />
               {mode === 'solo' ? (
                 <button type="button" onClick={() => setUserTeam(i)} className={`rounded-lg px-3 py-2 text-xs font-semibold ${userTeamIndex === i ? 'bg-gold-400 text-night-950' : 'border border-white/10 text-slate-300'}`}>{userTeamIndex === i ? 'YOUR TEAM' : 'Pick'}</button>
               ) : (

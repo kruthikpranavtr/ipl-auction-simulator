@@ -29,6 +29,7 @@ export default function PlayerDetail({ player }) {
           ['Batting', player.battingStyle || '—'],
           ['Bowling', player.bowlingStyle || '—'],
           [`IPL team${player.season ? ` (${player.season})` : ''}`, player.previousTeam || '—'],
+          [`Real price${player.season ? ` (${player.season})` : ''}`, player.lastPrice ? formatMoney(player.lastPrice) : '—'],
           ['Data', player.isDemo ? 'Demo ratings/prices' : 'Verified'],
         ].map(([k, v]) => (
           <div key={k} className="rounded-xl border border-white/5 bg-white/[0.02] p-3">
@@ -38,7 +39,7 @@ export default function PlayerDetail({ player }) {
         ))}
       </dl>
       <div>
-        <div className="label">Simulator rating</div>
+        <div className="label">Simulator rating{player.isDemo ? ' (not official)' : ''}</div>
         <RatingBar value={player.rating} />
       </div>
       <div>

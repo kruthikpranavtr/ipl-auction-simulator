@@ -1,0 +1,250 @@
+name,nationality,role,battingStyle,bowlingStyle,basePrice,rating,previousTeam,lastPrice,season,available
+Ruturaj Gaikwad,India,BAT,Right-hand bat,Right-arm offbreak,200,86,CSK,1800,2027,true
+Sanju Samson,India,WK,Right-hand bat,,200,86,CSK,1800,2027,true
+Kartik Sharma,India,WK,Right-hand bat,,200,84,CSK,1420,2027,true
+Shivam Dube,India,AR,Left-hand bat,Right-arm medium,200,83,CSK,1200,2027,true
+Noor Ahmad,Afghanistan,BOWL,Right-hand bat,Left-arm wrist-spin,200,84,CSK,1000,2027,true
+Rahul Chahar,India,BOWL,Right-hand bat,Legbreak,100,75,CSK,520,2027,true
+Samant Jakhar,India,AR,Right-hand bat,Right-arm medium,30,80,CSK,520,2027,true
+Anshul Kamboj,India,AR,Right-hand bat,Right-arm fast-medium,30,75,CSK,340,2027,true
+Avesh Khan,India,BOWL,Right-hand bat,Right-arm fast-medium,200,77,CSK,320,2027,true
+Tushar Deshpande,India,BOWL,Left-hand bat,Right-arm fast-medium,100,75,CSK,320,2027,true
+Jack Edwards,Australia,AR,Right-hand bat,Right-arm fast-medium,150,78,CSK,300,2027,true
+Dewald Brevis,South Africa,BAT,Right-hand bat,Legbreak,75,79,CSK,220,2027,true
+Gurjapneet Singh,India,BOWL,Right-hand bat,Left-arm fast-medium,100,77,CSK,220,2027,true
+Akeal Hosein,West Indies,BOWL,Left-hand bat,Left-arm orthodox,100,76,CSK,200,2027,true
+Nathan Smith,New Zealand,AR,Right-hand bat,Right-arm fast-medium,100,76,CSK,200,2027,true
+Jamie Overton,England,AR,Right-hand bat,Right-arm fast,150,75,CSK,150,2027,true
+Sarfaraz Khan,India,BAT,Right-hand bat,Legbreak,30,72,CSK,75,2027,true
+Nitish Rana,India,BAT,Left-hand bat,Right-arm offbreak,50,73,CSK,50,2027,true
+Ayush Mhatre,India,BAT,Right-hand bat,Right-arm offbreak,30,73,CSK,30,2027,true
+Daksh Kamra,India,AR,Right-hand bat,Legbreak,30,68,CSK,30,2027,true
+Mukesh Choudhary,India,BOWL,Left-hand bat,Left-arm fast-medium,30,68,CSK,30,2027,true
+Prashant Veer,India,AR,Left-hand bat,Left-arm orthodox,30,68,CSK,30,2027,true
+Ramakrishna Ghosh,India,AR,Right-hand bat,Right-arm fast-medium,30,68,CSK,30,2027,true
+Shreyas Gopal,India,BOWL,Right-hand bat,Legbreak,30,68,CSK,30,2027,true
+Urvil Patel,India,WK,Right-hand bat,,30,68,CSK,30,2027,true
+Sonny Baker,England,BOWL,Right-hand bat,Right-arm fast,200,87,DC,2400,2027,true
+Axar Patel,India,AR,Left-hand bat,Left-arm orthodox,200,86,DC,1650,2027,true
+Rishabh Pant,India,WK,Left-hand bat,,200,86,DC,1500,2027,true
+KL Rahul,India,WK,Right-hand bat,,200,86,DC,1400,2027,true
+Tristan Stubbs,South Africa,BAT,Right-hand bat,Right-arm offbreak,200,82,DC,1000,2027,true
+Auqib Nabi,India,BOWL,Right-hand bat,Right-arm medium,200,82,DC,840,2027,true
+Mukesh Kumar,India,BOWL,Right-hand bat,Right-arm medium,100,77,DC,800,2027,true
+Paul Walter,England,AR,Left-hand bat,Left-arm medium,50,80,DC,520,2027,true
+Mahli Beardman,Australia,BOWL,Right-hand bat,Right-arm fast-medium,200,79,DC,440,2027,true
+Ashutosh Sharma,India,BAT,Right-hand bat,Right-arm medium,30,77,DC,380,2027,true
+David Miller,South Africa,BAT,Left-hand bat,Right-arm offbreak,200,79,DC,200,2027,true
+Kyle Jamieson,New Zealand,BOWL,Right-hand bat,Right-arm fast-medium,150,75,DC,200,2027,true
+Lungi Ngidi,South Africa,BOWL,Right-hand bat,Right-arm fast-medium,100,77,DC,200,2027,true
+Jaydev Unadkat,India,BOWL,Right-hand bat,Left-arm medium,100,72,DC,100,2027,true
+Sukhdeep Singh Bajwa,India,AR,Right-hand bat,Right-arm medium-fast,30,73,DC,100,2027,true
+Sameer Rizvi,India,BAT,Right-hand bat,Right-arm offbreak,30,72,DC,95,2027,true
+Prithvi Shaw,India,BAT,Right-hand bat,Right-arm offbreak,30,72,DC,75,2027,true
+Madhav Tiwari,India,AR,Right-hand bat,Right-arm medium-fast,30,69,DC,40,2027,true
+Zeeshan Ansari,India,BOWL,Right-hand bat,Legbreak googly,30,69,DC,40,2027,true
+Aryaman Singh,India,AR,Right-hand bat,Left-arm orthodox,30,68,DC,30,2027,true
+Ashwin Hebbar,India,BAT,Right-hand bat,Right-arm medium,30,68,DC,30,2027,true
+Sahil Parakh,India,BAT,Left-hand bat,Legbreak,30,68,DC,30,2027,true
+Tripurana Vijay,India,BOWL,Right-hand bat,Right-arm offbreak,30,68,DC,30,2027,true
+Vipraj Nigam,India,AR,Right-hand bat,Legbreak,30,70,DC,30,2027,true
+Vivek Shelar,India,BOWL,Right-hand bat,Right-arm fast-medium,30,68,DC,30,2027,true
+Rashid Khan,Afghanistan,AR,Right-hand bat,Legbreak,200,88,GT,1800,2027,true
+Shubman Gill,India,BAT,Right-hand bat,Right-arm offbreak,200,89,GT,1650,2027,true
+Jos Buttler,England,WK,Right-hand bat,,200,88,GT,1575,2027,true
+Mohammed Siraj,India,BOWL,Right-hand bat,Right-arm fast,200,85,GT,1225,2027,true
+Kagiso Rabada,South Africa,BOWL,Left-hand bat,Right-arm fast,200,85,GT,1075,2027,true
+Prasidh Krishna,India,BOWL,Right-hand bat,Right-arm fast-medium,200,84,GT,950,2027,true
+Sai Sudharsan,India,BAT,Left-hand bat,Legbreak,200,86,GT,850,2027,true
+Jason Holder,West Indies,AR,Right-hand bat,Right-arm medium-fast,200,81,GT,700,2027,true
+Harshal Patel,India,AR,Right-hand bat,Right-arm medium,200,80,GT,400,2027,true
+Rahul Tewatia,India,AR,Left-hand bat,Legbreak,100,76,GT,400,2027,true
+Anrich Nortje,South Africa,BOWL,Right-hand bat,Right-arm fast,200,78,GT,320,2027,true
+Washington Sundar,India,AR,Left-hand bat,Right-arm offbreak,200,79,GT,320,2027,true
+Glenn Phillips,New Zealand,AR,Right-hand bat,Right-arm offbreak,200,78,GT,200,2027,true
+Sai Kishore,India,AR,Left-hand bat,Left-arm orthodox,75,77,GT,200,2027,true
+Tom Banton,England,BAT,Right-hand bat,Right-arm offbreak,100,76,GT,200,2027,true
+Arshad Khan,India,AR,Left-hand bat,Left-arm medium,30,71,GT,130,2027,true
+Suryansh Shedge,India,AR,Right-hand bat,Right-arm medium-fast,50,73,GT,100,2027,true
+Ashok Sharma,India,BOWL,Right-hand bat,Right-arm medium-fast,30,73,GT,90,2027,true
+Jayant Yadav,India,AR,Right-hand bat,Right-arm offbreak,30,72,GT,75,2027,true
+Kumar Kushagra,India,WK,Right-hand bat,,30,66,GT,65,2027,true
+Anuj Rawat,India,WK,Left-hand bat,,30,68,GT,30,2027,true
+Manav Suthar,India,AR,Left-hand bat,Left-arm orthodox,30,68,GT,30,2027,true
+Md Kounain Quraishi,India,AR,Right-hand bat,Right-arm offbreak,30,68,GT,30,2027,true
+Nishant Sindhu,India,AR,Left-hand bat,Left-arm orthodox,30,68,GT,30,2027,true
+Yash Rathod,India,BAT,Left-hand bat,Left-arm orthodox,30,68,GT,30,2027,true
+Cameron Green,Australia,AR,Right-hand bat,Right-arm fast-medium,200,87,KKR,2520,2027,true
+Ben Stokes,England,AR,Left-hand bat,Right-arm fast-medium,200,84,KKR,1400,2027,true
+Rinku Singh,India,BAT,Left-hand bat,Right-arm offbreak,200,83,KKR,1300,2027,true
+Sunil Narine,West Indies,AR,Left-hand bat,Right-arm offbreak,200,87,KKR,1200,2027,true
+Varun Chakravarthy,India,BOWL,Right-hand bat,Legbreak googly,200,87,KKR,1200,2027,true
+Dan Lawrence,England,AR,Right-hand bat,Right-arm offbreak,200,83,KKR,900,2027,true
+Nehal Wadhera,India,BAT,Left-hand bat,Legbreak,30,77,KKR,600,2027,true
+Harshit Rana,India,BOWL,Right-hand bat,Right-arm fast,200,79,KKR,400,2027,true
+Ramandeep Singh,India,BAT,Right-hand bat,Right-arm medium,50,74,KKR,400,2027,true
+Angkrish Raghuvanshi,India,WK,Right-hand bat,Left-arm orthodox,30,75,KKR,300,2027,true
+Finn Allen,New Zealand,BAT,Right-hand bat,Right-arm offbreak,100,76,KKR,200,2027,true
+Vaibhav Arora,India,BOWL,Right-hand bat,Right-arm fast-medium,30,75,KKR,180,2027,true
+Rovman Powell,West Indies,BAT,Right-hand bat,Right-arm medium-fast,150,74,KKR,150,2027,true
+Tim Seifert,New Zealand,WK,Right-hand bat,,75,75,KKR,150,2027,true
+Manish Pandey,India,BAT,Right-hand bat,Right-arm medium,75,71,KKR,75,2027,true
+Rahul Tripathi,India,WK,Right-hand bat,Right-arm medium,75,73,KKR,75,2027,true
+Shamar Joseph,West Indies,BOWL,Left-hand bat,Right-arm fast,75,72,KKR,75,2027,true
+Anukul Roy,India,AR,Left-hand bat,Left-arm orthodox,30,69,KKR,40,2027,true
+Kartik Tyagi,India,BOWL,Right-hand bat,Right-arm fast,30,68,KKR,30,2027,true
+Onkar Tarmale,India,BOWL,Right-hand bat,Right-arm fast,30,68,KKR,30,2027,true
+Prashant Solanki,India,BOWL,Right-hand bat,Legbreak,30,68,KKR,30,2027,true
+Sairaj Patil,India,AR,Right-hand bat,Right-arm medium,30,68,KKR,30,2027,true
+Sarthak Ranjan,India,BAT,Right-hand bat,Legbreak,30,68,KKR,30,2027,true
+Saurabh Dubey,India,BOWL,Right-hand bat,Left-arm medium-fast,30,68,KKR,30,2027,true
+Yudhvir Singh,India,BOWL,Right-hand bat,Right-arm medium-fast,30,68,KKR,30,2027,true
+Nicholas Pooran,West Indies,WK,Left-hand bat,Right-arm offbreak,200,89,LSG,2100,2027,true
+Siddharth Joon,India,WK,Left-hand bat,,30,86,LSG,1975,2027,true
+Kuldeep Yadav,India,BOWL,Left-hand bat,Left-arm wrist-spin,200,86,LSG,1350,2027,true
+Mayank Yadav,India,BOWL,Right-hand bat,Right-arm fast,200,78,LSG,1100,2027,true
+Josh Inglis,Australia,WK,Right-hand bat,,200,80,LSG,860,2027,true
+Uday Saharan,India,BAT,Right-hand bat,Right-arm offbreak,30,81,LSG,640,2027,true
+Abdul Samad,India,BAT,Right-hand bat,Legbreak,75,75,LSG,420,2027,true
+Ayush Badoni,India,AR,Right-hand bat,Right-arm offbreak,100,78,LSG,400,2027,true
+Deepak Chahar,India,BOWL,Right-hand bat,Right-arm medium,200,78,LSG,400,2027,true
+Mohsin Khan,India,BOWL,Left-hand bat,Left-arm medium-fast,200,79,LSG,400,2027,true
+Mukul Choudhary,India,WK,Right-hand bat,,150,77,LSG,260,2027,true
+Sam Curran,England,AR,Left-hand bat,Left-arm medium-fast,200,80,LSG,240,2027,true
+Shahbaz Ahmed,India,AR,Left-hand bat,Left-arm orthodox,100,74,LSG,240,2027,true
+Akshat Raghuwanshi,India,BAT,Right-hand bat,Right-arm offbreak,100,77,LSG,220,2027,true
+Aiden Markram,South Africa,BAT,Right-hand bat,Right-arm offbreak,200,81,LSG,200,2027,true
+Spencer Johnson,Australia,BOWL,Left-hand bat,Left-arm fast,200,75,LSG,200,2027,true
+Dushmantha Chameera,Sri Lanka,BOWL,Right-hand bat,Right-arm fast,100,74,LSG,100,2027,true
+Akash Singh,India,BOWL,Right-hand bat,Left-arm medium-fast,30,68,LSG,30,2027,true
+Arjun Tendulkar,India,BOWL,Left-hand bat,Left-arm medium-fast,30,68,LSG,30,2027,true
+Arshin Kulkarni,India,AR,Right-hand bat,Right-arm medium,30,68,LSG,30,2027,true
+Digvesh Rathi,India,BOWL,Right-hand bat,Legbreak,30,72,LSG,30,2027,true
+Emanjot Singh Chahal,India,AR,Right-hand bat,Left-arm orthodox,30,68,LSG,30,2027,true
+Prince Yadav,India,BOWL,Right-hand bat,Right-arm fast,30,68,LSG,30,2027,true
+Raj Limbani,India,BOWL,Left-hand bat,Right-arm medium,30,68,LSG,30,2027,true
+Rohan Rana,India,AR,Right-hand bat,Right-arm medium-fast,30,68,LSG,30,2027,true
+Matheesha Pathirana,Sri Lanka,BOWL,Right-hand bat,Right-arm fast,200,85,MI,2800,2027,true
+Arshdeep Singh,India,BOWL,Left-hand bat,Left-arm medium-fast,200,86,MI,1800,2027,true
+Jasprit Bumrah,India,BOWL,Right-hand bat,Right-arm fast,200,93,MI,1800,2027,true
+Suryakumar Yadav,India,BAT,Right-hand bat,Right-arm offbreak,200,89,MI,1635,2027,true
+Rohit Sharma,India,BAT,Right-hand bat,Right-arm offbreak,200,86,MI,1630,2027,true
+Tilak Varma,India,AR,Left-hand bat,Right-arm offbreak,200,83,MI,800,2027,true
+Naman Dhir,India,AR,Right-hand bat,Right-arm offbreak,30,75,MI,525,2027,true
+Will Jacks,England,AR,Right-hand bat,Right-arm offbreak,200,80,MI,525,2027,true
+Sherfane Rutherford,West Indies,BAT,Left-hand bat,Right-arm fast-medium,150,76,MI,260,2027,true
+Mitchell Santner,New Zealand,AR,Left-hand bat,Left-arm orthodox,200,79,MI,200,2027,true
+Shardul Thakur,India,AR,Right-hand bat,Right-arm medium-fast,200,76,MI,200,2027,true
+Quinton de Kock,South Africa,WK,Left-hand bat,,200,78,MI,100,2027,true
+Ryan Rickelton,South Africa,WK,Left-hand bat,,100,77,MI,100,2027,true
+Corbin Bosch,South Africa,AR,Right-hand bat,Right-arm fast-medium,75,72,MI,75,2027,true
+Ashwani Kumar,India,BOWL,Left-hand bat,Left-arm medium,30,69,MI,30,2027,true
+Divyansh Joshi,India,AR,Right-hand bat,Right-arm medium,30,68,MI,30,2027,true
+Jhathavedh Subramanyan,India,BOWL,Right-hand bat,Legbreak,30,68,MI,30,2027,true
+Kartik Yadav,India,BOWL,Left-hand bat,Left-arm orthodox,30,68,MI,30,2027,true
+Krish Bhagat,India,BOWL,Right-hand bat,Right-arm medium,30,68,MI,30,2027,true
+Navpreet Singh,India,BOWL,Right-hand bat,Right-arm medium-fast,30,68,MI,30,2027,true
+Raghu Sharma,India,BOWL,Right-hand bat,Legbreak,30,68,MI,30,2027,true
+Rahul Kumar,India,BAT,Left-hand bat,Right-arm offbreak,30,68,MI,30,2027,true
+Raj Angad Bawa,India,AR,Left-hand bat,Right-arm medium-fast,30,68,MI,30,2027,true
+SDNV Prasad,India,WK,Left-hand bat,,30,68,MI,30,2027,true
+Shreyas Iyer,India,BAT,Right-hand bat,Legbreak,200,88,PBKS,2675,2027,true
+Hardik Pandya,India,AR,Right-hand bat,Right-arm medium-fast,200,86,PBKS,1800,2027,true
+Yuzvendra Chahal,India,BOWL,Right-hand bat,Legbreak,200,84,PBKS,1800,2027,true
+Marcus Stoinis,Australia,AR,Right-hand bat,Right-arm medium,200,80,PBKS,1100,2027,true
+Shashank Singh,India,AR,Right-hand bat,Right-arm medium,30,79,PBKS,550,2027,true
+Trent Boult,New Zealand,BOWL,Right-hand bat,Left-arm fast-medium,200,84,PBKS,520,2027,true
+Ben Dwarshuis,Australia,BOWL,Left-hand bat,Left-arm fast-medium,200,79,PBKS,440,2027,true
+Prabhsimran Singh,India,WK,Right-hand bat,,100,80,PBKS,400,2027,true
+Priyansh Arya,India,BAT,Left-hand bat,Right-arm offbreak,30,80,PBKS,380,2027,true
+Akash Deep,India,BOWL,Right-hand bat,Right-arm fast-medium,100,74,PBKS,320,2027,true
+Cooper Connolly,Australia,AR,Left-hand bat,Left-arm orthodox,150,78,PBKS,300,2027,true
+Azmatullah Omarzai,Afghanistan,AR,Right-hand bat,Right-arm medium-fast,150,77,PBKS,240,2027,true
+Vijaykumar Vyshak,India,BOWL,Right-hand bat,Right-arm medium,30,73,PBKS,180,2027,true
+Yash Thakur,India,BOWL,Right-hand bat,Right-arm fast-medium,75,75,PBKS,160,2027,true
+Harpreet Brar,India,BOWL,Left-hand bat,Left-arm orthodox,30,73,PBKS,150,2027,true
+Richard Gleeson,England,BOWL,Right-hand bat,Right-arm fast-medium,150,75,PBKS,150,2027,true
+Gurnoor Brar,India,BOWL,Left-hand bat,Right-arm fast,75,74,PBKS,130,2027,true
+Nikhil Chaudhary,Australia,AR,Right-hand bat,Legbreak,100,73,PBKS,100,2027,true
+Vishnu Vinod,India,WK,Right-hand bat,,30,73,PBKS,95,2027,true
+Tejasvi Dahiya,India,WK,Right-hand bat,,30,72,PBKS,80,2027,true
+Xavier Bartlett,Australia,BOWL,Right-hand bat,Right-arm fast-medium,75,72,PBKS,80,2027,true
+Kartik Chadha,India,BOWL,Left-hand bat,Legbreak,30,71,PBKS,65,2027,true
+Aman Khan,India,BAT,Right-hand bat,Right-arm medium,30,68,PBKS,30,2027,true
+Harnoor Pannu,India,BAT,Left-hand bat,Legbreak,30,68,PBKS,30,2027,true
+Musheer Khan,India,AR,Right-hand bat,Left-arm orthodox,30,68,PBKS,30,2027,true
+Yashasvi Jaiswal,India,BAT,Left-hand bat,Legbreak,200,88,RR,1800,2027,true
+Nahid Rana,Bangladesh,BOWL,Right-hand bat,Right-arm fast,200,85,RR,1500,2027,true
+Dhruv Jurel,India,WK,Right-hand bat,,200,80,RR,1400,2027,true
+Ravindra Jadeja,India,AR,Left-hand bat,Left-arm orthodox,200,87,RR,1400,2027,true
+Riyan Parag,India,AR,Right-hand bat,Legbreak,200,81,RR,1400,2027,true
+Jofra Archer,England,BOWL,Right-hand bat,Right-arm fast,200,84,RR,1250,2027,true
+Mohammed Shami,India,BOWL,Right-hand bat,Right-arm fast,200,82,RR,800,2027,true
+James Coles,England,AR,Right-hand bat,Left-arm orthodox,75,82,RR,720,2027,true
+Ravi Bishnoi,India,BOWL,Right-hand bat,Legbreak googly,200,80,RR,720,2027,true
+Sandeep Sharma,India,BOWL,Right-hand bat,Right-arm medium-fast,100,79,RR,400,2027,true
+Nandre Burger,South Africa,BOWL,Left-hand bat,Left-arm fast-medium,150,79,RR,350,2027,true
+Vikalp Tiwari,India,AR,Left-hand bat,Left-arm orthodox,30,77,RR,260,2027,true
+Dasun Shanaka,Sri Lanka,AR,Right-hand bat,Right-arm medium,100,76,RR,200,2027,true
+Vaibhav Sooryavanshi,India,BAT,Left-hand bat,Left-arm orthodox,30,78,RR,110,2027,true
+Donovan Ferreira,South Africa,AR,Right-hand bat,Right-arm offbreak,50,73,RR,100,2027,true
+Sushant Mishra,India,BOWL,Left-hand bat,Left-arm medium-fast,30,73,RR,90,2027,true
+Shubham Dubey,India,BAT,Left-hand bat,Right-arm offbreak,30,69,RR,80,2027,true
+Manimaran Siddharth,India,BOWL,Right-hand bat,Left-arm orthodox,30,72,RR,75,2027,true
+Aman Rao Perla,India,BAT,Right-hand bat,,30,68,RR,30,2027,true
+Brijesh Sharma,India,BOWL,Right-hand bat,Right-arm medium,30,68,RR,30,2027,true
+JJ Basson,South Africa,AR,Left-hand bat,Left-arm medium,30,68,RR,30,2027,true
+Kodimela Himateja,India,BAT,Left-hand bat,Right-arm offbreak,30,68,RR,30,2027,true
+Lhuan-dre Pretorius,South Africa,WK,Left-hand bat,,30,68,RR,30,2027,true
+Pukhraj Mann,India,BAT,Left-hand bat,Left-arm orthodox,30,68,RR,30,2027,true
+Yash Raj Punja,India,BOWL,Left-hand bat,Legbreak googly,30,68,RR,30,2027,true
+Virat Kohli,India,BAT,Right-hand bat,Right-arm medium,200,91,RCB,2100,2027,true
+Josh Hazlewood,Australia,BOWL,Left-hand bat,Right-arm fast-medium,200,86,RCB,1250,2027,true
+Phil Salt,England,WK,Right-hand bat,,200,85,RCB,1150,2027,true
+Jitesh Sharma,India,WK,Right-hand bat,,100,79,RCB,1100,2027,true
+Rajat Patidar,India,BAT,Right-hand bat,Right-arm offbreak,200,81,RCB,1100,2027,true
+Bhuvneshwar Kumar,India,BOWL,Right-hand bat,Right-arm medium,200,82,RCB,1075,2027,true
+Venkatesh Iyer,India,AR,Left-hand bat,Right-arm medium,200,78,RCB,700,2027,true
+Rasikh Salam,India,BOWL,Right-hand bat,Right-arm fast-medium,30,74,RCB,600,2027,true
+Krunal Pandya,India,AR,Left-hand bat,Left-arm orthodox,200,80,RCB,575,2027,true
+Yash Dayal,India,BOWL,Left-hand bat,Left-arm fast-medium,100,78,RCB,500,2027,true
+Tim David,Australia,BAT,Right-hand bat,Right-arm offbreak,200,79,RCB,300,2027,true
+Suyash Sharma,India,BOWL,Right-hand bat,Legbreak,30,75,RCB,260,2027,true
+Devdutt Padikkal,India,BAT,Left-hand bat,Right-arm offbreak,200,76,RCB,200,2027,true
+Jacob Duffy,New Zealand,BOWL,Right-hand bat,Right-arm fast-medium,100,76,RCB,200,2027,true
+Tom Curran,England,AR,Right-hand bat,Right-arm fast-medium,200,76,RCB,200,2027,true
+Nuwan Thushara,Sri Lanka,BOWL,Right-hand bat,Right-arm medium-fast,75,75,RCB,160,2027,true
+Shahrukh Khan,India,BAT,Right-hand bat,Right-arm offbreak,30,74,RCB,160,2027,true
+Romario Shepherd,West Indies,AR,Right-hand bat,Right-arm fast-medium,150,75,RCB,150,2027,true
+Jordan Cox,England,WK,Right-hand bat,,30,72,RCB,75,2027,true
+Abhinandan Singh,India,BOWL,Right-hand bat,Right-arm fast-medium,30,68,RCB,30,2027,true
+Badal Rawat,India,BOWL,Left-hand bat,Left-arm wrist-spin,30,68,RCB,30,2027,true
+Kanishk Chouhan,India,AR,Right-hand bat,Right-arm offbreak,30,68,RCB,30,2027,true
+Manvanth Kumar,India,AR,Left-hand bat,Right-arm fast-medium,30,68,RCB,30,2027,true
+Pratyush Kumar,India,BOWL,Right-hand bat,Right-arm medium,30,68,RCB,30,2027,true
+Vicky Ostwal,India,BOWL,Right-hand bat,Left-arm orthodox,30,68,RCB,30,2027,true
+Heinrich Klaasen,South Africa,WK,Right-hand bat,Right-arm offbreak,200,89,SRH,2300,2027,true
+Pat Cummins,Australia,BOWL,Right-hand bat,Right-arm fast,200,88,SRH,1800,2027,true
+Bailapudi Yeswanth,India,BOWL,Right-hand bat,Legbreak,30,85,SRH,1525,2027,true
+Abhishek Sharma,India,AR,Left-hand bat,Left-arm orthodox,200,87,SRH,1400,2027,true
+Ishan Kishan,India,WK,Left-hand bat,Legbreak,200,82,SRH,1125,2027,true
+Nitish Kumar Reddy,India,AR,Right-hand bat,Right-arm medium-fast,200,79,SRH,600,2027,true
+T. Natarajan,India,BOWL,Left-hand bat,Left-arm medium,200,77,SRH,500,2027,true
+Khaleel Ahmed,India,BOWL,Right-hand bat,Left-arm fast-medium,200,80,SRH,480,2027,true
+Shai Hope,West Indies,WK,Right-hand bat,Left-arm medium,200,79,SRH,380,2027,true
+Ravi Singh,India,BAT,Left-hand bat,Legbreak,30,78,SRH,320,2027,true
+Abishek Porel,India,WK,Left-hand bat,,40,76,SRH,300,2027,true
+Nathan Ellis,Australia,BOWL,Right-hand bat,Right-arm fast-medium,125,77,SRH,200,2027,true
+Rachin Ravindra,New Zealand,AR,Left-hand bat,Left-arm orthodox,200,79,SRH,200,2027,true
+Shimron Hetmyer,West Indies,BAT,Left-hand bat,,200,78,SRH,200,2027,true
+Salil Arora,India,WK,Right-hand bat,,75,75,SRH,150,2027,true
+Eshan Malinga,Sri Lanka,BOWL,Right-hand bat,Right-arm fast-medium,75,73,SRH,120,2027,true
+Brydon Carse,England,AR,Right-hand bat,Right-arm fast,50,73,SRH,100,2027,true
+Abhilash Shetty,India,BOWL,Left-hand bat,Left-arm fast-medium,30,68,SRH,30,2027,true
+Aniket Verma,India,BAT,Right-hand bat,Right-arm medium-fast,30,71,SRH,30,2027,true
+Harsh Dubey,India,AR,Left-hand bat,Left-arm orthodox,30,68,SRH,30,2027,true
+Krains Fuletra,India,AR,Right-hand bat,Left-arm wrist-spin,30,68,SRH,30,2027,true
+Praful Hinge,India,BOWL,Right-hand bat,Right-arm medium-fast,30,68,SRH,30,2027,true
+Sakib Hussain,India,BOWL,Right-hand bat,Right-arm fast-medium,30,68,SRH,30,2027,true
+Shivang Kumar,India,AR,Right-hand bat,Left-arm wrist-spin,30,68,SRH,30,2027,true
+Smaran Ravichandran,India,BAT,Left-hand bat,Right-arm offbreak,30,68,SRH,30,2027,true

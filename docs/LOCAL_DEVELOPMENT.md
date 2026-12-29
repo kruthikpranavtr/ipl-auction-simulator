@@ -28,7 +28,7 @@ Client: `client/.env` → `VITE_API_URL` and `VITE_FIREBASE_*` (leave all empty 
 ## Useful scripts
 
 ```bash
-npm run seed                                   # (re)import scripts/data/players-ipl2025.csv (upsert)
+npm run seed                                   # (re)import scripts/data/players-ipl2027.csv (upsert)
 npm run make-admin -w server -- you@example.com # promote a signed-up user to admin
 npm run link-firebase-users -w server          # dry run: link pre-Firebase users (see FIREBASE_AUTH.md)
 npm test                                       # engine + server tests

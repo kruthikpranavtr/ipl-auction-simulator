@@ -30,7 +30,7 @@ function ResultOverlay({ result, teams, catalog }) {
   return (
     <motion.div className="pointer-events-none absolute inset-0 z-30 grid place-items-center bg-night-950/70 backdrop-blur-[2px]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
       <motion.div initial={{ scale: 2.2, rotate: -14, opacity: 0 }} animate={{ scale: 1, rotate: -6, opacity: 1 }} transition={{ type: 'spring', stiffness: 260, damping: 16 }} className="text-center">
-        <div className={`inline-block rounded-2xl border-[6px] px-10 py-3 font-display text-7xl font-bold uppercase tracking-widest sm:text-8xl ${sold ? 'border-emerald-400 text-emerald-400 shadow-[0_0_80px_rgba(16,185,129,0.4)]' : 'border-red-500 text-red-500 shadow-[0_0_80px_rgba(239,68,68,0.35)]'}`}>
+        <div className={`inline-block rounded-2xl border-[6px] px-10 py-3 font-display text-7xl font-bold uppercase tracking-widest sm:text-8xl ${sold ? 'border-emerald-400 text-emerald-400 shadow-[0_0_80px_rgba(16,157,185,0.4)]' : 'border-red-500 text-red-500 shadow-[0_0_80px_rgba(239,68,68,0.35)]'}`}>
           {sold ? 'Sold!' : 'Unsold'}
         </div>
         <div className="mt-5 rotate-6 space-y-1">
@@ -73,8 +73,6 @@ export default function Auction() {
     if (!event) return;
     if (event.type === 'sold' || event.type === 'unsold') {
       setOverlay(event);
-      const t = setTimeout(() => setOverlay(null), 2600);
-      return () => clearTimeout(t);
     }
     if (event.type === 'bid') {
       setFlash(event.key);
@@ -85,9 +83,19 @@ export default function Auction() {
     if (event.type === 'completed') toast('Auction complete! 🏆', 'success');
   }, [event, myTeamId, toast]);
 
+  // The "SOLD" stamp goes away by itself, and at once when the next player is up
+  useEffect(() => {
+    if (!overlay) return undefined;
+    const t = setTimeout(() => setOverlay(null), 2600);
+    return () => clearTimeout(t);
+  }, [overlay]);
+  const lotNumber = state?.lot?.number;
+  useEffect(() => { if (lotNumber) setOverlay(null); }, [lotNumber]);
+
   const now = serverNow();
   void tick;
   const lot = state?.lot;
+  const solo = isHost && meta?.mode === 'solo';
   const player = lot && catalog ? catalog[lot.playerId] : null;
   const teams = state?.teams;
   const myTeam = myTeamId && teams ? teams[myTeamId] : null;
@@ -121,7 +129,8 @@ export default function Auction() {
   // keyboard: B or Space = minimum bid
   useEffect(() => {
     const onKey = (e) => {
-      if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+      if (e.repeat || ['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName)) return;
+      if (e.code === 'Space' && e.target.tagName === 'BUTTON') return; // Space presses the focused button
       if ((e.code === 'Space' || e.key === 'b') && bidOptions[0] && primaryCheck.ok) {
         e.preventDefault();
         placeBid(bidOptions[0]);
@@ -153,7 +162,7 @@ export default function Auction() {
         <div className="panel max-w-lg p-8 text-center">
           <div className="chip mx-auto border-gold-400/40 bg-gold-400/10 text-gold-300">{meta.mode === 'solo' ? 'Solo vs AI' : 'Friends'}</div>
           <h1 className="mt-3 font-display text-4xl uppercase">{meta.name}</h1>
-          <p className="mt-2 text-slate-400">{isHost ? 'Your franchise is ready. Nine rival owners are waiting with their paddles.' : 'Waiting for the host to start the auction…'}</p>
+          <p className="mt-2 text-slate-400">{isHost ? 'Your franchise is ready. Your rival owners are waiting with their paddles.' : 'Waiting for the host to start the auction…'}</p>
           {isHost ? (
             <button className="btn-primary mt-6 px-10 py-3.5 text-lg" onClick={() => doControl('start')}>🔨 Start auction</button>
           ) : (
@@ -178,14 +187,14 @@ export default function Auction() {
       <div className="border-b border-white/5 bg-night-950/70 backdrop-blur">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3">
           <div className="flex items-center gap-3">
-            <span className={`flex items-center gap-1.5 rounded-md px-2 py-1 text-[11px] font-bold uppercase tracking-wider ${completed ? 'bg-emerald-500/20 text-emerald-300' : paused ? 'bg-amber-500/20 text-amber-300' : 'bg-red-600 text-white'}`}>
+            <span className={`flex items-center gap-1.5 rounded-md px-2 py-1 text-[11px] font-bold uppercase tracking-wider ${completed ? 'bg-emerald-500/20 text-emerald-300' : paused ? 'bg-blue-500/20 text-blue-300' : 'bg-red-600 text-white'}`}>
               {!completed && !paused && <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-white" />}
               {completed ? 'Final' : paused ? 'Paused' : 'Live'}
             </span>
             <div>
               <div className="font-display text-lg uppercase leading-tight">{meta.name}</div>
               <div className="text-[11px] text-slate-400">
-                Lot {state.lotNumber} · {state.queueLength} left {state.phase === 'reauction' && <span className="ml-1 text-amber-300">· Re-auction round</span>}
+                Lot {state.lotNumber} · {state.queueLength} left {state.phase === 'reauction' && <span className="ml-1 text-blue-300">· Re-auction round</span>}
                 {meta.roomCode && <> · Room <span className="font-mono text-slate-300">{meta.roomCode}</span></>}
               </div>
             </div>
@@ -196,6 +205,7 @@ export default function Auction() {
             {isHost && !completed && (
               <>
                 {paused ? <button className="btn-primary px-3 py-1.5 text-xs" onClick={() => doControl('resume')}>▶ Resume</button> : <button className="btn-ghost px-3 py-1.5 text-xs" onClick={() => doControl('pause')}>⏸ Pause</button>}
+                {solo && !paused && <button className="btn-ghost px-3 py-1.5 text-xs" onClick={() => window.confirm('Let the AI finish the auction? It also bids for your team, and all remaining players are sold at once.') && doControl('playout')}>⏭ Finish with AI</button>}
                 <button className="btn-danger px-3 py-1.5 text-xs" onClick={() => window.confirm('End the auction now? Remaining players will not be auctioned.') && doControl('end')}>End</button>
               </>
             )}
@@ -204,7 +214,7 @@ export default function Auction() {
         </div>
       </div>
 
-      <div className="mx-auto grid max-w-7xl gap-4 px-4 pt-5 lg:grid-cols-[1fr_340px]">
+      <div className="mx-auto grid max-w-7xl gap-4 grid-cols-[minmax(0,1fr)] px-4 pt-5 lg:grid-cols-[minmax(0,1fr)_340px]">
         {/* stage */}
         <div className="space-y-4">
           <div className="panel-hi relative overflow-hidden p-5 sm:p-7">
@@ -213,7 +223,7 @@ export default function Auction() {
             {paused && !overlay && (
               <div className="absolute inset-0 z-20 grid place-items-center bg-night-950/75 backdrop-blur-sm">
                 <div className="text-center">
-                  <div className="font-display text-5xl uppercase text-amber-300">Auction paused</div>
+                  <div className="font-display text-5xl uppercase text-blue-300">Auction paused</div>
                   <p className="mt-2 text-slate-400">{isHost ? 'Resume when everyone is ready.' : 'Waiting for the host to resume.'}</p>
                   {isHost && <button className="btn-primary mt-4" onClick={() => doControl('resume')}>▶ Resume</button>}
                 </div>
@@ -236,11 +246,11 @@ export default function Auction() {
                     <div className="flex flex-wrap gap-1.5">
                       <RoleBadge role={player.role} />
                       {player.overseas && <OverseasBadge />}
-                      {lot.phase === 'reauction' && <span className="chip border-amber-400/30 bg-amber-400/10 text-amber-300">Re-auction</span>}
+                      {lot.phase === 'reauction' && <span className="chip border-blue-400/30 bg-blue-400/10 text-blue-300">Re-auction</span>}
                     </div>
                     <h2 className="mt-2 font-display text-2xl font-bold uppercase leading-none sm:text-5xl">{player.name}</h2>
                     <p className="mt-2 text-xs text-slate-400 sm:text-sm">{player.nationality}<span className="hidden sm:inline"> · {player.battingStyle || '—'} · {player.bowlingStyle || '—'}</span></p>
-                    <p className="text-xs text-slate-500">2025: {player.previousTeam || '—'}</p>
+                    <p className="text-xs text-slate-500">{player.season || 'IPL'}: {player.previousTeam || '—'}{player.lastPrice ? ` · ${formatMoney(player.lastPrice)}` : ''}</p>
                     <div className="mt-3 max-w-xs"><RatingBar value={player.rating} /></div>
                     <div className="mt-2 text-sm text-slate-400">Base price <span className="font-display text-lg text-white">{formatMoney(lot.basePrice)}</span></div>
                   </div>
@@ -261,7 +271,7 @@ export default function Auction() {
               <div className="relative mt-6 grid gap-4 rounded-2xl border border-white/10 bg-night-950/70 p-4 sm:grid-cols-2 sm:items-center">
                 <div>
                   <div className="text-[11px] uppercase tracking-[0.2em] text-slate-500">{lot.currentBid ? 'Current bid' : 'Opening at base price'}</div>
-                  <motion.div key={flash || 'x'} initial={{ scale: 1.25, color: '#fde68a' }} animate={{ scale: 1, color: '#fbbf24' }} className="font-display text-4xl font-bold tabular-nums sm:text-6xl">
+                  <motion.div key={flash || 'x'} initial={{ scale: 1.25, color: '#8aacfd' }} animate={{ scale: 1, color: '#2464fb' }} className="font-display text-4xl font-bold tabular-nums sm:text-6xl">
                     {formatMoney(lot.currentBid ?? lot.basePrice)}
                   </motion.div>
                 </div>
@@ -293,7 +303,7 @@ export default function Auction() {
                           key={amt}
                           disabled={!c.ok || busy || paused}
                           onClick={() => placeBid(amt)}
-                          className={i === 0 ? `btn-primary flex-1 py-3 text-base sm:py-4 sm:text-lg ${c.ok && !paused ? 'pulse-gold' : ''}` : `btn-ghost py-3 sm:py-4 ${i === 2 ? 'hidden sm:inline-flex' : ''}`}
+                          className={i === 0 ? `btn-primary w-full whitespace-nowrap py-3 text-base sm:w-auto sm:flex-1 sm:py-4 sm:text-lg ${c.ok && !paused ? 'pulse-gold' : ''}` : `btn-ghost flex-1 whitespace-nowrap py-3 sm:flex-none sm:py-4 ${i === 2 ? 'hidden sm:inline-flex' : ''}`}
                           title={c.ok ? '' : ERR_MESSAGES[c.error]}
                         >
                           {i === 0 ? '🔨 BID ' : '+ '}
@@ -301,13 +311,14 @@ export default function Auction() {
                         </button>
                       );
                     })}
+                    {solo && !paused && <button className="btn-ghost flex-1 whitespace-nowrap py-3 sm:flex-none sm:py-4" onClick={() => doControl('skip')} title="The other teams finish the bidding at once">Skip ⏩</button>}
                   </div>
                   <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
                     <span>
                       Your purse <span className="font-display text-base text-gold-300">{formatMoney(myTeam.purse)}</span> · Squad {myTeam.squad.length}/{state.rules.maxSquad}
-                      {myTeam.autoPilot && <span className="ml-2 chip border-sky-400/30 bg-sky-400/10 text-sky-300">Autopilot</span>}
+                      {myTeam.autoPilot && <span className="ml-2 chip border-orange-400/30 bg-orange-400/10 text-orange-300">Autopilot</span>}
                     </span>
-                    <span className={reason ? 'text-amber-300' : ''}>{lot.highestBidder === myTeamId ? 'You hold the highest bid' : reason || 'Press B or Space to bid'}</span>
+                    <span className={reason ? 'text-blue-300' : ''}>{lot.highestBidder === myTeamId ? 'You hold the highest bid' : reason || <span className="hidden sm:inline">Press B or Space to bid</span>}</span>
                   </div>
                 </>
               ) : (
