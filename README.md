@@ -4,7 +4,7 @@ A full-stack, real-time cricket player auction game. Act as a franchise owner, b
 nine AI owners (Solo) or your friends (Friends mode, room codes over Socket.IO), and build the
 strongest balanced squad within your purse.
 
-**Play it:** https://kruthikpranavtr.github.io/ipl-auction-simulator/ (Solo mode against AI teams, runs fully in your browser). Friends mode, accounts and the admin panel need the server.
+**Play it:** https://kruthikpranavtr.github.io/ipl-auction-simulator/ or https://ipl-auction-simulator-siet-aiml.vercel.app (Solo and Friends mode, no server). In Friends mode the host's browser runs the auction and the others connect to it with WebRTC (introduced by the free PeerJS broker) or, where a network blocks that, through encrypted messages over free public MQTT brokers (`VITE_RELAYS` sets your own), so the host must keep the page open. Accounts and the admin panel need the server.
 
 > Fan-made project. Not affiliated with the IPL, BCCI or any franchise. Team names in the app are fictional.
 
@@ -12,6 +12,15 @@ strongest balanced squad within your purse.
 
 - **Server-authoritative auction engine** — timers, bid validation, budget/role/overseas rules,
   sold/unsold, bid history, pause/resume, host nomination, optional re-auction of unsold players.
+- **Mini Auction 2027** (public site): every team starts with its real kept squad and purse, and 68 players are auctioned.
+- **Mega and Quick auctions**, started from one form on the home page.
+- **Playing 12**: pick an XI and an impact player after the auction and save the team card as an image.
+- **Daily data** (`.github/workflows/daily-data.yml`): every morning injuries, replacement players and new freely licensed
+  photos are read from Wikipedia and Wikimedia Commons, saved to `scripts/data/live-2027.json` and `player-photos.json`, and the
+  public site is rebuilt. Auction-day squads and prices never change. The Express server does not read the daily file yet.
+- **Team colours**: the site takes the colours of the team you pick, with an original crest for each of the ten fictional teams
+  (real franchise logos are trademarks and are not used). Fixed colour sets: royal blue, maroon and gold, outfield green.
+- **2027 squads page**: the ten real squads, prices and purses.
 - **Solo mode** — 9 AI owners with Easy / Medium / Hard bidding (market valuation, role needs,
   scarcity, competition-aware caps, dynamic budget, jump bids).
 - **Friends mode** — create a room, share a 6-character code, claim teams, ready-up, live bidding,

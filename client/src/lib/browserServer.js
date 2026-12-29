@@ -1,16 +1,19 @@
 /**
- * The public GitHub Pages site has no server. This file does the server's work for Solo mode inside
- * the browser, with the same auction and AI engine (shared/). Auctions are kept in localStorage.
- * Friends mode, accounts and the admin panel need the real server.
+ * The public site has no server. This file does the server's work inside the browser, with the same auction
+ * and AI engine (shared/). Auctions are kept in localStorage. In Friends mode the host's browser is the
+ * server for everybody in the room (see peer.js). Accounts and the admin panel need the real server.
  */
 import {
-  AUCTION_STATUS, DEFAULT_TEAMS, ERR_MESSAGES, ROLES, aiTeams, closeLot, completeAuction, computeResults, computeTeamStats, createAuctionState,
+  AUCTION_STATUS, DEFAULT_TEAMS, FORMATS, ERR_MESSAGES, ROLES, aiTeams, closeLot, completeAuction, computeResults, computeTeamStats, createAuctionState,
   nominatePlayer, normalizeRules, openNextLot, pauseAuction, pickAiBid, placeBid, playOut, publicState, resumeAuction, skipLot, startAuction,
 } from '@ipl/shared';
+import { joinRoom, openRoom } from './peer.js';
 import csv from '../../../scripts/data/players-ipl2027.csv?raw';
 import PHOTOS from '../../../scripts/data/player-photos.json';
+import REAL from '../../../scripts/data/auction-2027.json';
+import LIVE from '../../../scripts/data/live-2027.json';
 
-const NEEDS_SERVER = 'This public page runs only in your browser. Friends mode, accounts and the admin panel need the server (see the project on GitHub).';
+const NEEDS_SERVER = 'This public page runs only in your browser. Accounts and the admin panel need the server (see the project on GitHub).';
 const KEEP = 8; // finished and paused auctions that stay on this device
 
 // ---------- players ----------
@@ -23,7 +26,37 @@ const PLAYERS = lines.map((cells, i) => {
     dataSource: 'IPL 2027 squads after the 16 December 2026 auction, from iplt20.com and Wikipedia. Ratings are simulator values.',
   };
 });
+// Daily news (scripts/update-data.mjs): players who are out, and their replacements
+const OUT = new Map(LIVE.out.map((p) => [p.name, p]));
+for (const p of PLAYERS) if (OUT.has(p.name)) Object.assign(p, { available: false, outReason: OUT.get(p.name).reason });
+const AUCTION_DAY = PLAYERS.slice();
+for (const p of LIVE.added) {
+  if (!p.role || !p.nationality || OUT.has(p.name) || PLAYERS.some((x) => x.name === p.name)) continue;
+  PLAYERS.push({
+    id: `r-${p.name.toLowerCase().replace(/[^a-z]+/g, '-')}`, name: p.name, nationality: p.nationality, role: p.role, battingStyle: p.battingStyle, bowlingStyle: p.bowlingStyle, basePrice: p.price || 30, rating: p.rating,
+    lastPrice: p.price || undefined, previousTeam: p.team, season: '2027', available: true, overseas: p.nationality !== 'India', isDemo: true, photoUrl: '', photoCredit: '', photoSourceUrl: '', ...PHOTOS[p.name], stats: {},
+    replaces: p.replaces, dataSource: 'Replacement player, from Wikipedia. The rating is a simulator value.',
+  });
+}
+export const DATA_DATE = LIVE.checkedAt;
+export const PLAYER_COUNT = PLAYERS.filter((p) => p.available).length;
 const PLAYER = Object.fromEntries(PLAYERS.map((p) => [p.id, p]));
+
+// ---------- the real 2027 squads ----------
+const SOLD = new Set(REAL.sold);
+export const AUCTION_POOL = AUCTION_DAY.filter((p) => SOLD.has(p.name));
+// Same order as DEFAULT_TEAMS: the simulator's Mumbai team starts with the players that MI kept, and so on.
+export const SQUADS = [
+  ['MI', 'Mumbai Indians'], ['CSK', 'Chennai Super Kings'], ['RCB', 'Royal Challengers Bengaluru'], ['KKR', 'Kolkata Knight Riders'], ['DC', 'Delhi Capitals'],
+  ['PBKS', 'Punjab Kings'], ['RR', 'Rajasthan Royals'], ['SRH', 'Sunrisers Hyderabad'], ['GT', 'Gujarat Titans'], ['LSG', 'Lucknow Super Giants'],
+].map(([code, name], i) => {
+  const players = PLAYERS.filter((p) => p.previousTeam === code).map((p) => ({ ...p, isNew: SOLD.has(p.name) })).sort((a, b) => b.lastPrice - a.lastPrice);
+  const auctionDay = players.filter((p) => !p.replaces);
+  const kept = auctionDay.filter((p) => !p.isNew);
+  const remaining = REAL.remaining[code]; // official figure: it is not always 130 crore minus the prices above
+  const boughtFor = players.filter((p) => p.isNew).reduce((sum, p) => sum + p.lastPrice, 0);
+  return { code, name, color: DEFAULT_TEAMS[i].color, players, kept, remaining, spent: REAL.purse - remaining, purseBefore: remaining + boughtFor, overseas: players.filter((p) => p.overseas).length };
+});
 
 function listPlayers({ q, role, nationality, overseas, available, team, minRating, sort = '-rating', page = 1, limit = 48 }) {
   const by = sort.replace('-', '');
@@ -48,9 +81,16 @@ function write(name, value) {
   memory[name] = value;
   try { localStorage.setItem(`ipl_${name}`, JSON.stringify(value)); } catch { /* blocked or full: kept until the page closes */ }
 }
+const random = (n, from = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789') => Array.from(crypto.getRandomValues(new Uint8Array(n)), (x) => from[x % from.length]).join('');
+/** The player on this device. The key proves to a host that he is the same person when he comes back. */
+function whoAmI() {
+  const user = read('user', null);
+  if (user && !user.key) write('user', Object.assign(user, { id: `u-${random(10)}`, key: random(24) }));
+  return user;
+}
 const auctions = Object.fromEntries(read('auctions', []).map((a) => {
   // An auction that was running when the page closed waits for its owner
-  if (a.state.status === AUCTION_STATUS.RUNNING) {
+  if (a.state?.status === AUCTION_STATUS.RUNNING) {
     Object.assign(a.state, { status: AUCTION_STATUS.PAUSED, pausedRemainingMs: a.state.lot ? a.state.rules.bidTimerSec * 1000 : null, pausedNextLotMs: a.state.lot ? null : 0 });
   }
   return [a.id, a];
@@ -72,16 +112,18 @@ export const browserSocket = {
   disconnect() {},
 };
 const tell = (name, data) => (listeners.get(name) || []).forEach((fn) => fn(data));
-const meta = (a) => ({ id: a.id, name: a.name, mode: 'solo', hostId: a.userId, roomCode: null });
+const meta = (a) => ({ id: a.id, name: a.name, format: a.format || null, mode: a.room ? 'friends' : 'solo', hostId: a.userId, roomCode: a.room?.code || null });
 const snapshot = (a) => JSON.parse(JSON.stringify({ auction: meta(a), ...publicState(a.state, Date.now()) }));
 
 // ---------- the running auction (same steps as server/src/services/auctionManager.js) ----------
 const timers = {};
 const stop = () => Object.values(timers).forEach(clearTimeout);
-const event = (type, data = {}) => tell('auction:event', { type, ...data, at: Date.now() });
+/** To this page, and to the friends when this browser hosts the room. */
+const all = (a, name, data) => { tell(name, data); hosted.get(a.room?.code)?.send(name, data); };
+const event = (a, type, data = {}) => all(a, 'auction:event', { type, ...data, at: Date.now() });
 
 function changed(a, keep = true) {
-  tell('auction:state', snapshot(a));
+  all(a, 'auction:state', snapshot(a));
   schedule(a);
   if (keep) save(a);
 }
@@ -111,7 +153,7 @@ function schedule(a) {
 function bid(a, teamId, amount, isAI) {
   const r = placeBid(a.state, teamId, amount, Date.now(), { isAI });
   if (!r.ok) return { ok: false, error: r.error, message: ERR_MESSAGES[r.error] || r.error };
-  event('bid', { teamId, amount, playerId: a.state.lot.playerId, lotNumber: a.state.lot.number, isAI });
+  event(a, 'bid', { teamId, amount, playerId: a.state.lot.playerId, lotNumber: a.state.lot.number, isAI });
   changed(a, false);
   return { ok: true, amount, teamId };
 }
@@ -120,7 +162,7 @@ function endLot(a) {
   if (s.status !== AUCTION_STATUS.RUNNING || !s.lot) return;
   if (Date.now() < s.lot.endsAt) { schedule(a); return; }
   const { result } = closeLot(s, Date.now());
-  event(result.type, result);
+  event(a, result.type, result);
   changed(a);
 }
 function nextLot(a) {
@@ -128,7 +170,7 @@ function nextLot(a) {
   if (s.status !== AUCTION_STATUS.RUNNING || s.lot) return;
   const r = openNextLot(s, Date.now());
   if (r.type === 'completed') { finish(a); return; }
-  event('lot', { playerId: r.lot.playerId, number: r.lot.number, phase: r.lot.phase });
+  event(a, 'lot', { playerId: r.lot.playerId, number: r.lot.number, phase: r.lot.phase });
   changed(a);
 }
 function finish(a) {
@@ -136,7 +178,7 @@ function finish(a) {
   if (a.state.status !== AUCTION_STATUS.COMPLETED) completeAuction(a.state, Date.now());
   const winner = computeResults(a.state).rankings[0];
   a.winnerName = winner?.name || null;
-  const user = read('user', null);
+  const user = whoAmI();
   if (user && !a.counted) {
     a.counted = true;
     user.stats.auctionsPlayed += 1;
@@ -144,34 +186,239 @@ function finish(a) {
     write('user', user);
   }
   save(a);
-  event('completed', { reason: a.state.completionReason });
-  tell('auction:state', snapshot(a));
+  event(a, 'completed', { reason: a.state.completionReason });
+  all(a, 'auction:state', snapshot(a));
 }
 
 const CONTROL = {
   start: (a) => {
     const r = startAuction(a.state, Date.now());
     if (r.ok) {
-      event('started');
-      event('lot', { playerId: a.state.lot?.playerId, number: a.state.lot?.number });
+      event(a, 'started');
+      event(a, 'lot', { playerId: a.state.lot?.playerId, number: a.state.lot?.number });
     }
     return r;
   },
-  pause: (a) => { const r = pauseAuction(a.state, Date.now()); if (r.ok) event('paused'); return r; },
-  resume: (a) => { const r = resumeAuction(a.state, Date.now()); if (r.ok) event('resumed'); return r; },
-  skip: (a) => { const r = skipLot(a.state, Date.now()); if (r.ok) event(r.result.type, r.result); return r; },
+  pause: (a) => { const r = pauseAuction(a.state, Date.now()); if (r.ok) event(a, 'paused'); return r; },
+  resume: (a) => { const r = resumeAuction(a.state, Date.now()); if (r.ok) event(a, 'resumed'); return r; },
+  skip: (a) => { const r = skipLot(a.state, Date.now()); if (r.ok) event(a, r.result.type, r.result); return r; },
   playout: (a) => { const r = playOut(a.state, Date.now()); if (r.ok) finish(a); return r; },
   nominate: (a, { playerId }) => nominatePlayer(a.state, String(playerId)),
 };
 
+// ---------- friends: rooms hosted by this browser ----------
+const hosted = new Map(); // code -> open room
+const away = new Map(); // user id -> timer until the AI takes over
+const no = (message, error = 'ERROR') => ({ ok: false, error, message });
+const roomOf = (code) => Object.values(auctions).find((a) => a.room?.code === code);
+const online = (a) => (a.room ? [...(here.has(a.id) ? [a.userId] : []), ...(hosted.get(a.room.code)?.online() || [])] : [a.userId]);
+const here = new Set(); // rooms that the host has open
+
+function roomState(a) {
+  const on = online(a);
+  return {
+    id: a.id, code: a.room.code, status: a.room.status, auctionId: a.id, name: a.name, hostId: a.userId, rules: a.rules, aiDifficulty: a.aiDifficulty, maxParticipants: a.teams.length,
+    participants: a.room.people.map((p) => ({ userId: p.id, name: p.name, teamId: a.teams.find((t) => t.ownerId === p.id)?.id || null, ready: p.ready, connected: on.includes(p.id) })), teams: a.teams,
+  };
+}
+const roomChanged = (a) => { save(a); all(a, 'room:state', roomState(a)); };
+function autoPilot(a, userId, on) {
+  const team = a.state && Object.values(a.state.teams).find((t) => t.ownerId === userId);
+  if (!team || (on && !a.rules.aiTakeoverOnDisconnect) || Boolean(team.autoPilot) === on || a.state.status === AUCTION_STATUS.COMPLETED) return;
+  team.autoPilot = on;
+  a.state.version += 1;
+  event(a, 'autopilot', { teamId: team.id, on });
+  if (a.state.status === AUCTION_STATUS.RUNNING) changed(a);
+  else { all(a, 'auction:state', snapshot(a)); save(a); } // must not touch the clock of another open auction
+}
+function presence(a) {
+  all(a, 'auction:presence', { online: online(a) });
+  if (a.room.status === 'lobby') all(a, 'room:state', roomState(a));
+}
+function leftBy(a, id) {
+  clearTimeout(away.get(id));
+  if (a.state) away.set(id, setTimeout(() => autoPilot(a, id, true), a.rules.disconnectGraceSec * 1000));
+}
+/** Makes this browser reachable for the friends. Resolves to false when the code is taken. */
+const opening = new Map();
+function host(a, retry) {
+  const { code } = a.room;
+  if (hosted.has(code)) return true;
+  if (!opening.has(code)) opening.set(code, openHost(a, retry).finally(() => opening.delete(code)));
+  return opening.get(code);
+}
+async function openHost(a, retry) {
+  const { code } = a.room;
+  const room = await openRoom(code, {
+    retry,
+    hello: ({ id, key, name }) => {
+      if (typeof id !== 'string' || !/^u-\w{6,20}$/.test(id) || typeof key !== 'string' || id === a.userId) return no('Please enter your name again');
+      const known = a.room.people.find((p) => p.id === id);
+      if (known && known.key !== key) return no('This place belongs to somebody else');
+      if (!known) {
+        if (a.room.status !== 'lobby') return no('This auction has already started', 'ROOM_STARTED');
+        if (a.room.people.length >= a.teams.length) return no('The room is full', 'ROOM_FULL');
+        a.room.people.push({ id, key, name: String(name || 'Friend').trim().slice(0, 40) || 'Friend', ready: false });
+        save(a);
+      }
+      clearTimeout(away.get(id));
+      autoPilot(a, id, false);
+      setTimeout(() => presence(a), 0);
+      return { ok: true };
+    },
+    onRequest: (id, name, payload) => serve(a, id, name, payload),
+    onGone: (id) => {
+      presence(a);
+      leftBy(a, id);
+    },
+  });
+  if (!room) return false;
+  hosted.set(code, room);
+  return true;
+}
+async function createRoom(input) {
+  const user = whoAmI() || fail('Please enter a name first.', 401);
+  for (let i = 0; i < 5; i++) {
+    const code = random(6);
+    const a = newAuction(input, `f-${code}`, user);
+    a.room = { code, status: 'lobby', people: [{ id: user.id, name: user.name, ready: true }] };
+    if (await host(a)) {
+      if (input.userTeamIndex !== undefined) serve(a, user.id, 'room:claimTeam', { teamId: a.teams[input.userTeamIndex].id });
+      auctions[a.id] = a;
+      save(a);
+      return { room: roomState(a) };
+    }
+  }
+  return fail('Could not open a room. Please try again.');
+}
+/** One answer for everybody in the room, the host included. */
+function serve(a, userId, name, payload) {
+  const isHost = userId === a.userId;
+  const person = a.room.people.find((p) => p.id === userId);
+  if (!person) return no('Join the room first');
+  const open = a.room.status === 'lobby';
+  if (name === 'room:join') { if (isHost) { here.add(a.id); presence(a); } return { ok: true, room: roomState(a) }; }
+  if (name === 'auction:join') {
+    if (isHost) here.add(a.id);
+    else { clearTimeout(away.get(userId)); autoPilot(a, userId, false); }
+    presence(a);
+    return { ok: true, meta: { ...meta(a), status: a.state?.status || 'ready' }, myTeamId: a.teams.find((t) => t.ownerId === userId)?.id || null, isHost, team: a.state?.teams[a.teams.find((t) => t.ownerId === userId)?.id], state: a.state ? snapshot(a) : null, catalog: a.state ? catalog(a.state) : null, online: online(a) };
+  }
+  if (name === 'auction:results') return a.state ? { ok: true, results: resultsOf(a) } : no('The auction has not started');
+  if (name === 'auction:leave') {
+    if (isHost) { here.delete(a.id); if (a.state && CONTROL.pause(a).ok) changed(a); presence(a); } else leftBy(a, userId);
+    return { ok: true };
+  }
+  if (name === 'auction:bid') {
+    const team = a.state && Object.values(a.state.teams).find((t) => t.ownerId === userId);
+    return team ? bid(a, team.id, Number(payload.amount), false) : no(ERR_MESSAGES.UNKNOWN_TEAM);
+  }
+  if (name === 'auction:control') {
+    if (!isHost) return no('Only the host can control the auction');
+    if (['skip', 'playout', 'start'].includes(payload.action)) return no('Not in Friends mode');
+    return control(a, payload.action, payload);
+  }
+  if (!open) return no('The auction has already started');
+  if (name === 'room:claimTeam') {
+    const team = a.teams.find((t) => t.id === payload.teamId);
+    if (!team) return no('Unknown team');
+    if (team.ownerId && team.ownerId !== userId) return no('That team is already taken');
+    for (const t of a.teams) if (t.ownerId === userId) Object.assign(t, { ownerId: null, ownerType: 'ai', ownerName: `AI (${t.aiDifficulty})` });
+    Object.assign(team, { ownerId: userId, ownerType: 'human', ownerName: person.name });
+    if (!isHost) person.ready = false;
+  } else if (name === 'room:ready') {
+    if (!a.teams.some((t) => t.ownerId === userId)) return no('Pick a team first');
+    person.ready = Boolean(payload.ready);
+  } else if (name === 'room:leave') {
+    if (isHost) return no('The host cannot leave the lobby');
+    for (const t of a.teams) if (t.ownerId === userId) Object.assign(t, { ownerId: null, ownerType: 'ai', ownerName: `AI (${t.aiDifficulty})` });
+    a.room.people = a.room.people.filter((p) => p !== person);
+  } else if (name === 'room:updateTeam' || name === 'room:start') {
+    if (!isHost) return no('Only the host can do this');
+    if (name === 'room:updateTeam') {
+      const team = a.teams.find((t) => t.id === payload.teamId);
+      if (team && !team.ownerId && ['easy', 'medium', 'hard'].includes(payload.patch?.aiDifficulty)) Object.assign(team, { aiDifficulty: payload.patch.aiDifficulty, ownerName: `AI (${payload.patch.aiDifficulty})` });
+    } else {
+      const late = a.room.people.filter((p) => p.id !== userId && !p.ready && a.teams.some((t) => t.ownerId === p.id));
+      if (late.length && !payload.force) return no(`Waiting for ${late.map((p) => p.name).join(', ')}`, 'NOT_READY');
+      a.room.status = 'live';
+      a.state = stateOf(a);
+      a.myTeamId = a.teams.find((t) => t.ownerId === userId)?.id;
+      CONTROL.start(a);
+      changed(a);
+      const on = online(a);
+      for (const p of a.room.people) if (!on.includes(p.id) && !isHost) autoPilot(a, p.id, true);
+      all(a, 'room:started', { auctionId: a.id });
+    }
+  } else return no('Unknown request');
+  roomChanged(a);
+  return { ok: true, auctionId: a.id };
+}
+
+// ---------- friends: a room in somebody else's browser ----------
+let guest = null; // { code, room }
+function visit(code) {
+  if (guest?.code === code) return guest.room;
+  guest?.room.close();
+  const room = joinRoom(code, {
+    me: () => { const { id, key, name } = whoAmI() || {}; return { id, key, name }; },
+    onLink: (on) => tell(on ? 'connect' : 'disconnect'),
+    onEvent: (name, data) => {
+      tell(name, data);
+      if (name === 'auction:event' && data.type === 'completed') friendResults(`f-${code}`).catch(() => {});
+    },
+  });
+  guest = { code, room };
+  return room;
+}
+/** Results of an auction that a friend hosted. Kept here too, because the host may close his page. */
+async function friendResults(id) {
+  const saved = read('friend_results', []);
+  const old = saved.find((r) => r.auction.id === id);
+  if (old?.final) return old;
+  const r = await visit(id.slice(2)).request('auction:results', {});
+  if (!r.ok) fail(r.message, 404);
+  if (r.results.final) {
+    write('friend_results', [r.results, ...saved.filter((x) => x.auction.id !== id)].slice(0, 4));
+    const user = whoAmI();
+    user.stats.auctionsPlayed += 1;
+    if (r.results.results.rankings[0]?.ownerName === user.name && r.results.results.rankings[0]?.ownerType === 'human') user.stats.auctionsWon += 1;
+    write('user', user);
+  }
+  return r.results;
+}
+
+function control(a, action, extra) {
+  if (action === 'end') {
+    if (a.state.status === AUCTION_STATUS.COMPLETED) return no('Already completed');
+    completeAuction(a.state, Date.now(), 'Ended by host');
+    finish(a);
+    return { ok: true };
+  }
+  const r = Object.hasOwn(CONTROL, action) ? CONTROL[action](a, extra) : { ok: false, error: 'Unknown action' };
+  if (r.ok && action !== 'playout') changed(a);
+  return r.ok ? { ok: true } : { ok: false, error: r.error, message: ERR_MESSAGES[r.error] || r.error };
+}
+
 /** Answers what the page would send over Socket.IO. */
-export async function ask(name, { auctionId, amount, action, ...rest } = {}) {
+export async function ask(name, payload = {}) {
+  const { auctionId, amount, action, ...rest } = payload;
+  const code = name.startsWith('room:') ? String(payload.code || '').toUpperCase() : String(auctionId).startsWith('f-') ? auctionId.slice(2) : null;
+  if (code) {
+    const mine = roomOf(code);
+    if (!mine) return visit(code).request(name, payload);
+    if (mine.state?.status !== AUCTION_STATUS.COMPLETED && !name.endsWith(':leave')) {
+      try { await host(mine, true); } catch (e) { return no(e.message); }
+    }
+    return serve(mine, mine.userId, name, payload);
+  }
   const a = auctions[auctionId];
-  if (!name.startsWith('auction:')) return { ok: false, error: 'NEEDS_SERVER', message: NEEDS_SERVER };
-  if (!a) return { ok: false, error: 'NOT_FOUND', message: 'This auction is not saved on this device.' };
+  if (!a) return no('This auction is not saved on this device.', 'NOT_FOUND');
+  guest?.room.close(); // a friend's auction must not show its bids here
+  guest = null;
   const started = a.state.status !== AUCTION_STATUS.READY;
   if (name === 'auction:join') {
-    return { ok: true, meta: { ...meta(a), status: a.state.status }, myTeamId: a.myTeamId, isHost: true, state: started ? snapshot(a) : null, catalog: started ? catalog(a.state) : null, online: [a.userId] };
+    return { ok: true, meta: { ...meta(a), status: a.state.status }, myTeamId: a.myTeamId, isHost: true, team: a.state.teams[a.myTeamId], state: started ? snapshot(a) : null, catalog: started ? catalog(a.state) : null, online: [a.userId] };
   }
   if (name === 'auction:leave') {
     // Nobody is there to bid: wait until the page is opened again
@@ -179,57 +426,73 @@ export async function ask(name, { auctionId, amount, action, ...rest } = {}) {
     return { ok: true };
   }
   if (name === 'auction:bid') return bid(a, a.myTeamId, Number(amount), false);
-  if (action === 'end') {
-    if (a.state.status === AUCTION_STATUS.COMPLETED) return { ok: false, message: 'Already completed' };
-    completeAuction(a.state, Date.now(), 'Ended by host');
-    finish(a);
-    return { ok: true };
-  }
-  const r = CONTROL[action]?.(a, rest) || { ok: false, error: 'Unknown action' };
-  if (r.ok && action !== 'playout') changed(a);
-  return r.ok ? { ok: true } : { ok: false, error: r.error, message: ERR_MESSAGES[r.error] || r.error };
+  return control(a, action, rest);
 }
 
 // ---------- requests ----------
 const fail = (message, status = 400, code = 'BAD_REQUEST') => { throw Object.assign(new Error(message), { status, code }); };
 
-function createAuction({ name, teams, rules: wanted, aiDifficulty = 'medium', userTeamIndex = 0 }) {
-  const user = read('user', null) || fail('Please enter a name first.', 401);
+/** Rules and teams, checked. The engine state is made when the auction starts (stateOf). */
+function newAuction({ name, teams, rules: wanted, aiDifficulty = 'medium', format }, id, user) {
   let rules;
-  try { rules = normalizeRules(wanted || {}); } catch (e) { fail(e.message); }
+  // The mini auction needs all ten squads
+  try { rules = normalizeRules(format === 'mini' ? { ...FORMATS.mini.rules, bidTimerSec: wanted?.bidTimerSec, bidResetSec: wanted?.bidResetSec } : wanted || {}); } catch (e) { fail(e.message); }
   const chosen = Array.from({ length: rules.teamCount }, (_, i) => teams?.[i] || DEFAULT_TEAMS[i]);
   if (new Set(chosen.map((t) => t.name.trim().toLowerCase())).size !== chosen.length) fail('Team names must be unique');
-  const id = Date.now().toString(36);
-  const state = createAuctionState({
-    rules, seed: id,
-    teams: chosen.map((t, i) => ({
-      id: `${id}-${i}`, name: t.name.trim(), shortName: t.shortName.toUpperCase(), color: t.color || DEFAULT_TEAMS[i].color, ownerType: i === userTeamIndex ? 'human' : 'ai',
-      ownerId: i === userTeamIndex ? user.id : null, ownerName: i === userTeamIndex ? user.name : t.ownerName || `AI (${aiDifficulty})`, aiDifficulty,
-    })),
-    players: PLAYERS.filter((p) => p.available),
+  return {
+    id, name: name.trim(), format: Object.hasOwn(FORMATS, format || '') ? format : null, userId: user.id, createdAt: Date.now(), rules, aiDifficulty, state: null,
+    teams: chosen.map((t, i) => ({ id: `${id}-${i}`, name: t.name.trim(), shortName: t.shortName.toUpperCase(), color: t.color || DEFAULT_TEAMS[i].color, ownerType: 'ai', ownerId: null, ownerName: t.ownerName || `AI (${aiDifficulty})`, aiDifficulty })),
+  };
+}
+function stateOf({ id, rules, teams, format }) {
+  const mini = format === 'mini';
+  return createAuctionState({
+    rules, seed: `${id}-${Date.now()}`, players: mini ? AUCTION_POOL : PLAYERS.filter((p) => p.available),
+    teams: teams.map((t, i) => ({ ...t, ...(mini && { purse: SQUADS[i].purseBefore, retained: SQUADS[i].kept.map((p) => ({ player: p, price: p.lastPrice })) }) })),
   });
-  auctions[id] = { id, name: name.trim(), userId: user.id, myTeamId: `${id}-${userTeamIndex}`, createdAt: Date.now(), state };
-  save(auctions[id]);
-  return { auction: { id, name, mode: 'solo', status: state.status } };
+}
+function createAuction(input) {
+  const user = whoAmI() || fail('Please enter a name first.', 401);
+  const a = newAuction(input, Date.now().toString(36), user);
+  const mine = a.teams[input.userTeamIndex || 0];
+  Object.assign(mine, { ownerType: 'human', ownerId: user.id, ownerName: user.name });
+  a.state = stateOf(a);
+  a.myTeamId = mine.id;
+  auctions[a.id] = a;
+  save(a);
+  return { auction: { id: a.id, name: a.name, mode: 'solo', status: a.state.status } };
+}
+function resultsOf(a) {
+  const s = a.state;
+  return {
+    auction: { id: a.id, name: a.name, mode: meta(a).mode, status: s.status, completedAt: s.completedAt }, final: s.status === AUCTION_STATUS.COMPLETED, rules: s.rules, results: computeResults(s), format: a.format || null,
+    teams: s.teamOrder.map((t) => ({ ...computeTeamStats(s.teams[t], s.players, s.rules), ownerId: s.teams[t].ownerId, squad: s.teams[t].squad, aiDifficulty: s.teams[t].aiDifficulty })),
+    unsold: Object.values(s.players).filter((p) => p.status === 'unsold').map((p) => p.id), catalog: catalog(s),
+  };
 }
 
 export async function browserApi(path, { method = 'GET', body, query = {} } = {}) {
   if (path === '/auth/guest') {
-    const user = { id: 'me', name: body.name.trim(), role: 'user', isGuest: true, stats: { auctionsPlayed: 0, auctionsWon: 0 } };
+    const old = whoAmI();
+    const user = { id: old?.id || `u-${random(10)}`, key: old?.key || random(24), name: body.name.trim(), role: 'user', isGuest: true, stats: old?.stats || { auctionsPlayed: 0, auctionsWon: 0 } };
     write('user', user);
     return { token: 'this-browser', user };
   }
-  if (path === '/auth/me') return { user: read('user', null) || fail('Please enter a name first.', 401) };
+  if (path === '/auth/me') return { user: whoAmI() || fail('Please enter a name first.', 401) };
   if (path === '/players' && method === 'GET') return listPlayers(query);
   if (path === '/auctions' && method === 'POST') return createAuction(body);
-  if (path === '/auctions') return { items: newest().map((a) => ({ id: a.id, name: a.name, mode: 'solo', status: a.state.status, createdAt: a.createdAt, completedAt: a.state.completedAt, winnerName: a.winnerName || null, isHost: true })) };
+  if (path === '/rooms' && method === 'POST') return createRoom(body);
+  if (path === '/rooms/join') {
+    const r = await ask('room:join', { code: body.code });
+    return r.ok ? { room: r.room } : fail(r.message, 404);
+  }
+  if (path === '/auctions') {
+    const own = newest().filter((a) => a.state).map((a) => ({ id: a.id, name: a.name, mode: meta(a).mode, status: a.state.status, createdAt: a.createdAt, completedAt: a.state.completedAt, winnerName: a.winnerName || null, roomCode: a.room?.code, isHost: true }));
+    const visited = read('friend_results', []).map((r) => ({ id: r.auction.id, name: r.auction.name, mode: 'friends', status: r.auction.status, createdAt: r.auction.completedAt, completedAt: r.auction.completedAt, winnerName: r.results.rankings[0]?.name, roomCode: r.auction.id.slice(2), isHost: false }));
+    return { items: [...own, ...visited] };
+  }
   const id = path.match(/^\/auctions\/([^/]+)\/results$/)?.[1];
   if (!id) fail(NEEDS_SERVER, 501, 'NEEDS_SERVER');
-  const a = auctions[id] || fail('This auction is not saved on this device.', 404);
-  const s = a.state;
-  return {
-    auction: { id: a.id, name: a.name, mode: 'solo', status: s.status, completedAt: s.completedAt }, final: s.status === AUCTION_STATUS.COMPLETED, rules: s.rules, results: computeResults(s),
-    teams: s.teamOrder.map((t) => ({ ...computeTeamStats(s.teams[t], s.players, s.rules), squad: s.teams[t].squad, aiDifficulty: s.teams[t].aiDifficulty })),
-    unsold: Object.values(s.players).filter((p) => p.status === 'unsold').map((p) => p.id), catalog: catalog(s),
-  };
+  const r = auctions[id]?.state ? resultsOf(auctions[id]) : id.startsWith('f-') ? await friendResults(id) : fail('This auction is not saved on this device.', 404);
+  return { ...r, myTeamId: r.teams.find((t) => t.ownerId && t.ownerId === whoAmI()?.id)?.teamId || auctions[id]?.myTeamId };
 }

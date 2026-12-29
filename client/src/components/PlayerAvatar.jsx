@@ -1,29 +1,46 @@
+import { KIT, inkOn } from '../lib/color.js';
 import { useEffect, useRef, useState } from 'react';
-
-const ROLE_GRAD = {
-  BAT: 'from-orange-500 to-orange-700',
-  BOWL: 'from-emerald-500 to-cyan-700',
-  AR: 'from-blue-400 to-blue-600',
-  WK: 'from-cyan-500 to-cyan-700',
-};
 
 const initialsOf = (name) => (name || '?').split(' ').filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
 
-/** Default avatar: role-tinted card with a player silhouette and initials. */
+/**
+ * Drawn player for everybody without a free photo: team kit, and gear that shows the role
+ * (helmet and bat, cap and ball, gloves, or bat and ball). Deliberately no face, so it never passes for a portrait.
+ */
 function DefaultAvatar({ player, size }) {
+  const kit = KIT[player?.previousTeam] || '#64748b';
+  const role = player?.role;
+  const helmet = role === 'BAT' || role === 'WK';
+  const detail = size >= 60;
   return (
-    <>
-      <div className={`absolute inset-0 bg-gradient-to-br ${ROLE_GRAD[player?.role] || 'from-slate-500 to-slate-800'}`} />
-      <svg viewBox="0 0 64 64" className="absolute inset-x-0 bottom-0 mx-auto h-[86%] w-[86%] text-white/25" aria-hidden>
-        <circle cx="32" cy="22" r="12" fill="currentColor" />
-        <path d="M8 64c0-14 10.7-24 24-24s24 10 24 24z" fill="currentColor" />
-      </svg>
-      {size >= 40 && (
-        <span className="absolute inset-0 grid place-items-center font-display font-bold text-white drop-shadow" style={{ fontSize: size * 0.32 }}>
-          {initialsOf(player?.name)}
-        </span>
+    <svg viewBox="0 0 100 100" className="absolute inset-0 h-full w-full" aria-hidden>
+      <rect width="100" height="100" fill={kit} />
+      <rect width="100" height="100" fill="#fff" opacity=".72" />
+      <circle cx="50" cy="44" r="36" fill="#fff" opacity=".45" />
+      {detail && (role === 'BAT' || role === 'AR') && <g transform="rotate(24 82 60)"><rect x="76" y="16" width="13" height="48" rx="4" fill="#e9c98f" /><path d="M82.5 16v48" stroke="#c99f5c" strokeWidth="1.5" /><rect x="80" y="63" width="5" height="24" rx="2" fill="#26304d" /></g>}
+      <path d="M10 100C11 77 26 69 41 67H59C74 69 89 77 90 100z" fill={kit} />
+      <path d="M59 67C74 69 89 77 90 100H70C71 86 67 74 59 67z" fill="#000" opacity=".16" />
+      <path d="M41 67L50 78L59 67z" fill="#fff" />
+      <path d="M43 54H57V67L50 75L43 67z" fill="#8d9ab8" />
+      <ellipse cx="50" cy="40" rx="16.5" ry="19" fill="#a9b5cf" />
+      {helmet ? (
+        <>
+          <path d="M31 40C29 17 71 17 69 40L70 45H61V38H31z" fill={kit} />
+          <path d="M50 22.5C66 21 71 31 69 40L70 45H61V38H55C56 32 54 26 50 22.5z" fill="#000" opacity=".16" />
+          <path d="M30 38H60" stroke="#fff" strokeWidth="3" />
+          <path d="M34 46H60M35 52H60M44 39V56M53 39V57" stroke="#26304d" strokeWidth="1.8" fill="none" />
+        </>
+      ) : (
+        <>
+          <path d="M32 36C32 16 68 16 68 36z" fill={kit} />
+          <path d="M50 21C64 20 68 27 68 36H56C57 30 55 25 50 21z" fill="#000" opacity=".16" />
+          <path d="M26 38C32 32 58 32 68 36V38.5C54 36.5 38 37 27 41z" fill="#26304d" />
+        </>
       )}
-    </>
+      {detail && role === 'WK' && <g fill="#fff" stroke="#26304d" strokeWidth="1.5"><path d="M8 92V76q0-6 5-6t5 5q1-6 6-5t4 8l-2 14z" /><path d="M92 92V76q0-6-5-6t-5 5q-1-6-6-5t-4 8l2 14z" /></g>}
+      {detail && (role === 'BOWL' || role === 'AR') && <g transform="translate(19 80)"><circle r="10" fill="#d8232f" /><path d="M-3-9q5 9 0 18M3-9q-5 9 0 18" stroke="#fff" strokeWidth="1.3" fill="none" strokeDasharray="2 1.5" /></g>}
+      {size >= 40 && <text x="50" y="95" textAnchor="middle" fontSize="15" fontWeight="700" fontFamily="Oswald, sans-serif" fill={inkOn(kit)}>{initialsOf(player?.name)}</text>}
+    </svg>
   );
 }
 

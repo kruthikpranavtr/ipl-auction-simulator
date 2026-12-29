@@ -101,11 +101,12 @@ export function orderPlayers(players, rules, seed = 'ipl') {
  * Build a fresh auction state.
  * teams: [{ id, name, shortName, color, ownerType: 'human'|'ai', ownerId?, ownerName?, aiDifficulty? }]
  * players: [{ id, name, role, nationality, overseas?, basePrice, rating }]
+ * A team may start with players it kept: retained: [{ player, price }], and with its own `purse` (what is left to spend).
  */
 export function createAuctionState({ rules, teams, players, seed = 'ipl' }) {
   if (!teams?.length) throw new Error('At least one team is required');
   const effectiveBase = (p) => (rules.basePriceMode === 'flat' ? rules.flatBasePrice : p.basePrice);
-  let pool = players.map((p) => ({
+  const toEntry = (p) => ({
     id: String(p.id),
     name: p.name,
     role: p.role,
@@ -114,7 +115,9 @@ export function createAuctionState({ rules, teams, players, seed = 'ipl' }) {
     rating: Number(p.rating) || 50,
     basePrice: Math.max(1, Math.round(effectiveBase(p))),
     status: 'available',
-  }));
+  });
+  let pool = players.map(toEntry);
+  const kept = teams.flatMap((t) => (t.retained || []).map((r) => ({ ...toEntry(r.player), status: 'retained', soldTo: String(t.id), soldPrice: r.price })));
   if (rules.poolSize > 0 && pool.length > rules.poolSize) {
     pool = pool.sort((a, b) => b.rating - a.rating).slice(0, rules.poolSize);
   }
@@ -138,12 +141,12 @@ export function createAuctionState({ rules, teams, players, seed = 'ipl' }) {
           ownerName: t.ownerName || (t.ownerType === 'human' ? 'Owner' : 'AI'),
           aiDifficulty: t.aiDifficulty || 'medium',
           autoPilot: false,
-          purse: rules.budget,
-          squad: [],
+          purse: t.purse ?? rules.budget - (t.retained || []).reduce((sum, r) => sum + r.price, 0),
+          squad: (t.retained || []).map((r) => ({ playerId: String(r.player.id), price: r.price, retained: true })),
         },
       ]),
     ),
-    players: Object.fromEntries(ordered.map((p) => [p.id, p])),
+    players: Object.fromEntries([...ordered, ...kept].map((p) => [p.id, p])),
     queue: ordered.map((p) => p.id),
     totalLots: ordered.length,
     minBasePrice: ordered.length ? Math.min(...ordered.map((p) => p.basePrice)) : 0,

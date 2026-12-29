@@ -77,7 +77,7 @@ export default function Login() {
     <div className="mx-auto max-w-md">
       <div className="panel p-6 sm:p-8">
         <h1 className="font-display text-3xl uppercase">Enter the <span className="text-gold-grad">auction room</span></h1>
-        <p className="mt-1 text-sm text-slate-400">{BROWSER_MODE ? 'Enter a name to play against AI teams. Everything stays in this browser.' : 'Play instantly as a guest, or create an account to keep your history.'}</p>
+        <p className="mt-1 text-sm text-slate-400">{BROWSER_MODE ? next.startsWith('/room/') ? 'Your friend is waiting. Enter the name that he will see.' : 'Enter a name to play. No password, no sign-up.' : 'Play instantly as a guest, or create an account to keep your history.'}</p>
         {!BROWSER_MODE && <div className="mt-6 grid grid-cols-3 gap-1 rounded-xl bg-night-950 p-1 text-sm" role="tablist">
           {TABS.map(([k, l]) => (
             <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => { setTab(k); setErr(''); setInfo(''); }} className={`rounded-lg py-2 font-semibold transition ${tab === k ? 'bg-night-700 text-white' : 'text-slate-400 hover:text-white'}`}>{l}</button>

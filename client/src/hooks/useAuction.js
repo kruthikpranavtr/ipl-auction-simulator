@@ -31,7 +31,7 @@ export function useAuction(auctionId) {
       return;
     }
     setError('');
-    setMeta(r.meta);
+    setMeta({ ...r.meta, team: r.team });
     setMyTeamId(r.myTeamId);
     setIsHost(r.isHost);
     setOnline(r.online || []);
