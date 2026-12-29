@@ -2,13 +2,14 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { DEFAULT_TEAMS, FORMATS, formatMoney } from '@ipl/shared';
 import { api, BROWSER_MODE } from '../lib/api.js';
-import { AUCTION_POOL, SQUADS } from '../lib/browserServer.js';
+import { AUCTION_POOL, PLAYER_COUNT, SQUADS } from '../lib/browserServer.js';
+import PlayerAvatar from '../components/PlayerAvatar.jsx';
 import { inkOn } from '../lib/color.js';
 import { useAuth } from '../context/AuthContext.jsx';
 
 const CHOICES = [
   { id: 'mini', title: 'Mini Auction 2027', text: `Real kept squads and real purses. ${AUCTION_POOL.length} players to fight for.` },
-  { id: 'mega', title: 'Mega Auction', text: 'Everyone starts empty with ₹120 Cr. All 249 players go in.' },
+  { id: 'mega', title: 'Mega Auction', text: 'Everyone starts empty with ₹120 Cr. All ' + PLAYER_COUNT + ' players go in.' },
   { id: 'quick', title: 'Quick Auction', text: 'Four teams, 60 top players, ₹100 Cr each.' },
 ].filter((c) => BROWSER_MODE || c.id !== 'mini'); // the server does not know kept squads yet
 const LEVELS = [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']];
@@ -19,23 +20,23 @@ function Ground() {
   return (
     <svg viewBox="0 0 1200 720" preserveAspectRatio="xMidYMax slice" className="absolute inset-0 h-full w-full" aria-hidden>
       <defs>
-        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#04130e" /><stop offset="1" stopColor="#0d4a36" /></linearGradient>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style={{ stopColor: 'var(--sky-top)' }} /><stop offset="1" style={{ stopColor: 'var(--sky-low)' }} /></linearGradient>
         <linearGradient id="grass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#1f7a4d" /><stop offset="1" stopColor="#0b3d28" /></linearGradient>
         <linearGradient id="beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fff" stopOpacity=".28" /><stop offset="1" stopColor="#fff" stopOpacity="0" /></linearGradient>
-        <radialGradient id="ball" cx=".35" cy=".28" r=".8"><stop offset="0" stopColor="#ef4a52" /><stop offset=".55" stopColor="#c8202f" /><stop offset="1" stopColor="#6d0c18" /></radialGradient>
-        <pattern id="crowd" width="14" height="12" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="2.2" fill="#2c7f61" /><circle cx="11" cy="9" r="2.2" fill="#1b5f47" /></pattern>
+        <radialGradient id="ball" cx=".35" cy=".28" r=".8"><stop offset="0" style={{ stopColor: 'var(--ball-a)' }} /><stop offset=".55" style={{ stopColor: 'var(--ball-b)' }} /><stop offset="1" style={{ stopColor: 'var(--ball-c)' }} /></radialGradient>
+        <pattern id="crowd" width="14" height="12" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="2.2" style={{ fill: 'var(--crowd-a)' }} /><circle cx="11" cy="9" r="2.2" style={{ fill: 'var(--crowd-b)' }} /></pattern>
         <clipPath id="field"><ellipse cx="600" cy="690" rx="860" ry="270" /></clipPath>
       </defs>
       <rect width="1200" height="720" fill="url(#sky)" />
       {[640, 1090].map((x) => (
-        <g key={x}>
+        <g key={x} className={x < 700 ? 'hidden sm:block' : ''}>
           <path d={`M${x - 46} 96L${x - 330} 560H${x + 330}L${x + 46} 96z`} fill="url(#beam)" />
-          <rect x={x - 5} y="110" width="10" height="330" fill="#0a2e22" />
-          <rect x={x - 52} y="60" width="104" height="54" rx="6" fill="#0a2e22" />
+          <rect x={x - 5} y="110" width="10" height="330" style={{ fill: 'var(--color-night-800)' }} />
+          <rect x={x - 52} y="60" width="104" height="54" rx="6" style={{ fill: 'var(--color-night-800)' }} />
           {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => <circle key={i} cx={x - 36 + (i % 4) * 24} cy={i < 4 ? 76 : 98} r="8" fill="#fffbe6" />)}
         </g>
       ))}
-      <path d="M0 350Q600 270 1200 350V520H0z" fill="#0a3527" />
+      <path d="M0 350Q600 270 1200 350V520H0z" style={{ fill: 'var(--color-night-800)' }} />
       <path d="M0 362Q600 282 1200 362V520H0z" fill="url(#crowd)" />
       <path d="M0 430Q600 356 1200 430V446Q600 372 0 446z" fill="#f4efe2" opacity=".85" />
       <g clipPath="url(#field)">
@@ -45,8 +46,8 @@ function Ground() {
       <path d="M566 470h68l60 250H506z" fill="#d9bd86" opacity=".8" />
       <g transform="translate(1010 250) rotate(24)">
         <circle r="150" fill="url(#ball)" />
-        <path d="M-52 -140C-14 -60 -14 60 -52 140M52 -140C14 -60 14 60 52 140" fill="none" stroke="#f4efe2" strokeWidth="7" strokeDasharray="9 8" />
-        <path d="M0 -149V149" stroke="#8f1522" strokeWidth="5" />
+        <path d="M-52 -140C-14 -60 -14 60 -52 140M52 -140C14 -60 14 60 52 140" fill="none" style={{ stroke: 'var(--seam)' }} strokeWidth="7" strokeDasharray="9 8" />
+        <path d="M0 -149V149" style={{ stroke: 'var(--ball-c)' }} strokeWidth="5" />
       </g>
     </svg>
   );
@@ -108,7 +109,7 @@ export default function Home() {
                   <div className="grid grid-cols-5 gap-x-1 gap-y-3">
                     {DEFAULT_TEAMS.map((t, i) => (
                       <button key={t.shortName} type="button" aria-pressed={team === i} aria-label={t.name} onClick={() => setTeam(i)} className="group flex min-w-0 flex-col items-center gap-1.5">
-                        <span className={`grid h-12 w-12 place-items-center rounded-full font-display text-sm font-bold transition ${team === i ? 'scale-110 ring-[3px] ring-white ring-offset-2 ring-offset-night-950' : 'opacity-85 group-hover:opacity-100'}`} style={{ background: t.color, color: inkOn(t.color) }}>{t.shortName}</span>
+                        <span className={`grid h-12 w-12 place-items-center rounded-full font-display text-sm font-bold transition ${team === i ? 'scale-110 ring-[3px] ring-white ring-offset-2 ring-offset-night-950' : 'ring-1 ring-white/40 group-hover:scale-105'}`} style={{ background: t.color, color: inkOn(t.color) }}>{t.shortName}</span>
                         <span className={`max-w-full truncate text-[13px] ${team === i ? 'font-semibold text-white' : 'text-slate-300'}`}>{t.name.split(' ')[0]}</span>
                       </button>
                     ))}
@@ -154,9 +155,12 @@ export default function Home() {
           <p className="mt-1 text-slate-300">Top buys on 16 December 2026. Can you get them for less?</p>
           <ol className="mt-5 space-y-3">
             {TOP.map((p) => (
-              <li key={p.id}>
+              <li key={p.id} className="grid grid-cols-[48px_minmax(0,1fr)] items-center gap-3">
+                <PlayerAvatar player={p} size={48} rounded="rounded-xl" />
+                <div>
                 <div className="flex justify-between gap-3"><span className="truncate">{p.name} <span className="text-slate-400">{p.previousTeam}</span></span><span className="font-display text-lg text-gold-300">{formatMoney(p.lastPrice)}</span></div>
                 <div className="mt-1 h-2 rounded-full bg-white/10"><div className="h-2 rounded-full bg-flame-500" style={{ width: `${(p.lastPrice / TOP[0].lastPrice) * 100}%` }} /></div>
+                </div>
               </li>
             ))}
           </ol>

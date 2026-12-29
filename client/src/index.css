@@ -3,18 +3,36 @@
 @theme {
   --font-display: "Oswald", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --color-night-950: #051a12;
-  --color-night-900: #08251a;
-  --color-night-850: #0b2f21;
-  --color-night-800: #103b2a;
-  --color-night-700: #1a503a;
-  --color-night-600: #2a6e53;
-  --color-gold-300: #ffe28a;
-  --color-gold-400: #f7c948;
-  --color-gold-500: #e0a91b;
-  --color-flame-400: #ff7668;
-  --color-flame-500: #c8202f;
-  --color-flame-600: #a31625;
+  --color-night-950: #0e1a66;
+  --color-night-900: #16267f;
+  --color-night-850: #1b2f92;
+  --color-night-800: #2239a8;
+  --color-night-700: #2e4bc7;
+  --color-night-600: #4a69e2;
+  --color-gold-300: #ffe66d;
+  --color-gold-400: #ffd93b;
+  --color-gold-500: #f2b705;
+  --color-flame-400: #ff9a66;
+  --color-flame-500: #ff7433;
+  --color-flame-600: #e2541a;
+  --color-slate-300: #dbe2ff;
+  --color-slate-400: #b9c4f5;
+  --color-slate-500: #a3b0ea;
+}
+
+/* Colour sets, chosen with the button in the header. The first one is the default (above). */
+:root { --btn-ink: #0e1a66; --sky-top: #0a1250; --sky-low: #2f55d8; --crowd-a: #7d96f5; --crowd-b: #3d5bd6; --ball-a: #ffffff; --ball-b: #f1f3ff; --ball-c: #9aa8e6; --seam: #ff5a1f; }
+:root[data-kit='maroon'] {
+  --color-night-950: #2b0716; --color-night-900: #3d0d21; --color-night-850: #4a132a; --color-night-800: #5a1935; --color-night-700: #7a2549; --color-night-600: #9c3a62;
+  --color-gold-300: #ffdf94; --color-gold-400: #f8c451; --color-gold-500: #dd9f24; --color-flame-400: #ffd27a; --color-flame-500: #f8c451; --color-flame-600: #d99a1f;
+  --color-slate-300: #f3dbe2; --color-slate-400: #dcb3c0; --color-slate-500: #c799a8;
+  --btn-ink: #2b0716; --sky-top: #1c030d; --sky-low: #8a2550; --crowd-a: #d2708f; --crowd-b: #7a2549; --ball-a: #ff6a6a; --ball-b: #d8232f; --ball-c: #7a0c18; --seam: #fff4dc;
+}
+:root[data-kit='green'] {
+  --color-night-950: #051a12; --color-night-900: #08251a; --color-night-850: #0b2f21; --color-night-800: #103b2a; --color-night-700: #1a503a; --color-night-600: #2a6e53;
+  --color-gold-300: #ffe28a; --color-gold-400: #f7c948; --color-gold-500: #e0a91b; --color-flame-400: #ff7668; --color-flame-500: #c8202f; --color-flame-600: #a31625;
+  --color-slate-300: #d3e3db; --color-slate-400: #a9c4b8; --color-slate-500: #8fae9f;
+  --btn-ink: #ffffff; --sky-top: #04130e; --sky-low: #0d4a36; --crowd-a: #2c7f61; --crowd-b: #1b5f47; --ball-a: #ef4a52; --ball-b: #c8202f; --ball-c: #6d0c18; --seam: #f4efe2;
 }
 
 html, body, #root { min-height: 100%; }
@@ -35,7 +53,7 @@ body {
 @utility panel-hi { @apply rounded-2xl border border-gold-400/25 bg-gradient-to-b from-night-800 to-night-900; }
 
 @utility btn { @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40; }
-@utility btn-primary { @apply btn bg-flame-500 text-white hover:brightness-115 shadow-[0_8px_30px_-8px_rgba(200,32,47,0.7)]; }
+@utility btn-primary { @apply btn bg-flame-500 hover:brightness-110; color: var(--btn-ink); }
 @utility btn-ghost { @apply btn border border-white/10 bg-white/[0.03] text-slate-200 hover:bg-white/[0.08]; }
 @utility btn-danger { @apply btn border border-red-500/30 bg-red-500/10 text-red-300 hover:bg-red-500/20; }
 
@@ -47,8 +65,7 @@ body {
   background:
     radial-gradient(closest-side at 15% 0%, rgba(255,255,255,0.22), transparent 70%),
     radial-gradient(closest-side at 85% 0%, rgba(255,255,255,0.22), transparent 70%),
-    radial-gradient(ellipse at 50% 120%, rgba(34, 197, 94, 0.22), transparent 60%),
-    linear-gradient(180deg, #0f4a33 0%, #051a12 100%);
+    linear-gradient(180deg, var(--color-night-800) 0%, var(--color-night-950) 100%);
 }
 .pitch-lines {
   background-image: repeating-linear-gradient(90deg, rgba(255,255,255,0.03) 0 2px, transparent 2px 80px);
@@ -59,7 +76,7 @@ body {
 
 @keyframes ticker { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 .animate-ticker { animation: ticker 40s linear infinite; }
-@keyframes pulse-ring { 0% { box-shadow: 0 0 0 0 rgba(200,32,47,0.55);} 100% { box-shadow: 0 0 0 18px rgba(200,32,47,0);} }
+@keyframes pulse-ring { 0% { box-shadow: 0 0 0 0 rgba(255,255,255,0.55);} 100% { box-shadow: 0 0 0 18px rgba(255,255,255,0);} }
 .pulse-gold { animation: pulse-ring 1.4s ease-out infinite; }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

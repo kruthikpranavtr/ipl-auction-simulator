@@ -19,12 +19,15 @@ function drawCard(canvas, { team, list, rank, auctionName }) {
   Object.assign(canvas, { width: W, height: H });
   const c = canvas.getContext('2d');
   const text = (s, x, y, size, color, align = 'left', weight = 600, max) => { c.font = `${weight} ${size}px Oswald, sans-serif`; c.fillStyle = color; c.textAlign = align; c.fillText(s, x, y, max); };
+  const css = getComputedStyle(document.documentElement);
+  const v = (n) => css.getPropertyValue(n).trim();
+  const ground = v('--color-night-950'), money = v('--color-gold-300'), soft = v('--color-slate-300');
   const ink = inkOn(team.color);
-  c.fillStyle = '#051a12'; c.fillRect(0, 0, W, H);
+  c.fillStyle = ground; c.fillRect(0, 0, W, H);
   c.fillStyle = team.color; c.fillRect(0, 0, W, 300);
   c.save(); c.beginPath(); c.rect(0, 0, W, 300); c.clip();
-  c.translate(955, 150); c.rotate(0.4); c.fillStyle = '#c8202f'; c.beginPath(); c.arc(0, 0, 175, 0, 7); c.fill();
-  c.strokeStyle = '#f4efe2'; c.lineWidth = 7; c.setLineDash([12, 10]);
+  c.translate(955, 150); c.rotate(0.4); c.fillStyle = v('--ball-b'); c.beginPath(); c.arc(0, 0, 175, 0, 7); c.fill();
+  c.strokeStyle = v('--seam'); c.lineWidth = 7; c.setLineDash([12, 10]);
   for (const s of [-1, 1]) { c.beginPath(); c.moveTo(s * 60, -164); c.quadraticCurveTo(s * 5, 0, s * 60, 164); c.stroke(); }
   c.restore();
   text(team.name, 60, 130, 82, ink, 'left', 700, 700);
@@ -32,14 +35,14 @@ function drawCard(canvas, { team, list, rank, auctionName }) {
   text(`Strength ${team.strength}${rank ? `  ·  Rank ${rank}` : ''}`, 60, 248, 38, ink, 'left', 600, 700);
   list.forEach((p, i) => {
     const y = 372 + i * 76 + (i === 11 ? 26 : 0);
-    if (i === 11) { c.fillStyle = '#ffe28a'; c.fillRect(0, y - 54, W, 78); }
-    const col = i === 11 ? '#051a12' : '#ffffff', dim = i === 11 ? '#1a503a' : '#a9c4b8';
+    if (i === 11) { c.fillStyle = money; c.fillRect(0, y - 54, W, 78); }
+    const col = i === 11 ? ground : '#ffffff', dim = i === 11 ? ground : soft;
     text(i === 11 ? 'IP' : i + 1, 105, y, 36, dim, 'right');
     text(p.name + (p.overseas ? ' ✈' : ''), 140, y, 42, col, 'left', 600, 520);
     text(ROLE_LABELS[p.role], 830, y, 30, dim, 'right', 500);
-    text(formatMoney(p.price), 1020, y, 38, i === 11 ? col : '#ffe28a', 'right');
+    text(formatMoney(p.price), 1020, y, 38, i === 11 ? col : money, 'right');
   });
-  text('IPL Auction Simulator  ·  fan-made, not affiliated with the IPL', W / 2, 1325, 24, '#a9c4b8', 'center', 500);
+  text('IPL Auction Simulator  ·  fan-made, not affiliated with the IPL', W / 2, 1325, 24, soft, 'center', 500);
 }
 
 export default function PlayingTwelve({ team, players, rank, auctionName }) {
@@ -62,7 +65,9 @@ export default function PlayingTwelve({ team, players, rank, auctionName }) {
   useEffect(() => {
     const draw = () => canvas.current && drawCard(canvas.current, { team, list, rank, auctionName });
     draw();
+    window.addEventListener('kit', draw);
     document.fonts?.load('600 40px Oswald').then(draw).catch(() => {});
+    return () => window.removeEventListener('kit', draw);
   }, [team, list, rank, auctionName]);
 
   const toggle = (id) => setIds((x) => (x.includes(id) ? x.filter((y) => y !== id) : x.length < 12 ? [...x, id] : x));

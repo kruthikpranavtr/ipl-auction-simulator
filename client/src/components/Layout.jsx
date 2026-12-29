@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { BROWSER_MODE } from '../lib/mode.js';
+import ColourPicker from './ColourPicker.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 
 const links = [
@@ -14,8 +15,8 @@ export function Logo({ small }) {
   return (
     <Link to="/" className="flex items-center gap-2.5">
       <svg viewBox="0 0 40 40" className={small ? 'h-8 w-8' : 'h-9 w-9'} aria-hidden>
-        <circle cx="20" cy="20" r="19" fill="#c8202f" />
-        <path d="M12 3c5 11 5 23 0 34M28 3c-5 11-5 23 0 34" fill="none" stroke="#fff" strokeWidth="2" strokeDasharray="2.5 2.5" />
+        <circle cx="20" cy="20" r="19" style={{ fill: 'var(--ball-b)' }} />
+        <path d="M12 3c5 11 5 23 0 34M28 3c-5 11-5 23 0 34" fill="none" style={{ stroke: 'var(--seam)' }} strokeWidth="2" strokeDasharray="2.5 2.5" />
       </svg>
       <span className="font-display text-lg font-semibold uppercase leading-none tracking-wide">
         IPL Auction
@@ -38,6 +39,7 @@ export default function Layout({ children, fullBleed }) {
             {links.map((l) => <NavLink key={l.to} to={l.to} className={navCls}>{l.label}</NavLink>)}
             {user?.role === 'admin' && <NavLink to="/admin" className={navCls}>Admin</NavLink>}
           </nav>
+          <div className="ml-auto flex items-center gap-2 md:ml-0"><ColourPicker /></div>
           <div className="hidden items-center gap-2 md:flex">
             {user ? (
               <>
@@ -52,7 +54,7 @@ export default function Layout({ children, fullBleed }) {
             )}
             <Link to="/new" className="btn-ghost py-1.5">Custom rules</Link>
           </div>
-          <button className="btn-ghost px-3 md:hidden" onClick={() => setOpen((o) => !o)} aria-label="Menu">☰</button>
+          <button className="btn-ghost px-3 md:hidden" onClick={() => setOpen((o) => !o)} aria-label="Menu"><svg width="18" height="14" viewBox="0 0 18 14" aria-hidden><path d="M0 1h18M0 7h18M0 13h18" stroke="currentColor" strokeWidth="2" /></svg></button>
         </div>
         {open && (
           <div className="border-t border-white/5 px-4 py-3 md:hidden" onClick={() => setOpen(false)}>

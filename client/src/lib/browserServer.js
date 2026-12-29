@@ -10,6 +10,7 @@ import {
 import csv from '../../../scripts/data/players-ipl2027.csv?raw';
 import PHOTOS from '../../../scripts/data/player-photos.json';
 import REAL from '../../../scripts/data/auction-2027.json';
+import LIVE from '../../../scripts/data/live-2027.json';
 
 const NEEDS_SERVER = 'This public page runs only in your browser. Friends mode, accounts and the admin panel need the server (see the project on GitHub).';
 const KEEP = 8; // finished and paused auctions that stay on this device
@@ -24,18 +25,33 @@ const PLAYERS = lines.map((cells, i) => {
     dataSource: 'IPL 2027 squads after the 16 December 2026 auction, from iplt20.com and Wikipedia. Ratings are simulator values.',
   };
 });
+// Daily news (scripts/update-data.mjs): players who are out, and their replacements
+const OUT = new Map(LIVE.out.map((p) => [p.name, p]));
+for (const p of PLAYERS) if (OUT.has(p.name)) Object.assign(p, { available: false, outReason: OUT.get(p.name).reason });
+const AUCTION_DAY = PLAYERS.slice();
+for (const p of LIVE.added) {
+  if (!p.role || !p.nationality || OUT.has(p.name) || PLAYERS.some((x) => x.name === p.name)) continue;
+  PLAYERS.push({
+    id: `r-${p.name.toLowerCase().replace(/[^a-z]+/g, '-')}`, name: p.name, nationality: p.nationality, role: p.role, battingStyle: p.battingStyle, bowlingStyle: p.bowlingStyle, basePrice: p.price || 30, rating: p.rating,
+    lastPrice: p.price || undefined, previousTeam: p.team, season: '2027', available: true, overseas: p.nationality !== 'India', isDemo: true, photoUrl: '', photoCredit: '', photoSourceUrl: '', ...PHOTOS[p.name], stats: {},
+    replaces: p.replaces, dataSource: 'Replacement player, from Wikipedia. The rating is a simulator value.',
+  });
+}
+export const DATA_DATE = LIVE.checkedAt;
+export const PLAYER_COUNT = PLAYERS.filter((p) => p.available).length;
 const PLAYER = Object.fromEntries(PLAYERS.map((p) => [p.id, p]));
 
 // ---------- the real 2027 squads ----------
 const SOLD = new Set(REAL.sold);
-export const AUCTION_POOL = PLAYERS.filter((p) => SOLD.has(p.name));
+export const AUCTION_POOL = AUCTION_DAY.filter((p) => SOLD.has(p.name));
 // Same order as DEFAULT_TEAMS: the simulator's Mumbai team starts with the players that MI kept, and so on.
 export const SQUADS = [
   ['MI', 'Mumbai Indians'], ['CSK', 'Chennai Super Kings'], ['RCB', 'Royal Challengers Bengaluru'], ['KKR', 'Kolkata Knight Riders'], ['DC', 'Delhi Capitals'],
   ['PBKS', 'Punjab Kings'], ['RR', 'Rajasthan Royals'], ['SRH', 'Sunrisers Hyderabad'], ['GT', 'Gujarat Titans'], ['LSG', 'Lucknow Super Giants'],
 ].map(([code, name], i) => {
   const players = PLAYERS.filter((p) => p.previousTeam === code).map((p) => ({ ...p, isNew: SOLD.has(p.name) })).sort((a, b) => b.lastPrice - a.lastPrice);
-  const kept = players.filter((p) => !p.isNew);
+  const auctionDay = players.filter((p) => !p.replaces);
+  const kept = auctionDay.filter((p) => !p.isNew);
   const remaining = REAL.remaining[code]; // official figure: it is not always 130 crore minus the prices above
   const boughtFor = players.filter((p) => p.isNew).reduce((sum, p) => sum + p.lastPrice, 0);
   return { code, name, color: DEFAULT_TEAMS[i].color, players, kept, remaining, spent: REAL.purse - remaining, purseBefore: remaining + boughtFor, overseas: players.filter((p) => p.overseas).length };

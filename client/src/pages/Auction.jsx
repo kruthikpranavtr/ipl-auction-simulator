@@ -10,7 +10,18 @@ import RatingBar from '../components/RatingBar.jsx';
 import TimerRing from '../components/TimerRing.jsx';
 import Modal, { Confirm } from '../components/Modal.jsx';
 import Spinner from '../components/Spinner.jsx';
+import { hammer, tick as tickSound } from '../lib/sound.js';
 import { TeamComparison, TeamDashboard } from '../components/TeamPanel.jsx';
+
+/** "Still needed: 2 batters, 1 wicketkeeper. This player fits." */
+function squadNeeds(team, catalog, rules) {
+  const have = { BAT: 0, BOWL: 0, AR: 0, WK: 0 };
+  for (const s of team.squad) if (catalog[s.playerId]) have[catalog[s.playerId].role] += 1;
+  const short = Object.keys(have).map((r) => [r, (rules.roleMin[r] || 0) - have[r]]).filter(([, n]) => n > 0).map(([r, n]) => `${n} ${ROLE_LABELS[r].toLowerCase()}${n > 1 ? 's' : ''}`);
+  const places = rules.minSquad - team.squad.length;
+  if (short.length) return `Still needed: ${short.join(', ')}`;
+  return places > 0 ? `All roles covered. Buy ${places} more` : 'Squad complete. Only bid if he makes you stronger';
+}
 
 function TeamChip({ team, small }) {
   if (!team) return null;
@@ -57,6 +68,7 @@ export default function Auction() {
   const [tab, setTab] = useState('squad');
   const [teamModal, setTeamModal] = useState(null);
   const [compareOpen, setCompareOpen] = useState(false);
+  const [sound, setSound] = useState(false);
   const [ask, setAsk] = useState(null);
   const [busy, setBusy] = useState(false);
   const [flash, setFlash] = useState(null);
@@ -74,14 +86,18 @@ export default function Auction() {
     if (!event) return;
     if (event.type === 'sold' || event.type === 'unsold') {
       setOverlay(event);
+      if (sound) hammer(event.type === 'sold');
     }
     if (event.type === 'bid') {
       setFlash(event.key);
+      if (sound) tickSound(event.teamId === myTeamId);
     }
     if (event.type === 'autopilot' && event.teamId === myTeamId) {
       toast(event.on ? 'You were away — AI autopilot is bidding for your team.' : 'Welcome back — autopilot off.', 'info');
     }
     if (event.type === 'completed') toast('Auction complete! 🏆', 'success');
+    // The sound switch must not replay the last event
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [event, myTeamId, toast]);
 
   // The "SOLD" stamp goes away by itself, and at once when the next player is up
@@ -165,7 +181,7 @@ export default function Auction() {
           <h1 className="mt-3 font-display text-4xl uppercase">{meta.name}</h1>
           <p className="mt-2 text-slate-400">{isHost ? meta.team?.squad.length ? `You start with ${meta.team.squad.length} players already in your squad and ${formatMoney(meta.team.purse)} to spend. Fill the gaps before your rivals do.` : 'Your franchise is ready. Your rival owners are waiting with their paddles.' : 'Waiting for the host to start the auction…'}</p>
           {isHost ? (
-            <button className="btn-primary mt-6 px-10 py-3.5 text-lg" onClick={() => doControl('start')}>🔨 Start auction</button>
+            <button className="btn-primary mt-6 px-10 py-3.5 text-lg" onClick={() => doControl('start')}>Start auction</button>
           ) : (
             <div className="mt-6"><Spinner /></div>
           )}
@@ -180,6 +196,7 @@ export default function Auction() {
   const recentSales = state.sold.slice(-12).reverse();
   const bids = lot ? [...lot.bids].reverse() : [];
   const reason = !myTeamId ? 'Spectating — you do not own a team' : !primaryCheck.ok && primaryCheck.error ? ERR_MESSAGES[primaryCheck.error] : null;
+  const needs = myTeam && catalog ? squadNeeds(myTeam, catalog, state.rules) : '';
   const nominatable = isHost && catalog ? state.queue.map((pid) => catalog[pid]).filter((p) => p && p.name.toLowerCase().includes(nomQuery.toLowerCase())).slice(0, 30) : [];
 
   return (
@@ -200,17 +217,18 @@ export default function Auction() {
               </div>
             </div>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <span className={`text-xs ${connected ? 'text-emerald-400' : 'text-red-400'}`}>● {connected ? 'Connected' : 'Reconnecting…'}</span>
-            <button className="btn-ghost px-3 py-1.5 text-xs" onClick={() => setCompareOpen(true)}>Compare teams</button>
+          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+            {!connected && <span className="text-xs text-red-300">Reconnecting…</span>}
+            <button className="btn-ghost min-h-10 px-2.5 py-1.5 text-xs sm:px-3" onClick={() => setSound(!sound)} aria-pressed={sound}>{sound ? 'Sound on' : 'Sound off'}</button>
+            <button className="btn-ghost min-h-10 px-2.5 py-1.5 text-xs sm:px-3" onClick={() => setCompareOpen(true)}>Compare</button>
             {isHost && !completed && (
               <>
-                {paused ? <button className="btn-primary px-3 py-1.5 text-xs" onClick={() => doControl('resume')}>▶ Resume</button> : <button className="btn-ghost px-3 py-1.5 text-xs" onClick={() => doControl('pause')}>⏸ Pause</button>}
-                {solo && !paused && <button className="btn-ghost px-3 py-1.5 text-xs" onClick={() => setAsk({ action: 'playout', title: 'Finish with AI', text: 'The AI also bids for your team, and all remaining players are sold at once.', yes: 'Finish auction' })}>⏭ Finish with AI</button>}
-                <button className="btn-danger px-3 py-1.5 text-xs" onClick={() => setAsk({ action: 'end', title: 'End auction', text: 'The players who are left will not be auctioned.', yes: 'End now' })}>End</button>
+                {paused ? <button className="btn-primary min-h-10 px-3 py-1.5 text-xs" onClick={() => doControl('resume')}>Resume</button> : <button className="btn-ghost min-h-10 px-2.5 py-1.5 text-xs sm:px-3" onClick={() => doControl('pause')}>Pause</button>}
+                {solo && !paused && <button className="btn-ghost min-h-10 px-2.5 py-1.5 text-xs sm:px-3" onClick={() => setAsk({ action: 'playout', title: 'Finish with AI', text: 'The AI also bids for your team, and all remaining players are sold at once.', yes: 'Finish auction' })}>Finish<span className="hidden sm:inline"> with AI</span></button>}
+                <button className="btn-danger min-h-10 px-2.5 py-1.5 text-xs sm:px-3" onClick={() => setAsk({ action: 'end', title: 'End auction', text: 'The players who are left will not be auctioned.', yes: 'End now' })}>End</button>
               </>
             )}
-            {completed && <button className="btn-primary px-3 py-1.5 text-xs" onClick={() => nav(`/results/${id}`)}>View results →</button>}
+            {completed && <button className="btn-primary min-h-10 px-3 py-1.5 text-xs" onClick={() => nav(`/results/${id}`)}>View results →</button>}
           </div>
         </div>
       </div>
@@ -269,17 +287,17 @@ export default function Auction() {
 
             {/* current bid bar */}
             {lot && !completed && (
-              <div className="relative mt-6 grid gap-4 rounded-2xl border border-white/10 bg-night-950/70 p-4 sm:grid-cols-2 sm:items-center">
+              <div className="relative mt-6 hidden sm:grid grid-cols-2 items-center gap-3 rounded-2xl bg-night-950/70 p-4">
                 <div>
-                  <div className="text-[11px] uppercase tracking-[0.2em] text-slate-500">{lot.currentBid ? 'Current bid' : 'Opening at base price'}</div>
-                  <motion.div key={flash || 'x'} initial={{ scale: 1.25, color: '#ffffff' }} animate={{ scale: 1, color: '#ffe28a' }} className="font-display text-4xl font-bold tabular-nums sm:text-6xl">
+                  <div className="text-[13px] text-slate-400">{lot.currentBid ? 'Current bid' : 'Opening at base price'}</div>
+                  <motion.div key={flash || 'x'} initial={{ scale: 1.25 }} animate={{ scale: 1 }} className="origin-left font-display text-3xl text-gold-300 font-bold tabular-nums sm:text-6xl">
                     {formatMoney(lot.currentBid ?? lot.basePrice)}
                   </motion.div>
                 </div>
-                <div className="sm:text-right">
-                  <div className="text-[11px] uppercase tracking-[0.2em] text-slate-500">Highest bidder</div>
+                <div className="min-w-0 text-right">
+                  <div className="text-[13px] text-slate-400">Highest bidder</div>
                   {leader ? (
-                    <div className="mt-1 flex items-center gap-2 sm:justify-end">
+                    <div className="mt-1 flex flex-wrap items-center justify-end gap-x-2 gap-y-1">
                       <TeamChip team={leader} />
                       <span className="truncate text-sm text-slate-300">{leader.name}{leader.id === myTeamId && <span className="ml-1 text-gold-300">(you)</span>}</span>
                     </div>
@@ -296,6 +314,10 @@ export default function Auction() {
             <div className="panel sticky bottom-[88px] z-20 p-3 sm:p-4 lg:static">
               {myTeam ? (
                 <>
+                  <div className="mb-2.5 flex items-center justify-between gap-3 sm:hidden">
+                    <span className="font-display text-3xl font-bold tabular-nums text-gold-300">{formatMoney(lot.currentBid ?? lot.basePrice)}</span>
+                    {leader ? <span className="flex items-center gap-2 text-sm">{leader.id === myTeamId ? 'Your bid' : 'Leading'}<TeamChip team={leader} small /></span> : <span className="text-sm text-slate-300">Opening price</span>}
+                  </div>
                   <div className="flex flex-wrap items-center gap-3">
                     {bidOptions.map((amt, i) => {
                       const c = check(amt);
@@ -307,20 +329,21 @@ export default function Auction() {
                           className={i === 0 ? `btn-primary w-full whitespace-nowrap py-3 text-base sm:w-auto sm:flex-1 sm:py-4 sm:text-lg ${c.ok && !paused ? 'pulse-gold' : ''}` : `btn-ghost flex-1 whitespace-nowrap py-3 sm:flex-none sm:py-4 ${i === 2 ? 'hidden sm:inline-flex' : ''}`}
                           title={c.ok ? '' : ERR_MESSAGES[c.error]}
                         >
-                          {i === 0 ? '🔨 BID ' : '+ '}
+                          {i === 0 ? 'Bid ' : '+ '}
                           <span className="font-display tracking-wide">{formatMoney(amt)}</span>
                         </button>
                       );
                     })}
-                    {solo && !paused && <button className="btn-ghost flex-1 whitespace-nowrap py-3 sm:flex-none sm:py-4" onClick={() => doControl('skip')} title="The other teams finish the bidding at once">Skip ⏩</button>}
+                    {solo && !paused && <button className="btn-ghost flex-1 whitespace-nowrap py-3 sm:flex-none sm:py-4" onClick={() => doControl('skip')} title="The other teams finish the bidding at once">Skip</button>}
                   </div>
-                  <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+                  <div className="mt-3 hidden flex-wrap items-center justify-between gap-2 text-xs text-slate-400 sm:flex">
                     <span>
                       Your purse <span className="font-display text-base text-gold-300">{formatMoney(myTeam.purse)}</span> · Squad {myTeam.squad.length}/{state.rules.maxSquad}
                       {myTeam.autoPilot && <span className="ml-2 chip border-orange-400/30 bg-orange-400/10 text-orange-300">Autopilot</span>}
                     </span>
                     <span className={reason ? 'text-blue-300' : ''}>{lot.highestBidder === myTeamId ? 'You hold the highest bid' : reason || <span className="hidden sm:inline">Press B or Space to bid</span>}</span>
                   </div>
+                  {needs && <p className="mt-2 text-sm text-slate-200">{lot.highestBidder !== myTeamId && reason ? <span className="text-gold-300 sm:hidden">{reason}. </span> : null}{needs}</p>}
                 </>
               ) : (
                 <p className="text-center text-sm text-slate-400">Spectating — you don't own a team in this auction.</p>

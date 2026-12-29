@@ -15,6 +15,10 @@ strongest balanced squad within your purse.
 - **Mini Auction 2027** (public site): every team starts with its real kept squad and purse, and 68 players are auctioned.
 - **Mega and Quick auctions**, started from one form on the home page.
 - **Playing 12**: pick an XI and an impact player after the auction and save the team card as an image.
+- **Daily data** (`.github/workflows/daily-data.yml`): every morning injuries, replacement players and new freely licensed
+  photos are read from Wikipedia and Wikimedia Commons, saved to `scripts/data/live-2027.json` and `player-photos.json`, and the
+  public site is rebuilt. Auction-day squads and prices never change. The Friends-mode server does not read the daily file yet.
+- **Colour sets**: royal blue, maroon and gold, outfield green.
 - **2027 squads page**: the ten real squads, prices and purses.
 - **Solo mode** — 9 AI owners with Easy / Medium / Hard bidding (market valuation, role needs,
   scarcity, competition-aware caps, dynamic budget, jump bids).

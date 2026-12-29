@@ -81,7 +81,7 @@ export default function Results() {
               <button key={r.teamId} onClick={() => setTeam(r.teamId)} className="block w-full text-left">
                 <div className="flex justify-between text-xs"><span>{r.rank}. {r.name}</span><span className="font-display">{r.strength}</span></div>
                 <div className="mt-1 h-2.5 overflow-hidden rounded-full bg-white/5">
-                  <motion.div initial={{ width: 0 }} animate={{ width: `${(r.strength / maxStrength) * 100}%` }} transition={{ duration: 0.8 }} className="h-full rounded-full" style={{ background: `linear-gradient(90deg, ${r.color}, #ffe28a)` }} />
+                  <motion.div initial={{ width: 0 }} animate={{ width: `${(r.strength / maxStrength) * 100}%` }} transition={{ duration: 0.8 }} className="h-full rounded-full" style={{ background: `linear-gradient(90deg, ${r.color}, var(--color-gold-300))` }} />
                 </div>
               </button>
             ))}
