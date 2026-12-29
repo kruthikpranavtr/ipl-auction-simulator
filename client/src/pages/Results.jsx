@@ -39,7 +39,7 @@ export default function Results() {
     </div>
   );
   const teamRules = data.rules;
-  const mine = teamsById[data.myTeamId] || Object.values(teamsById).find((t) => t.ownerType === 'human');
+  const mine = teamsById[data.myTeamId] || (data.auction.mode === 'friends' ? undefined : Object.values(teamsById).find((t) => t.ownerType === 'human'));
 
   return (
     <div className="space-y-8">

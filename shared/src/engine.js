@@ -72,8 +72,11 @@ export function isOverseas(player) {
   return player.overseas ?? (player.nationality && player.nationality !== HOME_COUNTRY);
 }
 
-/** Order players for the auction according to rules.playerOrder. */
+const SET_NAMES = { BAT: 'Batters', AR: 'All-rounders', WK: 'Wicketkeepers', BOWL: 'Bowlers' };
+
+/** Order players for the auction according to rules.playerOrder. Gives every player the name of his set (player.set). */
 export function orderPlayers(players, rules, seed = 'ipl') {
+  for (const p of players) p.set = SET_NAMES[p.role];
   const rnd = seededRandom(seed);
   if (rules.playerOrder === 'random') return shuffle(players, rnd);
   if (rules.playerOrder === 'rating') return players.slice().sort((a, b) => b.rating - a.rating);
@@ -81,6 +84,7 @@ export function orderPlayers(players, rules, seed = 'ipl') {
   const sorted = players.slice().sort((a, b) => b.rating - a.rating);
   const marquee = sorted.slice(0, Math.min(10, sorted.length));
   const rest = sorted.slice(marquee.length);
+  for (const p of marquee) p.set = 'Marquee';
   const sets = [];
   const roleOrder = ['BAT', 'AR', 'WK', 'BOWL'];
   const tiers = [
@@ -88,9 +92,10 @@ export function orderPlayers(players, rules, seed = 'ipl') {
     (p) => p.basePrice >= 75 && p.basePrice < 150,
     (p) => p.basePrice < 75,
   ];
-  for (const tier of tiers) {
+  for (const [t, tier] of tiers.entries()) {
     for (const role of roleOrder) {
       const set = rest.filter((p) => p.role === role && tier(p));
+      for (const p of set) p.set = `${SET_NAMES[role]} ${t + 1}`;
       if (set.length) sets.push(shuffle(set, rnd));
     }
   }
@@ -251,7 +256,8 @@ export function startAuction(state, now) {
   }
   state.status = AUCTION_STATUS.RUNNING;
   state.startedAt = now;
-  openNextLot(state, now);
+  if (state.rules.hostPicks) bump(state); // the host brings in the first player
+  else openNextLot(state, now);
   return { ok: true };
 }
 
@@ -341,7 +347,7 @@ export function closeLot(state, now) {
   result.at = now;
   state.lastResult = result;
   state.lot = null;
-  state.nextLotAt = now + state.rules.intermissionSec * 1000;
+  state.nextLotAt = state.rules.hostPicks ? null : now + state.rules.intermissionSec * 1000;
   bump(state);
   return { ok: true, result };
 }
@@ -362,6 +368,8 @@ export function resumeAuction(state, now) {
     // Guarantee a fair window after resuming
     const remaining = Math.max(state.pausedRemainingMs ?? 0, 5000);
     state.lot.endsAt = now + remaining;
+  } else if (state.rules.hostPicks) {
+    state.nextLotAt = null;
   } else if (state.pausedNextLotMs !== null && state.pausedNextLotMs !== undefined) {
     state.nextLotAt = now + state.pausedNextLotMs;
   } else {
@@ -397,6 +405,15 @@ export function nominatePlayer(state, playerId) {
   if (idx === -1) return { ok: false, error: 'Player is not waiting in the queue' };
   state.queue.splice(idx, 1);
   state.queue.unshift(playerId);
+  bump(state);
+  return { ok: true };
+}
+
+/** Host can bring a whole set (player.set) to the front of the queue. */
+export function nominateSet(state, set) {
+  const first = state.queue.filter((id) => state.players[id].set === set);
+  if (!first.length) return { ok: false, error: 'No players left in this set' };
+  state.queue = [...first, ...state.queue.filter((id) => state.players[id].set !== set)];
   bump(state);
   return { ok: true };
 }
