@@ -1,5 +1,5 @@
 name: Public site
-# Builds Solo mode, which runs in the browser without a server, and puts it on the gh-pages branch.
+# Builds the site for Solo and Friends mode, which runs in the browser without a server, and puts it on the gh-pages branch.
 on:
   push:
     branches: [main]
@@ -25,6 +25,7 @@ jobs:
       - name: Publish
         run: |
           touch site/.nojekyll
+          echo '{"git":{"deploymentEnabled":false}}' > site/vercel.json # Vercel builds main, not this branch
           git fetch -q origin gh-pages:gh-pages || true
           git worktree add -q ../pages gh-pages 2>/dev/null || git worktree add -q --orphan -b gh-pages ../pages
           cd ../pages
