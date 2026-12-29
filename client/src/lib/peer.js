@@ -44,6 +44,7 @@ async function peerHost(code, onConn, retry) {
   return null;
 }
 async function peerDial(code) {
+  if (new URLSearchParams(window.location.search).has('relay')) throw new Error('Relay only'); // ?relay tests the second way
   const peer = await newPeer();
   try {
     return await new Promise((done, fail) => {

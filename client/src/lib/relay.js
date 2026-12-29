@@ -3,7 +3,7 @@
  * Messages pass through free public MQTT brokers over secure WebSockets. The brokers are open to everybody,
  * so each message is packed and encrypted with a key made from the room code.
  */
-export const RELAYS = import.meta.env.VITE_RELAYS ? import.meta.env.VITE_RELAYS.split(',') : ['wss://broker.emqx.io:8084/mqtt', 'wss://mqtt.eclipseprojects.io:443/mqtt'];
+export const RELAYS = import.meta.env.VITE_RELAYS ? import.meta.env.VITE_RELAYS.split(',') : ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
 
 const bytes = new TextEncoder();
 const through = async (data, stream) => new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(stream)).arrayBuffer());
