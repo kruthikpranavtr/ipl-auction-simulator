@@ -3,8 +3,10 @@ import { Link, useNavigate } from 'react-router-dom';
 import { DEFAULT_TEAMS, FORMATS, formatMoney } from '@ipl/shared';
 import { api, BROWSER_MODE } from '../lib/api.js';
 import { AUCTION_POOL, PLAYER_COUNT, SQUADS } from '../lib/browserServer.js';
+import TeamCrest from '../components/TeamCrest.jsx';
+import { chooseTeam, currentTeam } from '../lib/kits.js';
+import { useColours } from '../lib/useTeamColours.js';
 import PlayerAvatar from '../components/PlayerAvatar.jsx';
-import { inkOn } from '../lib/color.js';
 import { useAuth } from '../context/AuthContext.jsx';
 
 const CHOICES = [
@@ -16,7 +18,7 @@ const LEVELS = [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']];
 const TOP = AUCTION_POOL.slice().sort((a, b) => b.lastPrice - a.lastPrice).slice(0, 5);
 
 /** Night match: stands, floodlights, mown outfield and a large ball. */
-function Ground() {
+function Ground({ ball }) {
   return (
     <svg viewBox="0 0 1200 720" preserveAspectRatio="xMidYMax slice" className="absolute inset-0 h-full w-full" aria-hidden>
       <defs>
@@ -29,7 +31,7 @@ function Ground() {
       </defs>
       <rect width="1200" height="720" fill="url(#sky)" />
       {[640, 1090].map((x) => (
-        <g key={x} className={x < 700 ? 'hidden sm:block' : ''}>
+        <g key={x} className={x < 700 ? (ball ? 'hidden sm:block' : 'hidden') : ''}>
           <path d={`M${x - 46} 96L${x - 330} 560H${x + 330}L${x + 46} 96z`} fill="url(#beam)" />
           <rect x={x - 5} y="110" width="10" height="330" style={{ fill: 'var(--color-night-800)' }} />
           <rect x={x - 52} y="60" width="104" height="54" rx="6" style={{ fill: 'var(--color-night-800)' }} />
@@ -44,11 +46,11 @@ function Ground() {
         {[0, 1, 2, 3, 4, 5].map((i) => <path key={i} d={`M${600 + (i - 3) * 90} 400h45L${600 + (i - 3) * 260 + 130} 720h-130z`} fill="#fff" opacity=".05" />)}
       </g>
       <path d="M566 470h68l60 250H506z" fill="#d9bd86" opacity=".8" />
-      <g transform="translate(1010 250) rotate(24)">
+      {ball && <g transform="translate(1010 250) rotate(24)">
         <circle r="150" fill="url(#ball)" />
         <path d="M-52 -140C-14 -60 -14 60 -52 140M52 -140C14 -60 14 60 52 140" fill="none" style={{ stroke: 'var(--seam)' }} strokeWidth="7" strokeDasharray="9 8" />
         <path d="M0 -149V149" style={{ stroke: 'var(--ball-c)' }} strokeWidth="5" />
-      </g>
+      </g>}
     </svg>
   );
 }
@@ -57,7 +59,9 @@ export default function Home() {
   const { user, guest } = useAuth();
   const nav = useNavigate();
   const [name, setName] = useState('');
-  const [team, setTeam] = useState(0);
+  const [team, setTeam] = useState(() => Math.max(0, DEFAULT_TEAMS.findIndex((t) => t.shortName === currentTeam()?.shortName)));
+  const colours = useColours();
+  const pick = (i) => { setTeam(i); chooseTeam(DEFAULT_TEAMS[i]); };
   const [format, setFormat] = useState(CHOICES[0].id);
   const [level, setLevel] = useState('medium');
   const [busy, setBusy] = useState(false);
@@ -91,10 +95,12 @@ export default function Home() {
   return (
     <div className="-mt-8">
       <section className="relative left-1/2 w-screen -translate-x-1/2 overflow-hidden">
-        <Ground />
+        <Ground ball={!colours.team} />
+        {colours.team && <TeamCrest key={colours.team.shortName} team={colours.team} size={300} className="absolute right-[4%] top-12 hidden origin-top rotate-6 drop-shadow-2xl md:block" />}
+        {colours.team && <TeamCrest team={colours.team} size={104} className="absolute right-4 top-14 rotate-6 md:hidden" />}
         <div className="relative mx-auto max-w-6xl px-4 pb-14 pt-12 sm:pt-16">
-          <h1 className="max-w-[11ch] font-display text-5xl font-bold uppercase leading-[1.02] sm:text-6xl">Run your own IPL auction</h1>
-          <p className="mt-4 max-w-md text-lg text-slate-100">Pick a team, take on the AI owners and build your squad under the hammer. Free, no sign-up.</p>
+          <h1 className="max-w-[11ch] font-display text-5xl font-bold uppercase leading-[1.02] sm:text-6xl" style={{ color: 'var(--hero-ink)' }}>Run your own IPL auction</h1>
+          <p className="mt-4 max-w-md text-lg font-medium" style={{ color: 'var(--hero-ink)' }}>Pick a team, take on the AI owners and build your squad under the hammer. Free, no sign-up.</p>
 
           <form onSubmit={start} className="mt-8 rounded-3xl bg-night-950 p-5 shadow-2xl ring-1 ring-white/10 sm:p-7">
             {open && <Link to={`/auction/${open.id}`} className="mb-5 flex items-center justify-between gap-3 rounded-xl bg-gold-300 px-4 py-3 font-semibold text-night-950"><span>Your {open.name} is paused</span><span>Continue</span></Link>}
@@ -108,8 +114,8 @@ export default function Home() {
                   <legend className="mb-2 font-semibold">Your team</legend>
                   <div className="grid grid-cols-5 gap-x-1 gap-y-3">
                     {DEFAULT_TEAMS.map((t, i) => (
-                      <button key={t.shortName} type="button" aria-pressed={team === i} aria-label={t.name} onClick={() => setTeam(i)} className="group flex min-w-0 flex-col items-center gap-1.5">
-                        <span className={`grid h-12 w-12 place-items-center rounded-full font-display text-sm font-bold transition ${team === i ? 'scale-110 ring-[3px] ring-white ring-offset-2 ring-offset-night-950' : 'ring-1 ring-white/40 group-hover:scale-105'}`} style={{ background: t.color, color: inkOn(t.color) }}>{t.shortName}</span>
+                      <button key={t.shortName} type="button" aria-pressed={team === i} aria-label={t.name} onClick={() => pick(i)} className="group flex min-w-0 flex-col items-center gap-1.5">
+                        <span className={`grid h-16 w-full max-w-16 place-items-center rounded-2xl transition ${team === i ? 'bg-white/20 ring-2 ring-white' : 'group-hover:bg-white/10'}`}><TeamCrest team={t} size={44} /></span>
                         <span className={`max-w-full truncate text-[13px] ${team === i ? 'font-semibold text-white' : 'text-slate-300'}`}>{t.name.split(' ')[0]}</span>
                       </button>
                     ))}

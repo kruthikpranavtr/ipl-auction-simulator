@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ROLES, ROLE_LABELS, formatMoney } from '@ipl/shared';
+import { crestSvg } from '../lib/crests.js';
 import { inkOn } from '../lib/color.js';
 
 const ORDER = { BAT: 0, WK: 1, AR: 2, BOWL: 3 };
@@ -14,7 +15,7 @@ export function problems(list) {
   return out;
 }
 
-function drawCard(canvas, { team, list, rank, auctionName }) {
+function drawCard(canvas, { team, list, rank, auctionName, crest }) {
   const W = 1080, H = 1350;
   Object.assign(canvas, { width: W, height: H });
   const c = canvas.getContext('2d');
@@ -25,11 +26,7 @@ function drawCard(canvas, { team, list, rank, auctionName }) {
   const ink = inkOn(team.color);
   c.fillStyle = ground; c.fillRect(0, 0, W, H);
   c.fillStyle = team.color; c.fillRect(0, 0, W, 300);
-  c.save(); c.beginPath(); c.rect(0, 0, W, 300); c.clip();
-  c.translate(955, 150); c.rotate(0.4); c.fillStyle = v('--ball-b'); c.beginPath(); c.arc(0, 0, 175, 0, 7); c.fill();
-  c.strokeStyle = v('--seam'); c.lineWidth = 7; c.setLineDash([12, 10]);
-  for (const s of [-1, 1]) { c.beginPath(); c.moveTo(s * 60, -164); c.quadraticCurveTo(s * 5, 0, s * 60, 164); c.stroke(); }
-  c.restore();
+  if (crest) c.drawImage(crest, 800, 24, 225, 252);
   text(team.name, 60, 130, 82, ink, 'left', 700, 700);
   text(`${team.ownerName}  ·  ${auctionName}`, 60, 190, 34, ink, 'left', 500, 700);
   text(`Strength ${team.strength}${rank ? `  ·  Rank ${rank}` : ''}`, 60, 248, 38, ink, 'left', 600, 700);
@@ -63,7 +60,10 @@ export default function PlayingTwelve({ team, players, rank, auctionName }) {
   const wrong = problems(list);
 
   useEffect(() => {
-    const draw = () => canvas.current && drawCard(canvas.current, { team, list, rank, auctionName });
+    const crest = new Image();
+    const draw = () => canvas.current && drawCard(canvas.current, { team, list, rank, auctionName, crest: crest.complete && crest.naturalWidth ? crest : null });
+    crest.onload = draw;
+    crest.src = `data:image/svg+xml,${encodeURIComponent(crestSvg(team).replace('width="100%" height="100%"', 'width="400" height="448"'))}`;
     draw();
     window.addEventListener('kit', draw);
     document.fonts?.load('600 40px Oswald').then(draw).catch(() => {});

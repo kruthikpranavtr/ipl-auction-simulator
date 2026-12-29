@@ -7,6 +7,8 @@ import Spinner from '../components/Spinner.jsx';
 import Modal from '../components/Modal.jsx';
 import { TeamComparison, TeamDashboard } from '../components/TeamPanel.jsx';
 import PlayerAvatar from '../components/PlayerAvatar.jsx';
+import { useTeamColours } from '../lib/useTeamColours.js';
+import TeamCrest from '../components/TeamCrest.jsx';
 import PlayingTwelve from '../components/PlayingTwelve.jsx';
 
 const ROLE_COLOR = { BAT: 'bg-orange-400', BOWL: 'bg-emerald-400', AR: 'bg-blue-400', WK: 'bg-cyan-400' };
@@ -19,6 +21,7 @@ export default function Results() {
   useEffect(() => {
     api(`/auctions/${id}/results`).then(setData).catch((e) => setErr(e.message));
   }, [id]);
+  useTeamColours(data?.teams.find((t) => t.teamId === data.myTeamId || (!data.myTeamId && t.ownerType === 'human')));
   if (err) return <p className="text-red-300">{err}</p>;
   if (!data) return <div className="grid place-items-center py-24"><Spinner label="Crunching the numbers…" /></div>;
 
@@ -55,7 +58,8 @@ export default function Results() {
         {[podium[1], podium[0], podium[2]].filter(Boolean).map((r) => (
           <motion.button key={r.teamId} onClick={() => setTeam(r.teamId)} initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: r.rank * 0.12 }} className={`panel relative overflow-hidden p-5 text-center ${r.rank === 1 ? 'order-first border-gold-400/50 pb-10 pt-8 sm:order-none' : ''}`}>
             <div className="absolute inset-x-0 top-0 h-1" style={{ background: r.color }} />
-            <div className="font-display text-5xl text-gold-grad">#{r.rank}</div>
+            <TeamCrest team={r} size={72} />
+            <div className="font-display text-4xl text-gold-grad">#{r.rank}</div>
             <div className="mt-1 font-display text-2xl uppercase">{r.name}</div>
             <div className="text-xs text-slate-400">{r.ownerName}</div>
             <div className="mt-3 font-display text-3xl">{r.strength}</div>

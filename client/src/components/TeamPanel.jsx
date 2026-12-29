@@ -1,7 +1,7 @@
 import { ROLES, ROLE_LABELS, computeTeamStats, formatMoney } from '@ipl/shared';
 import PlayerAvatar from './PlayerAvatar.jsx';
 import RoleBadge from './RoleBadge.jsx';
-import { inkOn } from '../lib/color.js';
+import TeamCrest from './TeamCrest.jsx';
 
 /** Team dashboard: purse, role counts, strength, squad list. `players` maps id -> catalog player. */
 export function TeamDashboard({ team, players, rules }) {
@@ -11,7 +11,7 @@ export function TeamDashboard({ team, players, rules }) {
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-3">
-        <span className="grid h-12 w-12 place-items-center rounded-xl font-display text-lg font-bold" style={{ background: team.color, color: inkOn(team.color) }}>{team.shortName}</span>
+        <TeamCrest team={team} size={52} />
         <div>
           <div className="font-display text-2xl uppercase">{team.name}</div>
           <div className="text-sm text-slate-400">Owner: {team.ownerName}{team.ownerType === 'ai' ? ` · AI ${team.aiDifficulty}` : ''}</div>
@@ -77,7 +77,7 @@ export function TeamComparison({ teams, players, rules, onSelect, highlight }) {
           {rows.map(({ team, st }, i) => (
             <tr key={team.id} onClick={() => onSelect?.(team.id)} className={`cursor-pointer border-t border-white/5 hover:bg-white/[0.03] ${highlight === team.id ? 'bg-gold-400/5' : ''}`}>
               <td className="p-2 font-display text-slate-500">{i + 1}</td>
-              <td className="p-2"><span className="mr-2 inline-block h-2.5 w-2.5 rounded-full" style={{ background: team.color }} />{team.name}</td>
+              <td className="p-2"><span className="flex items-center gap-2"><TeamCrest team={team} size={22} />{team.name}</span></td>
               <td className="p-2 text-right font-display text-gold-300">{formatMoney(team.purse)}</td>
               <td className="p-2 text-center">{st.players}</td>
               {ROLES.map((r) => <td key={r} className={`p-2 text-center ${st.counts[r] < (rules.roleMin[r] || 0) ? 'text-red-300' : ''}`}>{st.counts[r]}</td>)}

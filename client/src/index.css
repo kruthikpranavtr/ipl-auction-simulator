@@ -21,7 +21,7 @@
 }
 
 /* Colour sets, chosen with the button in the header. The first one is the default (above). */
-:root { --btn-ink: #0e1a66; --sky-top: #0a1250; --sky-low: #2f55d8; --crowd-a: #7d96f5; --crowd-b: #3d5bd6; --ball-a: #ffffff; --ball-b: #f1f3ff; --ball-c: #9aa8e6; --seam: #ff5a1f; }
+:root { --hero-ink: #ffffff; --stage-a: var(--color-night-800); --stage-b: var(--color-night-950); --btn-ink: #0e1a66; --sky-top: #0a1250; --sky-low: #2f55d8; --crowd-a: #7d96f5; --crowd-b: #3d5bd6; --ball-a: #ffffff; --ball-b: #f1f3ff; --ball-c: #9aa8e6; --seam: #ff5a1f; }
 :root[data-kit='maroon'] {
   --color-night-950: #2b0716; --color-night-900: #3d0d21; --color-night-850: #4a132a; --color-night-800: #5a1935; --color-night-700: #7a2549; --color-night-600: #9c3a62;
   --color-gold-300: #ffdf94; --color-gold-400: #f8c451; --color-gold-500: #dd9f24; --color-flame-400: #ffd27a; --color-flame-500: #f8c451; --color-flame-600: #d99a1f;
@@ -47,7 +47,7 @@ body {
 .font-display { font-family: var(--font-display); letter-spacing: 0.02em; }
 
 @utility panel {
-  @apply rounded-2xl border border-white/[0.07] bg-night-900/80 backdrop-blur;
+  @apply rounded-2xl border border-white/[0.07] bg-night-900;
   box-shadow: 0 1px 0 rgba(255,255,255,0.04) inset, 0 20px 40px -24px rgba(0,0,0,0.8);
 }
 @utility panel-hi { @apply rounded-2xl border border-gold-400/25 bg-gradient-to-b from-night-800 to-night-900; }
@@ -65,7 +65,7 @@ body {
   background:
     radial-gradient(closest-side at 15% 0%, rgba(255,255,255,0.22), transparent 70%),
     radial-gradient(closest-side at 85% 0%, rgba(255,255,255,0.22), transparent 70%),
-    linear-gradient(180deg, var(--color-night-800) 0%, var(--color-night-950) 100%);
+    linear-gradient(180deg, var(--stage-a) 0%, var(--stage-b) 100%);
 }
 .pitch-lines {
   background-image: repeating-linear-gradient(90deg, rgba(255,255,255,0.03) 0 2px, transparent 2px 80px);

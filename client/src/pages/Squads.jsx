@@ -2,13 +2,15 @@ import { useState } from 'react';
 import { ROLE_LABELS, formatMoney } from '@ipl/shared';
 import PlayerAvatar from '../components/PlayerAvatar.jsx';
 import { AUCTION_POOL, DATA_DATE, SQUADS } from '../lib/browserServer.js';
+import { DEFAULT_TEAMS } from '@ipl/shared';
+import { chooseTeam, currentTeam } from '../lib/kits.js';
 import { inkOn } from '../lib/color.js';
 
 const COLUMNS = [['name', 'Player'], ['status', 'Status'], ['role', 'Role'], ['basePrice', 'Base'], ['lastPrice', 'Price']];
 
 /** The ten real 2027 squads after the auction, and everybody who was sold in it. */
 export default function Squads() {
-  const [code, setCode] = useState('MI');
+  const [code, setCode] = useState(() => SQUADS[DEFAULT_TEAMS.findIndex((t) => t.shortName === currentTeam()?.shortName)]?.code || 'MI');
   const [sort, setSort] = useState({ by: 'lastPrice', dir: -1 });
   const team = SQUADS.find((s) => s.code === code);
   const rows = (team ? team.players : AUCTION_POOL.map((p) => ({ ...p, isNew: true })))
@@ -18,7 +20,7 @@ export default function Squads() {
     ? [['Spent', formatMoney(team.spent)], ['Left', formatMoney(team.remaining)], ['Players', team.players.length], ['Overseas', team.overseas]]
     : [['Spent', formatMoney(AUCTION_POOL.reduce((s, p) => s + p.lastPrice, 0))], ['Sold', AUCTION_POOL.length], ['Overseas', AUCTION_POOL.filter((p) => p.overseas).length]];
   const tab = (key, label, color) => (
-    <button key={key} aria-pressed={code === key} onClick={() => setCode(key)} className={`flex min-h-11 shrink-0 items-center gap-2 rounded-full px-4 font-semibold ${code === key ? 'bg-slate-100 text-night-950' : 'bg-white/[0.06] hover:bg-white/10'}`}>
+    <button key={key} aria-pressed={code === key} onClick={() => { setCode(key); const i = SQUADS.findIndex((s) => s.code === key); if (i >= 0) chooseTeam(DEFAULT_TEAMS[i]); }} className={`flex min-h-11 shrink-0 items-center gap-2 rounded-full px-4 font-semibold ${code === key ? 'bg-slate-100 text-night-950' : 'bg-white/[0.06] hover:bg-white/10'}`}>
       {color && <span className="h-3 w-3 rounded-full" style={{ background: color }} />}{label}
     </button>
   );

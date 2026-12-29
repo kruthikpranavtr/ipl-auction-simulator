@@ -10,6 +10,8 @@ import RatingBar from '../components/RatingBar.jsx';
 import TimerRing from '../components/TimerRing.jsx';
 import Modal, { Confirm } from '../components/Modal.jsx';
 import Spinner from '../components/Spinner.jsx';
+import { useTeamColours } from '../lib/useTeamColours.js';
+import TeamCrest from '../components/TeamCrest.jsx';
 import { hammer, tick as tickSound } from '../lib/sound.js';
 import { TeamComparison, TeamDashboard } from '../components/TeamPanel.jsx';
 
@@ -27,7 +29,7 @@ function TeamChip({ team, small }) {
   if (!team) return null;
   return (
     <span className={`inline-flex items-center gap-1.5 rounded-lg font-display font-semibold uppercase ${small ? 'px-1.5 py-0.5 text-xs' : 'px-2.5 py-1 text-sm'}`} style={{ background: `${team.color}33`, color: '#fff', boxShadow: `inset 0 0 0 1px ${team.color}88` }}>
-      <span className="h-2 w-2 rounded-full" style={{ background: team.color }} />
+      <TeamCrest team={team} size={small ? 16 : 22} />
       {team.shortName}
     </span>
   );
@@ -109,6 +111,8 @@ export default function Auction() {
   const lotNumber = state?.lot?.number;
   useEffect(() => { if (lotNumber) setOverlay(null); }, [lotNumber]);
 
+  useTeamColours((myTeamId && state?.teams?.[myTeamId]) || meta?.team);
+
   const now = serverNow();
   void tick;
   const lot = state?.lot;
@@ -177,6 +181,7 @@ export default function Auction() {
     return (
       <div className="stadium-lights grid min-h-[calc(100vh-4rem)] place-items-center px-4">
         <div className="panel max-w-lg p-8 text-center">
+          {meta.team && <TeamCrest team={meta.team} size={120} className="mb-4 block mx-auto" />}
           <div className="chip mx-auto border-gold-400/40 bg-gold-400/10 text-gold-300">{meta.mode === 'solo' ? 'Solo vs AI' : 'Friends'}</div>
           <h1 className="mt-3 font-display text-4xl uppercase">{meta.name}</h1>
           <p className="mt-2 text-slate-400">{isHost ? meta.team?.squad.length ? `You start with ${meta.team.squad.length} players already in your squad and ${formatMoney(meta.team.purse)} to spend. Fill the gaps before your rivals do.` : 'Your franchise is ready. Your rival owners are waiting with their paddles.' : 'Waiting for the host to start the auction…'}</p>
@@ -202,13 +207,14 @@ export default function Auction() {
   return (
     <div className="stadium-lights min-h-[calc(100vh-4rem)] pb-36">
       {/* top bar */}
-      <div className="border-b border-white/5 bg-night-950/70 backdrop-blur">
+      <div className="border-b border-white/5 bg-night-950">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3">
           <div className="flex items-center gap-3">
             <span className={`flex items-center gap-1.5 rounded-md px-2 py-1 text-[11px] font-bold uppercase tracking-wider ${completed ? 'bg-emerald-500/20 text-emerald-300' : paused ? 'bg-blue-500/20 text-blue-300' : 'bg-red-600 text-white'}`}>
               {!completed && !paused && <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-white" />}
               {completed ? 'Final' : paused ? 'Paused' : 'Live'}
             </span>
+            {myTeam && <TeamCrest team={myTeam} size={34} />}
             <div>
               <div className="font-display text-lg uppercase leading-tight">{meta.name}</div>
               <div className="text-[11px] text-slate-400">
@@ -224,7 +230,7 @@ export default function Auction() {
             {isHost && !completed && (
               <>
                 {paused ? <button className="btn-primary min-h-10 px-3 py-1.5 text-xs" onClick={() => doControl('resume')}>Resume</button> : <button className="btn-ghost min-h-10 px-2.5 py-1.5 text-xs sm:px-3" onClick={() => doControl('pause')}>Pause</button>}
-                {solo && !paused && <button className="btn-ghost min-h-10 px-2.5 py-1.5 text-xs sm:px-3" onClick={() => setAsk({ action: 'playout', title: 'Finish with AI', text: 'The AI also bids for your team, and all remaining players are sold at once.', yes: 'Finish auction' })}>Finish<span className="hidden sm:inline"> with AI</span></button>}
+                {solo && !paused && <button className="btn-ghost min-h-10 px-2.5 py-1.5 text-xs sm:px-3" onClick={() => setAsk({ action: 'playout', title: 'Finish with AI', text: 'The AI also bids for your team, and all remaining players are sold at once.', yes: 'Finish auction' })}><span>Finish<span className="hidden sm:inline"> with AI</span></span></button>}
                 <button className="btn-danger min-h-10 px-2.5 py-1.5 text-xs sm:px-3" onClick={() => setAsk({ action: 'end', title: 'End auction', text: 'The players who are left will not be auctioned.', yes: 'End now' })}>End</button>
               </>
             )}
@@ -416,7 +422,7 @@ export default function Auction() {
       </div>
 
       {/* team purse strip */}
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-white/10 bg-night-950/90 backdrop-blur-xl">
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-white/10 bg-night-950">
         <div className="mx-auto flex max-w-7xl gap-2 overflow-x-auto px-4 py-2.5 scrollbar-thin">
           {state.teamOrder.map((tid) => {
             const t = teams[tid];

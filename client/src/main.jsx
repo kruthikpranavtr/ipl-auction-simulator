@@ -6,9 +6,9 @@ import App from './App.jsx';
 import { AuthProvider } from './context/AuthContext.jsx';
 import { ToastProvider } from './components/Toast.jsx';
 import './index.css';
-import { applyKit } from './lib/kits.js';
+import { applyColours } from './lib/kits.js';
 
-applyKit();
+applyColours();
 
 // GitHub Pages only knows index.html, so the page address goes after a #
 // A preview embedded in another page has no address of its own

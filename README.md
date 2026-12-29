@@ -18,7 +18,8 @@ strongest balanced squad within your purse.
 - **Daily data** (`.github/workflows/daily-data.yml`): every morning injuries, replacement players and new freely licensed
   photos are read from Wikipedia and Wikimedia Commons, saved to `scripts/data/live-2027.json` and `player-photos.json`, and the
   public site is rebuilt. Auction-day squads and prices never change. The Friends-mode server does not read the daily file yet.
-- **Colour sets**: royal blue, maroon and gold, outfield green.
+- **Team colours**: the site takes the colours of the team you pick, with an original crest for each of the ten fictional teams
+  (real franchise logos are trademarks and are not used). Fixed colour sets: royal blue, maroon and gold, outfield green.
 - **2027 squads page**: the ten real squads, prices and purses.
 - **Solo mode** — 9 AI owners with Easy / Medium / Hard bidding (market valuation, role needs,
   scarcity, competition-aware caps, dynamic budget, jump bids).
