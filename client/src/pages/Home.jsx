@@ -96,8 +96,8 @@ export default function Home() {
     <div className="-mt-8">
       <section className="relative left-1/2 w-screen -translate-x-1/2 overflow-hidden">
         <Ground ball={!colours.team} />
-        {colours.team && <TeamCrest key={colours.team.shortName} team={colours.team} size={300} className="absolute right-[4%] top-12 hidden origin-top rotate-6 drop-shadow-2xl md:block" />}
-        {colours.team && <TeamCrest team={colours.team} size={104} className="absolute right-4 top-14 rotate-6 md:hidden" />}
+        {colours.team && <div className="absolute right-[4%] top-12 hidden rotate-6 drop-shadow-2xl md:block"><TeamCrest team={colours.team} size={300} /></div>}
+        {colours.team && <div className="absolute right-3 top-12 rotate-6 md:hidden"><TeamCrest team={colours.team} size={92} /></div>}
         <div className="relative mx-auto max-w-6xl px-4 pb-14 pt-12 sm:pt-16">
           <h1 className="max-w-[11ch] font-display text-5xl font-bold uppercase leading-[1.02] sm:text-6xl" style={{ color: 'var(--hero-ink)' }}>Run your own IPL auction</h1>
           <p className="mt-4 max-w-md text-lg font-medium" style={{ color: 'var(--hero-ink)' }}>Pick a team, take on the AI owners and build your squad under the hammer. Free, no sign-up.</p>
