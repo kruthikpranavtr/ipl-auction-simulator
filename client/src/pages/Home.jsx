@@ -7,6 +7,7 @@ import TeamCrest from '../components/TeamCrest.jsx';
 import { chooseTeam, currentTeam } from '../lib/kits.js';
 import { useColours } from '../lib/useTeamColours.js';
 import PlayerAvatar from '../components/PlayerAvatar.jsx';
+import { FRIENDS } from '../lib/mode.js';
 import { useAuth } from '../context/AuthContext.jsx';
 
 const CHOICES = [
@@ -76,6 +77,7 @@ export default function Home() {
   const squad = SQUADS[team];
   const start = async (e) => {
     e.preventDefault();
+    const friends = e.nativeEvent.submitter?.value === 'friends';
     setBusy(true);
     setErr('');
     try {
@@ -84,7 +86,14 @@ export default function Home() {
       const rules = FORMATS[format].rules;
       // A quick auction has four teams: yours and the next three
       const teams = Array.from({ length: rules.teamCount }, (_, i) => DEFAULT_TEAMS[rules.teamCount === 10 ? i : (team + i) % 10]);
-      const { auction } = await api('/auctions', { method: 'POST', body: { name: FORMATS[format].label, mode: 'solo', format, aiDifficulty: level, rules, teams, userTeamIndex: rules.teamCount === 10 ? team : 0 } });
+      const body = { name: FORMATS[format].label, format, aiDifficulty: level, rules, teams, userTeamIndex: rules.teamCount === 10 ? team : 0 };
+      if (friends) {
+        if (!BROWSER_MODE) { delete body.format; delete body.userTeamIndex; }
+        const { room } = await api('/rooms', { method: 'POST', body });
+        nav(`/room/${room.code}`);
+        return;
+      }
+      const { auction } = await api('/auctions', { method: 'POST', body: { ...body, mode: 'solo' } });
       nav(`/auction/${auction.id}`);
     } catch (e2) {
       setErr(e2.message);
@@ -100,7 +109,7 @@ export default function Home() {
         {colours.team && <div className="absolute right-3 top-12 rotate-6 md:hidden"><TeamCrest team={colours.team} size={92} /></div>}
         <div className="relative mx-auto max-w-6xl px-4 pb-14 pt-12 sm:pt-16">
           <h1 className="max-w-[11ch] font-display text-5xl font-bold uppercase leading-[1.02] sm:text-6xl" style={{ color: 'var(--hero-ink)' }}>Run your own IPL auction</h1>
-          <p className="mt-4 max-w-md text-lg font-medium" style={{ color: 'var(--hero-ink)' }}>Pick a team, take on the AI owners and build your squad under the hammer. Free, no sign-up.</p>
+          <p className="mt-4 max-w-md text-lg font-medium" style={{ color: 'var(--hero-ink)' }}>Pick a team, bid against your friends or the AI and build your squad under the hammer. Free, no sign-up.</p>
 
           <form onSubmit={start} className="mt-8 rounded-3xl bg-night-950 p-5 shadow-2xl ring-1 ring-white/10 sm:p-7">
             {open && <Link to={`/auction/${open.id}`} className="mb-5 flex items-center justify-between gap-3 rounded-xl bg-gold-300 px-4 py-3 font-semibold text-night-950"><span>Your {open.name} is paused</span><span>Continue</span></Link>}
@@ -117,6 +126,7 @@ export default function Home() {
                       <button key={t.shortName} type="button" aria-pressed={team === i} aria-label={t.name} onClick={() => pick(i)} className="group flex min-w-0 flex-col items-center gap-1.5">
                         <span className={`grid h-16 w-full max-w-16 place-items-center rounded-2xl transition ${team === i ? 'bg-white/20 ring-2 ring-white' : 'group-hover:bg-white/10'}`}><TeamCrest team={t} size={44} /></span>
                         <span className={`max-w-full truncate text-[13px] ${team === i ? 'font-semibold text-white' : 'text-slate-300'}`}>{t.name.split(' ')[0]}</span>
+                        {BROWSER_MODE && format === 'mini' && <span className="-mt-1 text-xs text-slate-300">{SQUADS[i].code} squad</span>}
                       </button>
                     ))}
                   </div>
@@ -149,7 +159,8 @@ export default function Home() {
                   ? <>{DEFAULT_TEAMS[team].name} start with the {squad.kept.length} players {squad.code} kept, {formatMoney(squad.purseBefore)} to spend and {25 - squad.kept.length} free places.</>
                   : <>{DEFAULT_TEAMS[team].name} start with an empty squad and {formatMoney(FORMATS[format].rules.budget)}.</>}
               </p>
-              <button className="btn-primary min-h-12 w-full px-10 text-lg sm:w-auto" disabled={busy}>{busy ? 'Opening the room…' : 'Enter the auction'}</button>
+              <button className="btn-primary min-h-12 w-full px-10 text-lg sm:w-auto" disabled={busy}>{busy ? 'Opening…' : 'Enter the auction'}</button>
+              {FRIENDS && <button value="friends" className="btn-ghost min-h-12 w-full px-6 text-lg sm:w-auto" disabled={busy}>Play with friends</button>}
             </div>
           </form>
         </div>
@@ -184,8 +195,7 @@ export default function Home() {
           <div className="mt-6 flex flex-wrap gap-2">
             <Link to="/how-to-play" className="btn-ghost min-h-11">Full rules</Link>
             <Link to="/new" className="btn-ghost min-h-11">Set your own rules</Link>
-            {!BROWSER_MODE && <Link to="/new?mode=friends" className="btn-ghost min-h-11">Play with friends</Link>}
-            {!BROWSER_MODE && <Link to="/join" className="btn-ghost min-h-11">Join a room</Link>}
+            {FRIENDS && <Link to="/join" className="btn-ghost min-h-11">Join a room</Link>}
           </div>
         </div>
       </section>

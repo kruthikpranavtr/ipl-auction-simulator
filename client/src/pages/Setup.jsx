@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { DEFAULT_RULES, DEFAULT_TEAMS, ROLES, ROLE_LABELS, formatMoney } from '@ipl/shared';
-import { api, BROWSER_MODE } from '../lib/api.js';
+import { api } from '../lib/api.js';
+import { FRIENDS } from '../lib/mode.js';
 import { useAuth } from '../context/AuthContext.jsx';
 
 const Field = ({ label, hint, children }) => (
@@ -23,7 +24,7 @@ export default function Setup() {
   const [params] = useSearchParams();
   const { user } = useAuth();
   const nav = useNavigate();
-  const [mode, setMode] = useState(!BROWSER_MODE && params.get('mode') === 'friends' ? 'friends' : 'solo');
+  const [mode, setMode] = useState(FRIENDS && params.get('mode') === 'friends' ? 'friends' : 'solo');
   const [name, setName] = useState(`${user?.name?.split(' ')[0] || 'My'}'s Auction`);
   const [aiDifficulty, setAi] = useState('medium');
   const [userTeamIndex, setUserTeam] = useState(0);
@@ -70,8 +71,8 @@ export default function Setup() {
         <p className="text-sm text-slate-400">Every rule is configurable — defaults are a balanced demo, not official IPL regulations.</p>
       </div>
 
-      {!BROWSER_MODE && <div className="grid gap-3 sm:grid-cols-2">
-        {[['solo', 'Solo Mode', 'You control one team; the rest are AI owners.'], ['friends', 'Friends Mode', 'Create a room code. Unclaimed teams are run by AI.']].map(([k, t, d]) => (
+      {FRIENDS && <div className="grid gap-3 sm:grid-cols-2">
+        {[['solo', 'Solo Mode', 'You control one team; the rest are AI owners.'], ['friends', 'Friends Mode', 'Your friends join with a room code. The AI runs the teams nobody takes.']].map(([k, t, d]) => (
           <button type="button" key={k} onClick={() => setMode(k)} className={`panel p-5 text-left transition ${mode === k ? 'border-flame-500/60 ring-2 ring-flame-500/30' : 'opacity-70 hover:opacity-100'}`}>
             <div className="font-display text-2xl uppercase">{t}</div>
             <div className="text-sm text-slate-400">{d}</div>

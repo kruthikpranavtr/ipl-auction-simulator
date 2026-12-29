@@ -13,6 +13,7 @@ import Spinner from '../components/Spinner.jsx';
 import { useTeamColours } from '../lib/useTeamColours.js';
 import TeamCrest from '../components/TeamCrest.jsx';
 import { hammer, tick as tickSound } from '../lib/sound.js';
+import { Confetti, TeamIntro } from '../components/Celebration.jsx';
 import { TeamComparison, TeamDashboard } from '../components/TeamPanel.jsx';
 
 /** "Still needed: 2 batters, 1 wicketkeeper. This player fits." */
@@ -74,6 +75,8 @@ export default function Auction() {
   const [ask, setAsk] = useState(null);
   const [busy, setBusy] = useState(false);
   const [flash, setFlash] = useState(null);
+  const [won, setWon] = useState(null);
+  const [intro, setIntro] = useState(null);
   const [nomQuery, setNomQuery] = useState('');
   const [isMobile, setIsMobile] = useState(() => window.matchMedia('(max-width: 640px)').matches);
   useEffect(() => {
@@ -88,6 +91,7 @@ export default function Auction() {
     if (!event) return;
     if (event.type === 'sold' || event.type === 'unsold') {
       setOverlay(event);
+      if (event.type === 'sold' && event.teamId === myTeamId) setWon(event.key);
       if (sound) hammer(event.type === 'sold');
     }
     if (event.type === 'bid') {
@@ -97,7 +101,7 @@ export default function Auction() {
     if (event.type === 'autopilot' && event.teamId === myTeamId) {
       toast(event.on ? 'You were away — AI autopilot is bidding for your team.' : 'Welcome back — autopilot off.', 'info');
     }
-    if (event.type === 'completed') toast('Auction complete! 🏆', 'success');
+    if (event.type === 'completed') toast('Auction complete', 'success');
     // The sound switch must not replay the last event
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [event, myTeamId, toast]);
@@ -112,6 +116,16 @@ export default function Auction() {
   useEffect(() => { if (lotNumber) setOverlay(null); }, [lotNumber]);
 
   useTeamColours((myTeamId && state?.teams?.[myTeamId]) || meta?.team);
+
+  // Your team walks in with the first player
+  const opening = state?.status === 'running' && state.lotNumber === 1 && !state.sold.length && myTeamId;
+  useEffect(() => {
+    if (!opening) return undefined;
+    setIntro(state.teams[myTeamId]);
+    const t = setTimeout(() => setIntro(null), 1700);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [opening]);
 
   const now = serverNow();
   void tick;
@@ -206,6 +220,8 @@ export default function Auction() {
 
   return (
     <div className="stadium-lights min-h-[calc(100vh-4rem)] pb-36">
+      <TeamIntro team={intro} />
+      <Confetti burst={won} colours={[myTeam?.color || '#ffffff', '#ffffff', '#ffd15c']} />
       {/* top bar */}
       <div className="border-b border-white/5 bg-night-950">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3">

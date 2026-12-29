@@ -35,12 +35,12 @@ export default function Modal({ open, onClose, title, children, wide }) {
 }
 
 /** Yes/no question inside the page (window.confirm is blocked when the site is embedded). ask: { title, text, yes } */
-export function Confirm({ ask, onClose, onYes }) {
+export function Confirm({ ask, onClose, onYes, no = 'Keep playing' }) {
   return (
     <Modal open={Boolean(ask)} onClose={onClose} title={ask?.title}>
       <p className="text-slate-300">{ask?.text}</p>
       <div className="mt-5 flex justify-end gap-2">
-        <button className="btn-ghost" onClick={onClose}>Keep playing</button>
+        <button className="btn-ghost" onClick={onClose}>{no}</button>
         <button className="btn-primary" onClick={() => { onClose(); onYes(); }}>{ask?.yes}</button>
       </div>
     </Modal>

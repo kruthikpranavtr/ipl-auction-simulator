@@ -31,5 +31,5 @@ export function crestSvg({ shortName, color }) {
   const [a, b, c, art] = EMBLEMS[shortName] || [color || '#475569', '#0f172a', '#ffffff', `<path d="${star}" fill="C"/>`];
   const paint = art.replace(/"A"/g, `"${a}"`).replace(/"B"/g, `"${b}"`).replace(/"C"/g, `"${c}"`).replace(' id="s"', '');
   const shield = 'M50 3C63 10 78 12 93 12V52C93 79 73 97 50 108C27 97 7 79 7 52V12C22 12 37 10 50 3z';
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 112" width="100%" height="100%"><path d="${shield}" fill="#fff"/><g transform="translate(5 5.600) scale(.9)"><path d="${shield}" fill="${a}"/><path d="M50 3C63 10 78 12 93 12V52C93 79 73 97 50 108z" fill="${b}" opacity=".38"/>${paint}<path d="M27 84Q50 94 73 84L69 91Q50 101 31 91z" fill="${c}"/></g></svg>`.replace('5.600', '5.6');
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 112" width="100%" height="100%"><path d="${shield}" fill="#fff"/><path d="M50 3C63 10 78 12 93 12V52C93 79 73 97 50 108z" fill="#b9c2d6"/><g transform="translate(5 5.600) scale(.9)"><path d="${shield}" fill="${a}"/><path d="M50 3C63 10 78 12 93 12V52C93 79 73 97 50 108z" fill="${b}" opacity=".38"/>${paint}<path d="M27 84Q50 94 73 84L69 91Q50 101 31 91z" fill="${c}"/><path d="M50 3C37 10 22 12 7 12V46Q42 40 66 8Q57 7 50 3z" fill="#fff" opacity=".16"/></g></svg>`.replace('5.600', '5.6');
 }

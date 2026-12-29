@@ -37,7 +37,7 @@ export default function History() {
                   <div className="font-display text-lg uppercase">{a.name}</div>
                   <div className="text-xs text-slate-400">
                     {a.mode === 'solo' ? 'Solo vs AI' : `Friends · Room ${a.roomCode}`} · {new Date(a.createdAt).toLocaleString()}
-                    {a.winnerName && <> · 🏆 {a.winnerName}</>}
+                    {a.winnerName && <> · Won by {a.winnerName}</>}
                   </div>
                 </div>
                 <div className="flex items-center gap-3">

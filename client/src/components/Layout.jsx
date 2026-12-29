@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
-import { BROWSER_MODE } from '../lib/mode.js';
+import { FRIENDS } from '../lib/mode.js';
 import ColourPicker from './ColourPicker.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 
@@ -52,6 +52,7 @@ export default function Layout({ children, fullBleed }) {
             ) : (
               <Link to="/login" className="btn-ghost py-1.5">Sign in</Link>
             )}
+            {FRIENDS && <Link to="/join" className="btn-ghost py-1.5">Join a room</Link>}
             <Link to="/new" className="btn-ghost py-1.5">Custom rules</Link>
           </div>
           <button className="btn-ghost px-3 md:hidden" onClick={() => setOpen((o) => !o)} aria-label="Menu"><svg width="18" height="14" viewBox="0 0 18 14" aria-hidden><path d="M0 1h18M0 7h18M0 13h18" stroke="currentColor" strokeWidth="2" /></svg></button>
@@ -61,7 +62,7 @@ export default function Layout({ children, fullBleed }) {
             <div className="flex flex-col gap-1">
               <NavLink to="/" className={navCls}>Play</NavLink>
               <NavLink to="/new" className={navCls}>Custom rules</NavLink>
-              {!BROWSER_MODE && <NavLink to="/join" className={navCls}>Join Room</NavLink>}
+              {FRIENDS && <NavLink to="/join" className={navCls}>Join a room</NavLink>}
               {links.map((l) => <NavLink key={l.to} to={l.to} className={navCls}>{l.label}</NavLink>)}
               {user?.role === 'admin' && <NavLink to="/admin" className={navCls}>Admin</NavLink>}
               {user ? (

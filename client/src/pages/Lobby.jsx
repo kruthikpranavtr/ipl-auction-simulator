@@ -1,11 +1,16 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { motion } from 'framer-motion';
 import { formatMoney } from '@ipl/shared';
 import { emitAck, getSocket } from '../lib/socket.js';
+import { BROWSER_MODE } from '../lib/mode.js';
+import { chooseTeam } from '../lib/kits.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useToast } from '../components/Toast.jsx';
+import TeamCrest from '../components/TeamCrest.jsx';
+import { Confirm } from '../components/Modal.jsx';
 import Spinner from '../components/Spinner.jsx';
+
+const inviteLink = (code) => (BROWSER_MODE ? `${window.location.href.split('#')[0]}#/room/${code}` : `${window.location.origin}/room/${code}`);
 
 export default function Lobby() {
   const { code } = useParams();
@@ -15,11 +20,14 @@ export default function Lobby() {
   const [room, setRoom] = useState(null);
   const [error, setError] = useState('');
   const [copied, setCopied] = useState(false);
+  const [offline, setOffline] = useState(false);
+  const [ask, setAsk] = useState(null);
 
   const join = useCallback(async () => {
     const r = await emitAck('room:join', { code });
-    if (!r.ok) return setError(r.message || 'Could not join room');
+    if (!r.ok) return setError(r.message || 'Could not join the room');
     setError('');
+    setOffline(false);
     setRoom(r.room);
     if (r.room.status !== 'lobby') nav(`/auction/${r.room.auctionId}`, { replace: true });
   }, [code, nav]);
@@ -28,12 +36,15 @@ export default function Lobby() {
     const s = getSocket();
     const onState = (st) => st.code === code.toUpperCase() && setRoom(st);
     const onStarted = ({ auctionId }) => nav(`/auction/${auctionId}`);
+    const onLost = () => setOffline(true);
     s.on('connect', join);
+    s.on('disconnect', onLost);
     s.on('room:state', onState);
     s.on('room:started', onStarted);
     if (s.connected) join();
     return () => {
       s.off('connect', join);
+      s.off('disconnect', onLost);
       s.off('room:state', onState);
       s.off('room:started', onStarted);
     };
@@ -45,75 +56,84 @@ export default function Lobby() {
     return r;
   };
 
-  if (error) return <div className="panel mx-auto max-w-md p-8 text-center"><p className="text-red-300">{error}</p><button className="btn-ghost mt-4" onClick={() => nav('/join')}>Try another code</button></div>;
-  if (!room) return <div className="grid place-items-center py-24"><Spinner label="Joining lobby…" /></div>;
+  if (error && !room) {
+    return (
+      <div className="panel mx-auto max-w-md p-8 text-center">
+        <p className="text-red-300">{error}</p>
+        <div className="mt-5 flex justify-center gap-2">
+          <button className="btn-primary min-h-11" onClick={() => { setError(''); join(); }}>Try again</button>
+          <button className="btn-ghost min-h-11" onClick={() => nav('/join')}>Another code</button>
+        </div>
+      </div>
+    );
+  }
+  if (!room) return <div className="grid place-items-center py-24"><Spinner label="Joining the room…" /></div>;
 
   const me = room.participants.find((p) => p.userId === user.id);
   const isHost = room.hostId === user.id;
   const myTeam = room.teams.find((t) => t.ownerId === user.id);
   const notReady = room.participants.filter((p) => p.teamId && !p.ready && p.userId !== room.hostId);
+  const link = inviteLink(room.code);
+  const text = `Join my IPL auction! Room code ${room.code}`;
   const copy = async () => {
     try {
-      await navigator.clipboard.writeText(room.code);
+      await navigator.clipboard.writeText(link);
       setCopied(true);
-      setTimeout(() => setCopied(false), 1500);
-    } catch { /* clipboard blocked */ }
+      setTimeout(() => setCopied(false), 1800);
+    } catch { toast('Could not copy. Share the room code instead.', 'error'); }
   };
-
+  const claim = async (t) => {
+    const r = await act('room:claimTeam', { teamId: t.id });
+    if (r.ok) chooseTeam(t);
+  };
   const start = async () => {
     const r = await emitAck('room:start', { code });
-    if (!r.ok && r.error === 'NOT_READY') {
-      if (window.confirm(`${r.message}. Start anyway?`)) await act('room:start', { force: true });
-    } else if (!r.ok) toast(r.message, 'error');
+    if (r.ok) return;
+    if (r.error === 'NOT_READY') setAsk({ title: 'Start now?', text: `${r.message}. They can still bid when the auction is running.`, yes: 'Start auction' });
+    else toast(r.message, 'error');
   };
 
   return (
     <div className="space-y-6">
-      <div className="panel-hi flex flex-col items-center justify-between gap-6 p-6 md:flex-row">
-        <div>
-          <div className="text-xs uppercase tracking-[0.3em] text-slate-400">Friends lobby</div>
-          <h1 className="font-display text-4xl uppercase">{room.name}</h1>
-          <p className="text-sm text-slate-400">Purse {formatMoney(room.rules.budget)} · Squad {room.rules.minSquad}–{room.rules.maxSquad} · AI: {room.aiDifficulty}</p>
+      {offline && <p role="status" className="rounded-xl bg-red-500/20 px-4 py-3 text-red-200">Connection to the host is lost. Trying again…</p>}
+      <div className="panel-hi grid gap-6 p-6 md:grid-cols-[minmax(0,1fr)_auto] md:items-center">
+        <div className="min-w-0">
+          <h1 className="font-display text-4xl font-semibold">{room.name}</h1>
+          <p className="mt-1 text-slate-300">{room.teams.length} teams, {formatMoney(room.rules.budget)} purse limit, squads of {room.rules.minSquad} to {room.rules.maxSquad}. Teams nobody takes are run by the AI.</p>
+          {BROWSER_MODE && <p className="mt-3 text-sm text-gold-300">{isHost ? 'Your browser runs this room. Keep this page open until the auction ends.' : 'The auction runs in the host’s browser, so the host must stay on the page.'}</p>}
         </div>
-        <div className="text-center">
-          <div className="text-xs uppercase tracking-widest text-slate-400">Room code</div>
-          <button onClick={copy} className="mt-1 rounded-2xl border border-gold-400/40 bg-night-950 px-6 py-3 font-display text-4xl tracking-[0.35em] text-gold-300 hover:bg-gold-400/10" title="Copy code">
-            {room.code}
-          </button>
-          <div className="mt-1 h-4 text-xs text-emerald-400">{copied ? 'Copied!' : ''}</div>
+        <div className="min-w-0 md:text-center">
+          <div className="text-sm text-slate-300">Room code</div>
+          <div className="font-display text-5xl font-semibold tracking-[0.18em] text-gold-300">{room.code}</div>
+          <div className="mt-3 flex flex-wrap gap-2 md:justify-center">
+            <a className="btn-primary min-h-11" href={`https://wa.me/?text=${encodeURIComponent(`${text}\n${link}`)}`} target="_blank" rel="noreferrer">Invite on WhatsApp</a>
+            <button onClick={copy} className="btn-ghost min-h-11">{copied ? 'Link copied' : 'Copy link'}</button>
+          </div>
         </div>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
-        <section className="panel p-5">
-          <h2 className="font-display text-xl uppercase">Pick your franchise</h2>
-          <p className="text-sm text-slate-400">Unclaimed teams will be run by AI owners.</p>
-          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+        <section>
+          <h2 className="font-display text-2xl font-semibold">Pick your team</h2>
+          <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
             {room.teams.map((t) => {
               const mine = t.ownerId === user.id;
               const taken = t.ownerType === 'human' && !mine;
               return (
-                <motion.div layout key={t.id} className={`rounded-xl border p-3 ${mine ? 'border-gold-400/60 bg-gold-400/5' : 'border-white/5 bg-white/[0.02]'}`}>
-                  <div className="flex items-center gap-3">
-                    <span className="grid h-11 w-11 place-items-center rounded-lg font-display font-bold" style={{ background: t.color }}>{t.shortName}</span>
-                    <div className="min-w-0 flex-1">
-                      <div className="truncate font-semibold">{t.name}</div>
-                      <div className="text-xs text-slate-400">{t.ownerType === 'human' ? `👤 ${t.ownerName}` : `🤖 AI · ${t.aiDifficulty}`}</div>
-                    </div>
-                    {mine ? (
-                      <span className="chip border-gold-400/40 text-gold-300">Yours</span>
-                    ) : (
-                      <button disabled={taken} onClick={() => act('room:claimTeam', { teamId: t.id })} className="btn-ghost px-3 py-1.5 text-xs">{taken ? 'Taken' : 'Claim'}</button>
-                    )}
-                  </div>
+                <div key={t.id} className={`flex flex-col rounded-2xl ${mine ? 'bg-white/15 ring-2 ring-white' : 'bg-white/[0.05]'}`}>
+                  <button disabled={taken || mine} aria-pressed={mine} onClick={() => claim(t)} className={`flex flex-1 flex-col items-center gap-2 rounded-2xl p-4 text-center ${taken ? 'opacity-60' : mine ? '' : 'hover:bg-white/10'}`}>
+                    <TeamCrest team={t} size={64} />
+                    <span className="font-semibold leading-tight">{t.name}</span>
+                    <span className={`text-sm ${t.ownerType === 'human' ? 'text-gold-300' : 'text-slate-300'}`}>{mine ? 'Your team' : taken ? t.ownerName : 'Free'}</span>
+                  </button>
                   {isHost && t.ownerType === 'ai' && (
-                    <select aria-label={`AI difficulty for ${t.name}`} className="input mt-2 py-1.5 text-xs" value={t.aiDifficulty} onChange={(e) => act('room:updateTeam', { teamId: t.id, patch: { aiDifficulty: e.target.value } })}>
-                      <option value="easy">AI easy</option>
-                      <option value="medium">AI medium</option>
-                      <option value="hard">AI hard</option>
+                    <select aria-label={`AI level for ${t.name}`} className="input mx-3 mb-3 w-auto py-1.5 text-sm" value={t.aiDifficulty} onChange={(e) => act('room:updateTeam', { teamId: t.id, patch: { aiDifficulty: e.target.value } })}>
+                      <option value="easy">Easy AI</option>
+                      <option value="medium">Medium AI</option>
+                      <option value="hard">Hard AI</option>
                     </select>
                   )}
-                </motion.div>
+                </div>
               );
             })}
           </div>
@@ -121,41 +141,38 @@ export default function Lobby() {
 
         <aside className="space-y-4">
           <div className="panel p-5">
-            <h2 className="font-display text-xl uppercase">Owners ({room.participants.length}/{room.maxParticipants})</h2>
-            <ul className="mt-3 space-y-2">
+            <h2 className="font-display text-2xl font-semibold">Players in the room</h2>
+            <ul className="mt-3 space-y-3">
               {room.participants.map((p) => {
                 const team = room.teams.find((t) => t.id === p.teamId);
+                const state = !p.connected ? 'Offline' : p.userId === room.hostId ? 'Host' : p.ready ? 'Ready' : team ? 'Not ready' : 'Picking';
                 return (
-                  <li key={p.userId} className="flex items-center gap-2 rounded-lg bg-white/[0.02] px-3 py-2 text-sm">
-                    <span className={`h-2 w-2 rounded-full ${p.connected ? 'bg-emerald-400' : 'bg-slate-600'}`} title={p.connected ? 'Online' : 'Offline'} />
-                    <span className="flex-1 truncate">{p.name}{p.userId === room.hostId && <span className="ml-1 text-[10px] text-gold-300">HOST</span>}</span>
-                    <span className="text-xs text-slate-400">{team ? team.shortName : 'no team'}</span>
-                    <span className={`text-xs ${p.ready || p.userId === room.hostId ? 'text-emerald-400' : 'text-slate-500'}`}>{p.userId === room.hostId ? '★' : p.ready ? 'Ready' : '…'}</span>
+                  <li key={p.userId} className="flex items-center gap-3">
+                    <span className="grid h-9 w-9 shrink-0 place-items-center">{team ? <TeamCrest team={team} size={32} /> : <span className="h-8 w-8 rounded-full bg-white/10" />}</span>
+                    <span className="min-w-0 flex-1 truncate">{p.name}</span>
+                    <span className={`text-sm ${state === 'Ready' || state === 'Host' ? 'text-emerald-300' : 'text-slate-300'}`}>{state}</span>
                   </li>
                 );
               })}
             </ul>
           </div>
           <div className="panel space-y-3 p-5">
-            {!isHost && (
-              <button disabled={!myTeam} onClick={() => act('room:ready', { ready: !me?.ready })} className={me?.ready ? 'btn-ghost w-full' : 'btn-primary w-full'}>
-                {!myTeam ? 'Claim a team first' : me?.ready ? 'Not ready' : "I'm ready"}
-              </button>
-            )}
             {isHost ? (
               <>
-                <button onClick={start} disabled={!myTeam} className="btn-primary w-full py-3">🔨 Start auction</button>
-                <p className="text-xs text-slate-400">{!myTeam ? 'Claim your own team first.' : notReady.length ? `Waiting for: ${notReady.map((p) => p.name).join(', ')}` : 'Everyone is ready.'}</p>
+                <button onClick={start} disabled={!myTeam} className="btn-primary min-h-12 w-full text-lg">Start auction</button>
+                <p className="text-sm text-slate-300">{!myTeam ? 'Pick your own team first.' : room.participants.length === 1 ? 'Send the invite first, or start alone against the AI.' : notReady.length ? `Waiting for ${notReady.map((p) => p.name).join(', ')}` : 'Everyone with a team is ready.'}</p>
               </>
             ) : (
               <>
-                <p className="text-xs text-slate-400">The host will start the auction when everyone is ready.</p>
-                <button onClick={async () => { const r = await act('room:leave'); if (r.ok) nav('/'); }} className="btn-ghost w-full text-xs">Leave lobby</button>
+                <button disabled={!myTeam} onClick={() => act('room:ready', { ready: !me?.ready })} className={`min-h-12 w-full text-lg ${me?.ready ? 'btn-ghost' : 'btn-primary'}`}>{!myTeam ? 'Pick a team first' : me?.ready ? 'I am not ready' : 'I am ready'}</button>
+                <p className="text-sm text-slate-300">The host starts the auction.</p>
+                <button onClick={async () => { const r = await act('room:leave'); if (r.ok) nav('/'); }} className="btn-ghost min-h-11 w-full">Leave room</button>
               </>
             )}
           </div>
         </aside>
       </div>
+      <Confirm ask={ask} onClose={() => setAsk(null)} onYes={() => act('room:start', { force: true })} no="Wait" />
     </div>
   );
 }
