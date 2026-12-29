@@ -109,7 +109,7 @@ export default function Home() {
         {colours.team && <div className="absolute right-3 top-12 rotate-6 md:hidden"><TeamCrest team={colours.team} size={92} /></div>}
         <div className="relative mx-auto max-w-6xl px-4 pb-14 pt-12 sm:pt-16">
           <h1 className="max-w-[11ch] font-display text-5xl font-bold uppercase leading-[1.02] sm:text-6xl" style={{ color: 'var(--hero-ink)' }}>Run your own IPL auction</h1>
-          <p className="mt-4 max-w-md text-lg font-medium" style={{ color: 'var(--hero-ink)' }}>Pick a team, bid against your friends or the AI and build your squad under the hammer. Free, no sign-up.</p>
+          <p className="mt-4 max-w-md text-lg font-medium" style={{ color: 'var(--hero-ink)' }}>Pick a team, bid against your friends or the AI and build your squad under the hammer. Free to play.</p>
 
           <form onSubmit={start} className="mt-8 rounded-3xl bg-night-950 p-5 shadow-2xl ring-1 ring-white/10 sm:p-7">
             {open && <Link to={`/auction/${open.id}`} className="mb-5 flex items-center justify-between gap-3 rounded-xl bg-gold-300 px-4 py-3 font-semibold text-night-950"><span>Your {open.name} is paused</span><span>Continue</span></Link>}

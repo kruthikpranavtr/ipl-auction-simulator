@@ -37,6 +37,7 @@
 
 html, body, #root { min-height: 100%; }
 body {
+  overflow-x: clip;
   @apply bg-night-950 text-slate-100 font-sans antialiased;
   background-image:
     radial-gradient(1200px 500px at 50% -10%, rgba(255,255,255,0.05), transparent 60%),

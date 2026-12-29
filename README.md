@@ -4,7 +4,7 @@ A full-stack, real-time cricket player auction game. Act as a franchise owner, b
 nine AI owners (Solo) or your friends (Friends mode, room codes over Socket.IO), and build the
 strongest balanced squad within your purse.
 
-**Play it:** https://kruthikpranavtr.github.io/ipl-auction-simulator/ or https://ipl-auction-simulator-siet-aiml.vercel.app (Solo and Friends mode, no server). In Friends mode the host's browser runs the auction and the others connect to it with WebRTC through the free PeerJS broker, so the host must keep the page open. Accounts and the admin panel need the server.
+**Play it:** https://kruthikpranavtr.github.io/ipl-auction-simulator/ or https://ipl-auction-simulator-siet-aiml.vercel.app (Solo and Friends mode, no server). In Friends mode the host's browser runs the auction and the others connect to it with WebRTC (introduced by the free PeerJS broker) or, where a network blocks that, through encrypted messages over free public MQTT brokers (`VITE_RELAYS` sets your own), so the host must keep the page open. Accounts and the admin panel need the server.
 
 > Fan-made project. Not affiliated with the IPL, BCCI or any franchise. Team names in the app are fictional.
 
