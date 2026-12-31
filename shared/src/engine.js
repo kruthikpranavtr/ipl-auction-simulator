@@ -342,7 +342,8 @@ export function closeLot(state, now) {
   // No answer in time: no card, no raise, no match
   if (lot.rtm) return lot.rtm.step === 'raise' ? settle(state, lot.rtm.teamId, now) : settle(state, lot.highestBidder, now);
   const former = rtmTeam(state);
-  return former ? rtmStep(state, 'ask', now, former) : settle(state, lot.highestBidder, now);
+  if (!former) return settle(state, lot.highestBidder, now);
+  return rtmStep(state, lot.rtmPlan ? 'raise' : 'ask', now, former); // the owner may have played his card during the bidding
 }
 
 // ---------- right to match (RTM) ----------
@@ -365,6 +366,27 @@ function canMatch(state, teamId, price) {
   if (team.squad.length >= state.rules.maxSquad) return false;
   if (player.overseas && squadCounts(state, teamId).overseas >= state.rules.maxOverseas) return false;
   return maxBidFor(state, teamId) >= price;
+}
+/** Why this team cannot use a card on the current player, or '' when it can. */
+export function rtmProblem(state, teamId) {
+  const { lot } = state;
+  if (!state.rules.rtm) return 'RTM cards are only in the Mega Auction';
+  if (!lot || !state.teams[teamId]) return 'No player is up now';
+  if (lot.rtm) return ERR_MESSAGES[ERR.RTM_OPEN];
+  const player = state.players[lot.playerId];
+  if (player.formerTeam !== teamId) return 'RTM works only for players of your old squad';
+  const cards = rtmCards(state, teamId);
+  if (!cards.total) return 'You have no RTM card left';
+  if (!cards[player.capped ? 'capped' : 'uncapped']) return `Your RTM cards are only for ${player.capped ? 'uncapped' : 'capped'} players`;
+  return canMatch(state, teamId, lot.currentBid ?? lot.basePrice) ? '' : 'Your purse or squad has no room for him';
+}
+/** During the bidding: play the card already now (or take it back). It counts when another team wins the player. */
+export function planRtm(state, teamId, on) {
+  if (state.status !== AUCTION_STATUS.RUNNING) return { ok: false, error: ERR.NOT_RUNNING };
+  const message = rtmProblem(state, teamId);
+  if (message) return { ok: false, error: ERR.RTM_TURN, message };
+  state.lot.rtmPlan = Boolean(on);
+  return { ok: true, planned: state.lot.rtmPlan };
 }
 /** The former team that may use a card on the current player now, or null. */
 export function rtmTeam(state) {
@@ -508,6 +530,7 @@ export function publicState(state, serverNow) {
   const { players, ...rest } = state;
   const playerStatus = {};
   for (const [id, p] of Object.entries(players)) playerStatus[id] = p.status;
+  if (rest.lot) { rest.lot = { ...rest.lot }; delete rest.lot.rtmPlan; } // secret until the hammer falls
   return {
     ...rest,
     queueLength: state.queue.length,
