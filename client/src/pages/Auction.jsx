@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ERR_MESSAGES, ROLE_LABELS, formatMoney, getIncrement, validateBid, rtmCards, roleText } from '@ipl/shared';
+import { ERR_MESSAGES, ROLE_LABELS, formatMoney, validateBid, rtmCards, rtmProblem, roleText } from '@ipl/shared';
 import { useAuction, useTicker } from '../hooks/useAuction.js';
 import { useToast } from '../components/Toast.jsx';
 import PlayerAvatar from '../components/PlayerAvatar.jsx';
@@ -77,6 +77,7 @@ export default function Auction() {
   const [compareOpen, setCompareOpen] = useState(false);
   const [sound, setSound] = useState(false);
   const [ask, setAsk] = useState(null);
+  const [rtmLot, setRtmLot] = useState(null); // the lot on which my RTM card is already played
   const [busy, setBusy] = useState(false);
   const [flash, setFlash] = useState(null);
   const [keptOpen, setKeptOpen] = useState(false);
@@ -147,15 +148,9 @@ export default function Auction() {
 
   // Client-side pre-check using the same shared engine logic the server uses (server stays authoritative).
   const engineView = useMemo(() => (state && catalog ? { ...state, players: catalog } : null), [state, catalog]);
-  const bidOptions = useMemo(() => {
-    if (!state?.minNextBid) return [];
-    const a = state.minNextBid;
-    const b = a + getIncrement(state.rules, a);
-    const c = b + getIncrement(state.rules, b) * 3;
-    return [a, b, c];
-  }, [state?.minNextBid, state?.rules]);
+  const nextBid = state?.minNextBid || 0;
   const check = (amount) => (engineView && myTeamId && lot ? validateBid(engineView, myTeamId, amount, now) : { ok: false });
-  const primaryCheck = bidOptions.length ? check(bidOptions[0]) : { ok: false };
+  const primaryCheck = nextBid ? check(nextBid) : { ok: false };
 
   const placeBid = useCallback(
     async (amount) => {
@@ -173,15 +168,23 @@ export default function Auction() {
     const onKey = (e) => {
       if (e.repeat || ['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName)) return;
       if (e.code === 'Space' && e.target.tagName === 'BUTTON') return; // Space presses the focused button
-      if ((e.code === 'Space' || e.key === 'b') && bidOptions[0] && primaryCheck.ok) {
+      if ((e.code === 'Space' || e.key === 'b') && nextBid && primaryCheck.ok) {
         e.preventDefault();
-        placeBid(bidOptions[0]);
+        placeBid(nextBid);
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [bidOptions, primaryCheck.ok, placeBid]);
+  }, [nextBid, primaryCheck.ok, placeBid]);
 
+  const rtmOn = Boolean(lot) && rtmLot === lot.number;
+  const rtmWhy = engineView && myTeamId && lot ? rtmProblem(engineView, myTeamId) : '';
+  const playRtm = async () => {
+    if (rtmWhy && !rtmOn) { toast(rtmWhy, 'info'); return; }
+    const r = await rtm({ plan: !rtmOn });
+    if (!r.ok) { toast(r.message || 'Action failed', 'error'); return; }
+    setRtmLot(r.planned ? lot.number : null);
+  };
   const doControl = async (action, extra) => {
     const r = await control(action, extra);
     if (!r.ok) toast(r.message || 'Action failed', 'error');
@@ -222,7 +225,6 @@ export default function Auction() {
   const desk = isHost && meta.hostOnly;
   const anyKept = Boolean(state.rules.rtm) || (meta.format === 'mega' && state.teamOrder.some((t) => teams[t].squad.some((x) => x.retained)));
   const cards = myTeam && engineView && state.rules.rtm ? rtmCards(engineView, myTeamId) : null;
-  const formerMine = cards && player?.formerTeam === myTeamId && cards[player.capped ? 'capped' : 'uncapped'] > 0;
   const nextPlayer = state.upcoming?.[0] && catalog?.[state.upcoming[0]];
   const recentSales = state.sold.slice(-12).reverse();
   const bids = lot ? [...lot.bids].reverse() : [];
@@ -355,23 +357,14 @@ export default function Auction() {
                     <span className="font-display text-3xl font-bold tabular-nums text-gold-300">{formatMoney(lot.currentBid ?? lot.basePrice)}</span>
                     {leader ? <span className="flex items-center gap-2 text-sm">{leader.id === myTeamId ? 'Your bid' : 'Leading'}<TeamChip team={leader} small /></span> : <span className="text-sm text-slate-300">Opening price</span>}
                   </div>
-                  <div className="flex flex-wrap items-center gap-3">
-                    {bidOptions.map((amt, i) => {
-                      const c = check(amt);
-                      return (
-                        <button
-                          key={amt}
-                          disabled={!c.ok || busy || paused}
-                          onClick={() => placeBid(amt)}
-                          className={i === 0 ? `btn-primary w-full whitespace-nowrap py-3 text-base sm:w-auto sm:flex-1 sm:py-4 sm:text-lg ${c.ok && !paused ? 'pulse-gold' : ''}` : `btn-ghost flex-1 whitespace-nowrap py-3 sm:flex-none sm:py-4 ${i === 2 ? 'hidden sm:inline-flex' : ''}`}
-                          title={c.ok ? '' : ERR_MESSAGES[c.error]}
-                        >
-                          {i === 0 ? 'Bid ' : '+ '}
-                          <span className="font-display tracking-wide">{formatMoney(amt)}</span>
-                        </button>
-                      );
-                    })}
-                    {solo && !paused && <button className="btn-ghost flex-1 whitespace-nowrap py-3 sm:flex-none sm:py-4" onClick={() => doControl('skip')} title="The other teams finish the bidding at once">Skip</button>}
+                  <div className="flex items-stretch gap-2 sm:gap-3">
+                    <button disabled={!primaryCheck.ok || busy || paused} onClick={() => placeBid(nextBid)} className={`btn-primary flex-1 whitespace-nowrap px-3 py-3 text-base sm:py-4 sm:text-lg ${primaryCheck.ok && !paused ? 'pulse-gold' : ''}`} title={primaryCheck.ok ? '' : ERR_MESSAGES[primaryCheck.error]}>
+                      Bid <span className="font-display tracking-wide">{formatMoney(nextBid)}</span>
+                    </button>
+                    <button onClick={playRtm} disabled={paused} aria-pressed={rtmOn} aria-disabled={Boolean(rtmWhy) && !rtmOn} title={rtmWhy || 'Match the price if another team wins him'} className={`${rtmOn ? 'btn-primary' : 'btn-ghost'} whitespace-nowrap px-3 py-3 text-base sm:px-6 sm:py-4 sm:text-lg ${rtmOn ? '' : rtmWhy ? 'opacity-50' : 'ring-2 ring-gold-400 text-gold-300'}`}>
+                      {rtmOn ? 'RTM on' : 'RTM'}{cards && !rtmOn ? <span className="font-display">{cards.total}</span> : null}
+                    </button>
+                    {solo && !paused && <button className="btn-ghost whitespace-nowrap px-3 py-3 sm:px-5 sm:py-4" onClick={() => doControl('skip')} title="The other teams finish the bidding at once">Skip</button>}
                   </div>
                   <div className="mt-3 hidden flex-wrap items-center justify-between gap-2 text-xs text-slate-400 sm:flex">
                     <span>
@@ -380,7 +373,7 @@ export default function Auction() {
                     </span>
                     <span className={reason ? 'text-blue-300' : ''}>{lot.highestBidder === myTeamId ? 'You hold the highest bid' : reason || <span className="hidden sm:inline">Press B or Space to bid</span>}</span>
                   </div>
-                  {formerMine && <p className="mt-2 text-sm font-semibold text-gold-300">He was in your squad. If another team wins him, you can use an RTM card.</p>}
+                  {(rtmOn || (cards && !rtmWhy)) && <p className="mt-2 text-sm font-semibold text-gold-300">{rtmOn ? 'RTM card played. If another team wins him, you match the price.' : 'He was in your squad. Press RTM to match the price if another team wins him.'}</p>}
                   {needs && <p className="mt-2 text-sm text-slate-200">{lot.highestBidder !== myTeamId && reason ? <span className="text-gold-300 sm:hidden">{reason}. </span> : null}{needs}{cards ? `. RTM cards: ${cards.total}` : ''}</p>}
                 </>
               ) : (

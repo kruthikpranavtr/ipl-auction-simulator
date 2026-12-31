@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ERR, RTM_SEC, answerRtm, closeLot, createAuctionState, maxBidFor, normalizeRules, FORMATS, pauseAuction, placeBid, playOut, resumeAuction, rtmCards, skipLot, startAuction } from '../src/index.js';
+import { ERR, RTM_SEC, answerRtm, closeLot, createAuctionState, maxBidFor, normalizeRules, FORMATS, pauseAuction, placeBid, planRtm, playOut, publicState, resumeAuction, rtmCards, skipLot, startAuction } from '../src/index.js';
 
 const P = (id, more = {}) => ({ id, name: id, role: 'BAT', nationality: 'India', basePrice: 200, rating: 85, capped: true, ...more });
 /** Team A had the player X. kept: what A kept before the auction. */
@@ -105,4 +105,26 @@ test('AI teams use cards, and no team ever breaks a limit', () => {
     }
   }
   assert.ok(used > 0);
+});
+
+test('card played during the bidding: no question after the hammer', () => {
+  const s = setup();
+  assert.ok(planRtm(s, 'A', true).ok);
+  assert.equal(publicState(s, 0).lot.rtmPlan, undefined); // the others must not know
+  const r = won(s);
+  assert.deepEqual([r.type, r.step, r.teamId], ['rtm', 'raise', 'A']);
+  assert.equal(answerRtm(s, 'B', {}, 21000).result.teamId, 'A');
+  const t = setup();
+  planRtm(t, 'A', true); planRtm(t, 'A', false);
+  assert.equal(won(t).step, 'ask');
+  const own = setup();
+  planRtm(own, 'A', true);
+  assert.equal(won(own, 'A').type, 'sold');
+  assert.equal(rtmCards(own, 'A').total, 6); // he won the player by bidding, so the card is still there
+});
+test('a card cannot be played early for the wrong player or without a card', () => {
+  assert.match(planRtm(setup(), 'B', true).message, /old squad/);
+  assert.match(planRtm(setup({ kept: capped(5) }), 'A', true).message, /only for uncapped/);
+  assert.match(planRtm(setup({ rtm: false }), 'A', true).message, /Mega Auction/);
+  assert.equal(planRtm(setup(), 'nobody', true).ok, false);
 });

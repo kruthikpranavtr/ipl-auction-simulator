@@ -4,7 +4,7 @@
  * server for everybody in the room (see peer.js). Accounts and the admin panel need the real server.
  */
 import {
-  AUCTION_STATUS, DEFAULT_TEAMS, aiRetentions, aiRtmAnswer, answerRtm, rtmActor, nominateSet, priceRetentions, FORMATS, ERR_MESSAGES, ROLES, aiTeams, closeLot, completeAuction, computeResults, computeTeamStats, createAuctionState,
+  AUCTION_STATUS, DEFAULT_TEAMS, aiRetentions, aiRtmAnswer, answerRtm, planRtm, rtmActor, nominateSet, priceRetentions, FORMATS, ERR_MESSAGES, ROLES, aiTeams, closeLot, completeAuction, computeResults, computeTeamStats, createAuctionState,
   nominatePlayer, normalizeRules, openNextLot, pauseAuction, pickAiBid, placeBid, playOut, publicState, resumeAuction, skipLot, startAuction, bowlingType } from '@ipl/shared';
 import { joinRoom, openRoom } from './peer.js';
 import { fingerprint, newHostKey, roomKey } from './secure.js';
@@ -180,7 +180,12 @@ function endLot(a) {
   changed(a);
 }
 /** An answer in a right-to-match decision. */
-function rtm(a, teamId, { use, amount } = {}) {
+function rtm(a, teamId, { use, amount, plan } = {}) {
+  if (plan !== undefined) {
+    const p = planRtm(a.state, teamId, plan === true);
+    if (p.ok) save(a);
+    return p.ok ? p : no(p.message || ERR_MESSAGES[p.error], p.error);
+  }
   const r = answerRtm(a.state, teamId, { use: use === true, amount: Number(amount) || 0 }, Date.now());
   if (!r.ok) return no(ERR_MESSAGES[r.error] || r.error, r.error);
   event(a, r.result.type, r.result);
