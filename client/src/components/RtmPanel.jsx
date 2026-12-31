@@ -3,7 +3,7 @@ import { formatMoney, getIncrement, maxBidFor, minNextBid, rtmActor, rtmCards } 
 import TeamCrest from './TeamCrest.jsx';
 
 /** After the hammer: the former team may take its player back for the same price (right to match). */
-export default function RtmPanel({ view, player, myTeamId, paused, answer }) {
+export default function RtmPanel({ view, player, myTeamId, paused, still, answer }) {
   const { lot, teams, rules } = view;
   const { step, teamId } = lot.rtm;
   const former = teams[teamId];
@@ -29,7 +29,7 @@ export default function RtmPanel({ view, player, myTeamId, paused, answer }) {
   }[step];
 
   return (
-    <section className="panel-hi sticky bottom-[92px] z-20 p-4 shadow-2xl sm:p-5" aria-label="Right to match" aria-live="polite">
+    <section className={`panel-hi z-20 p-4 shadow-2xl sm:p-5 ${still ? 'shrink-0' : 'sticky bottom-[92px]'}`} aria-label="Right to match" aria-live="polite">
       <div className="flex items-center gap-3">
         <TeamCrest team={former} size={44} />
         <div className="min-w-0 flex-1">
