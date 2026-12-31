@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ROLE_LABELS, formatMoney } from '@ipl/shared';
+import { formatMoney, roleText } from '@ipl/shared';
 import PlayerAvatar from './PlayerAvatar.jsx';
 
 /** The auctioneer's desk, for a host without a team (10+1): sets, next player, hammer. */
@@ -53,7 +53,7 @@ export default function AuctionDesk({ state, catalog, control }) {
             {list.map((p) => (
               <li key={p.id} className="flex items-center gap-3 rounded-xl p-2 hover:bg-white/5">
                 <PlayerAvatar player={p} size={40} rounded="rounded-lg" />
-                <span className="min-w-0 flex-1"><span className="block truncate font-medium">{p.name}</span><span className="block text-sm text-slate-300">{ROLE_LABELS[p.role]}, base {formatMoney(p.basePrice)}</span></span>
+                <span className="min-w-0 flex-1"><span className="block truncate font-medium">{p.name}</span><span className="block text-sm text-slate-300">{roleText(p)}, base {formatMoney(p.basePrice)}</span></span>
                 {p === next && lot ? <span className="px-3 text-sm text-gold-300">Next</span> : <button className="btn-ghost min-h-10 px-3 text-sm" disabled={paused && !lot} onClick={() => control(lot ? 'nominate' : 'next', { playerId: p.id })}>{lot ? 'Make next' : 'Bring in'}</button>}
               </li>
             ))}

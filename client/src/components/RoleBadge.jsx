@@ -1,4 +1,4 @@
-import { ROLE_LABELS } from '@ipl/shared';
+import { ROLE_LABELS, roleText } from '@ipl/shared';
 
 const CLS = {
   BAT: 'border-orange-400/30 bg-orange-400/10 text-orange-300',
@@ -7,8 +7,8 @@ const CLS = {
   WK: 'border-cyan-400/30 bg-cyan-400/10 text-cyan-300',
 };
 
-export default function RoleBadge({ role, short }) {
-  return <span className={`chip ${CLS[role] || ''}`}>{short ? role : ROLE_LABELS[role]}</span>;
+export default function RoleBadge({ role, player, short }) {
+  return <span className={`chip ${CLS[role] || ''}`}>{short ? role : player ? roleText(player) : ROLE_LABELS[role]}</span>;
 }
 
 export function OverseasBadge() {

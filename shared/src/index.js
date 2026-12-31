@@ -7,3 +7,4 @@ export * from './stats.js';
 export * from './fastForward.js';
 export * from './formats.js';
 export * from './retention.js';
+export * from './bowling.js';
