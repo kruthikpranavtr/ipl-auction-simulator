@@ -7,7 +7,7 @@
  *          competition-aware caps (never pays far beyond what any rival can/would pay).
  */
 import { ROLES } from './constants.js';
-import { eligibility, maxBidFor, minNextBid, squadCounts, seededRandom } from './engine.js';
+import { eligibility, maxBidFor, minNextBid, squadCounts, seededRandom, rtmActor } from './engine.js';
 import { getIncrement } from './rules.js';
 
 const PROFILE = {
@@ -148,7 +148,7 @@ export function aiTeams(state) {
  * Returns { teamId, amount } or null.
  */
 export function pickAiBid(state, rnd = Math.random) {
-  if (!state.lot || state.status !== 'running') return null;
+  if (!state.lot || state.lot.rtm || state.status !== 'running') return null;
   const next = minNextBid(state);
   const candidates = [];
   for (const id of aiTeams(state)) {
@@ -175,6 +175,21 @@ export function pickAiBid(state, rnd = Math.random) {
     }
   }
   return { teamId: chosen.teamId, amount: jumpAmount(state, next, chosen.value, candidates.length) };
+}
+
+/** Answer of the AI team whose turn it is in a right-to-match decision (for answerRtm). */
+export function aiRtmAnswer(state, rnd = Math.random) {
+  const id = rtmActor(state);
+  const team = state.teams[id];
+  const { currentBid, rtm } = state.lot;
+  const value = aiValuation(state, id, team.ownerType === 'ai' ? team.aiDifficulty : 'medium');
+  if (rtm.step !== 'raise') return { use: value * 1.1 >= currentBid }; // a player they know is worth a little more
+  // One raise only: go near the own limit, so that matching hurts
+  const next = minNextBid(state);
+  const step = getIncrement(state.rules, next);
+  const target = Math.min(value, Math.max(next, Math.round(currentBid * (1.1 + rnd() * 0.3))));
+  const amount = next + Math.floor((target - next) / step) * step;
+  return { amount: value >= next && amount <= maxBidFor(state, id) ? amount : 0 };
 }
 
 /**

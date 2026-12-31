@@ -44,7 +44,7 @@ export default function RetentionDesk({ meta, myTeamId, isHost, retain, start })
     <div className="mx-auto max-w-7xl px-4 py-8 pb-40 lg:pb-8">
       <h1 className="font-display text-4xl font-semibold">{team ? 'Who stays?' : 'Retentions'}</h1>
       <p className="mt-1 max-w-3xl text-slate-300">
-        {team ? `Keep up to ${RETENTION.max} players: at most ${RETENTION.maxCapped} capped and ${RETENTION.maxUncapped} uncapped. All the others go into the auction. ` : 'The owners now choose who they keep. '}
+        {team ? `Keep up to ${RETENTION.max} players: at most ${RETENTION.maxCapped} capped and ${RETENTION.maxUncapped} uncapped. All the others go into the auction. Every free place is an RTM card: with it you can match the final price for one of your own players. ` : 'The owners now choose who they keep. '}
         Capped players cost {RETENTION.slabs.map((s) => s / 100).join(', ')} crore in the order you pick them, an uncapped player costs {RETENTION.uncappedPrice / 100} crore.
       </p>
 
@@ -76,7 +76,7 @@ export default function RetentionDesk({ meta, myTeamId, isHost, retain, start })
                 <TeamCrest team={team} size={44} className="hidden lg:block" />
                 <div className="min-w-0 flex-1">
                   <div className="font-display text-2xl font-semibold">{formatMoney(budget - cost)} left</div>
-                  <div className="text-sm text-slate-300">{picks.length} of {RETENTION.max} kept for {formatMoney(cost)}</div>
+                  <div className="text-sm text-slate-300">{picks.length} kept for {formatMoney(cost)}, {RETENTION.max - picks.length} RTM card{RETENTION.max - picks.length === 1 ? '' : 's'}</div>
                 </div>
                 <div className="lg:hidden">{solo ? <button className="btn-primary min-h-12" disabled={busy} onClick={go}>Start auction</button> : <button className="btn-primary min-h-12" disabled={saved} onClick={confirm}>{saved ? 'Confirmed' : 'Confirm'}</button>}</div>
               </div>
@@ -116,12 +116,12 @@ export function KeptPlayers({ teams, players }) {
   return (
     <div className="grid gap-x-8 gap-y-6 sm:grid-cols-2">
       {teams.map((t) => {
-        const kept = t.squad.filter((s) => s.retained);
+        const kept = t.squad.filter((s) => s.retained || s.rtm);
         return (
           <section key={t.id}>
             <h4 className="flex items-center gap-2 font-semibold"><TeamCrest team={t} size={28} />{t.name}<span className="ml-auto font-display text-gold-300">{formatMoney(kept.reduce((sum, s) => sum + s.price, 0))}</span></h4>
             <ul className="mt-2 space-y-1.5">
-              {kept.map((s) => <li key={s.playerId} className="flex items-center gap-2 text-sm"><PlayerAvatar player={players[s.playerId]} size={32} rounded="rounded-lg" /><span className="min-w-0 flex-1 truncate">{players[s.playerId]?.name}</span><span>{formatMoney(s.price)}</span></li>)}
+              {kept.map((s) => <li key={s.playerId} className="flex items-center gap-2 text-sm"><PlayerAvatar player={players[s.playerId]} size={32} rounded="rounded-lg" /><span className="min-w-0 flex-1 truncate">{players[s.playerId]?.name}</span>{s.rtm && <span className="font-semibold text-gold-300">RTM</span>}<span>{formatMoney(s.price)}</span></li>)}
               {!kept.length && <li className="text-sm text-slate-300">Kept nobody</li>}
             </ul>
           </section>

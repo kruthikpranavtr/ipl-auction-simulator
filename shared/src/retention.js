@@ -1,6 +1,7 @@
 /**
  * Retentions before a mega auction, with the rules of the last IPL mega auction (2025 season):
- * up to 6 players, at most 5 capped and at most 2 uncapped. Money is in lakhs. The right-to-match card is not simulated.
+ * up to 6 players, at most 5 capped and at most 2 uncapped. Money is in lakhs.
+ * Places that stay free are right-to-match cards in the auction (see engine.js).
  */
 export const RETENTION = { max: 6, maxCapped: 5, maxUncapped: 2, slabs: [1800, 1400, 1100, 1800, 1400], uncappedPrice: 400 };
 
