@@ -1,6 +1,6 @@
 import { AUCTION_STATUS } from './constants.js';
-import { ERR, closeLot, openNextLot, placeBid } from './engine.js';
-import { pickAiBid } from './ai.js';
+import { ERR, answerRtm, closeLot, openNextLot, placeBid, rtmActor } from './engine.js';
+import { aiRtmAnswer, aiTeams, pickAiBid } from './ai.js';
 
 /**
  * Solo mode: the owner does not want this player. The other teams finish their bidding at once and the hammer falls.
@@ -16,7 +16,12 @@ export function skipLot(state, now, { rnd = Math.random, onBid = () => {} } = {}
     const r = pick && placeBid(state, pick.teamId, pick.amount, now, { isAI: true });
     if (r?.ok) { quiet = 0; onBid(r.bid, state.lot); } else quiet += 1;
   }
-  const closed = closeLot(state, now);
+  let closed = state.lot.rtm ? { ok: true, result: { type: 'rtm' } } : closeLot(state, now);
+  while (state.lot) {
+    if (!aiTeams(state).includes(rtmActor(state))) return closed; // an owner must decide about his card
+    closed = answerRtm(state, rtmActor(state), aiRtmAnswer(state, rnd), now);
+    if (!closed.ok) closed = closeLot(state, now);
+  }
   state.nextLotAt = now + Math.min(1500, state.rules.intermissionSec * 1000);
   return closed;
 }

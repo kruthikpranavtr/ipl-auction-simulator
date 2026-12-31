@@ -24,7 +24,9 @@ export default function AuctionDesk({ state, catalog, control }) {
   return (
     <section className="panel p-4 sm:p-5" aria-label="Host desk">
       <div className="flex flex-wrap items-center gap-3">
-        {lot ? (
+        {lot?.rtm ? (
+          <p className="flex min-h-12 flex-1 items-center font-semibold">Wait for the right-to-match decision</p>
+        ) : lot ? (
           <>
             <button className="btn-primary min-h-12 flex-1 text-lg" disabled={paused} onClick={() => control('hammer')}>{lot.highestBidder ? `Sold for ${formatMoney(lot.currentBid)}` : 'Unsold'}</button>
             <button className="btn-ghost min-h-12" disabled={paused} onClick={() => control('time')}>+10 seconds</button>

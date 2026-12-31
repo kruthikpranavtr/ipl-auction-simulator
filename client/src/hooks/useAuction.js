@@ -84,10 +84,11 @@ export function useAuction(auctionId) {
 
   const bid = useCallback((amount) => emitAck('auction:bid', { auctionId, amount }), [auctionId]);
   const retain = useCallback((playerIds) => emitAck('auction:retain', { auctionId, playerIds }), [auctionId]);
+  const rtm = useCallback((answer) => emitAck('auction:rtm', { auctionId, ...answer }), [auctionId]);
   const control = useCallback((action, extra = {}) => emitAck('auction:control', { auctionId, action, ...extra }), [auctionId]);
   const serverNow = useCallback(() => Date.now() + offset.current, []);
 
-  return { meta, state, catalog, myTeamId, isHost, online, connected, error, event, bid, retain, control, serverNow };
+  return { meta, state, catalog, myTeamId, isHost, online, connected, error, event, bid, retain, rtm, control, serverNow };
 }
 
 /** Re-render on an interval; returns the current timestamp. */

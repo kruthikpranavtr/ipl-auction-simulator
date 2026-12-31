@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ERR_MESSAGES, ROLE_LABELS, formatMoney, getIncrement, validateBid } from '@ipl/shared';
+import { ERR_MESSAGES, ROLE_LABELS, formatMoney, getIncrement, validateBid, rtmCards } from '@ipl/shared';
 import { useAuction, useTicker } from '../hooks/useAuction.js';
 import { useToast } from '../components/Toast.jsx';
 import PlayerAvatar from '../components/PlayerAvatar.jsx';
@@ -13,6 +13,7 @@ import Spinner from '../components/Spinner.jsx';
 import { useTeamColours } from '../lib/useTeamColours.js';
 import TeamCrest from '../components/TeamCrest.jsx';
 import { hammer, tick as tickSound } from '../lib/sound.js';
+import RtmPanel from '../components/RtmPanel.jsx';
 import AuctionDesk from '../components/AuctionDesk.jsx';
 import RetentionDesk, { KeptPlayers } from '../components/RetentionDesk.jsx';
 import { Confetti, TeamIntro } from '../components/Celebration.jsx';
@@ -49,6 +50,7 @@ function ResultOverlay({ result, teams, catalog }) {
         <div className={`inline-block rounded-2xl border-[6px] px-10 py-3 font-display text-7xl font-bold uppercase tracking-widest sm:text-8xl ${sold ? 'border-emerald-400 text-emerald-400 shadow-[0_0_80px_rgba(16,157,185,0.4)]' : 'border-red-500 text-red-500 shadow-[0_0_80px_rgba(239,68,68,0.35)]'}`}>
           {sold ? 'Sold!' : 'Unsold'}
         </div>
+        {result.rtm && <div className="mt-3 font-display text-2xl font-semibold text-gold-300">Right to match used</div>}
         <div className="mt-5 rotate-6 space-y-1">
           <div className="font-display text-3xl uppercase text-white">{p?.name}</div>
           {sold && (
@@ -67,7 +69,7 @@ export default function Auction() {
   const { id } = useParams();
   const nav = useNavigate();
   const toast = useToast();
-  const { meta, state, catalog, myTeamId, isHost, online, connected, error, event, bid, retain, control, serverNow } = useAuction(id);
+  const { meta, state, catalog, myTeamId, isHost, online, connected, error, event, bid, retain, rtm, control, serverNow } = useAuction(id);
   const tick = useTicker(100);
   const [overlay, setOverlay] = useState(null);
   const [tab, setTab] = useState('squad');
@@ -218,7 +220,9 @@ export default function Auction() {
   const completed = state.status === 'completed';
   const paused = state.status === 'paused';
   const desk = isHost && meta.hostOnly;
-  const anyKept = meta.format === 'mega' && state.teamOrder.some((t) => teams[t].squad.some((x) => x.retained));
+  const anyKept = Boolean(state.rules.rtm) || (meta.format === 'mega' && state.teamOrder.some((t) => teams[t].squad.some((x) => x.retained)));
+  const cards = myTeam && engineView && state.rules.rtm ? rtmCards(engineView, myTeamId) : null;
+  const formerMine = cards && player?.formerTeam === myTeamId && cards[player.capped ? 'capped' : 'uncapped'] > 0;
   const nextPlayer = state.upcoming?.[0] && catalog?.[state.upcoming[0]];
   const recentSales = state.sold.slice(-12).reverse();
   const bids = lot ? [...lot.bids].reverse() : [];
@@ -251,7 +255,7 @@ export default function Auction() {
             {!connected && <span className="text-xs text-red-300">Reconnecting…</span>}
             <button className="btn-ghost min-h-10 px-2.5 py-1.5 text-xs sm:px-3" onClick={() => setSound(!sound)} aria-pressed={sound}>{sound ? 'Sound on' : 'Sound off'}</button>
             <button className="btn-ghost min-h-10 px-2.5 py-1.5 text-xs sm:px-3" onClick={() => setCompareOpen(true)}>Compare</button>
-            {anyKept && <button className="btn-ghost min-h-10 px-2.5 py-1.5 text-xs sm:px-3" onClick={() => setKeptOpen(true)}>Retentions</button>}
+            {anyKept && <button className="btn-ghost min-h-10 px-2.5 py-1.5 text-xs sm:px-3" onClick={() => setKeptOpen(true)}>{state.rules.rtm ? 'Retentions, RTM' : 'Retentions'}</button>}
             {isHost && !completed && (
               <>
                 {paused ? <button className="btn-primary min-h-10 px-3 py-1.5 text-xs" onClick={() => doControl('resume')}>Resume</button> : <button className="btn-ghost min-h-10 px-2.5 py-1.5 text-xs sm:px-3" onClick={() => doControl('pause')}>Pause</button>}
@@ -267,7 +271,7 @@ export default function Auction() {
       <div className="mx-auto grid max-w-7xl gap-4 grid-cols-[minmax(0,1fr)] px-4 pt-5 lg:grid-cols-[minmax(0,1fr)_340px]">
         {/* stage */}
         <div className="space-y-4">
-          <div className="panel-hi relative overflow-hidden p-5 sm:p-7">
+          <div className={`panel-hi relative overflow-hidden p-5 sm:p-7 ${overlay ? 'min-h-80 sm:min-h-96' : ''}`}>
             <div className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-flame-500/10 blur-3xl" />
             <AnimatePresence>{overlay && <ResultOverlay result={overlay} teams={teams} catalog={catalog} />}</AnimatePresence>
             {paused && !overlay && (
@@ -342,7 +346,8 @@ export default function Auction() {
 
           {/* bid controls */}
           {desk && !completed && catalog && <AuctionDesk state={state} catalog={catalog} control={doControl} />}
-          {!desk && lot && !completed && (
+          {lot?.rtm && !completed && catalog && <RtmPanel key={`${lot.number}-${lot.rtm.step}`} view={engineView} player={player} myTeamId={myTeamId} paused={paused} answer={async (x) => { const r = await rtm(x); if (!r.ok) toast(r.message || 'Action failed', 'error'); }} />}
+          {!desk && lot && !lot.rtm && !completed && (
             <div className="panel sticky bottom-[88px] z-20 p-3 sm:p-4 lg:static">
               {myTeam ? (
                 <>
@@ -375,7 +380,8 @@ export default function Auction() {
                     </span>
                     <span className={reason ? 'text-blue-300' : ''}>{lot.highestBidder === myTeamId ? 'You hold the highest bid' : reason || <span className="hidden sm:inline">Press B or Space to bid</span>}</span>
                   </div>
-                  {needs && <p className="mt-2 text-sm text-slate-200">{lot.highestBidder !== myTeamId && reason ? <span className="text-gold-300 sm:hidden">{reason}. </span> : null}{needs}</p>}
+                  {formerMine && <p className="mt-2 text-sm font-semibold text-gold-300">He was in your squad. If another team wins him, you can use an RTM card.</p>}
+                  {needs && <p className="mt-2 text-sm text-slate-200">{lot.highestBidder !== myTeamId && reason ? <span className="text-gold-300 sm:hidden">{reason}. </span> : null}{needs}{cards ? `. RTM cards: ${cards.total}` : ''}</p>}
                 </>
               ) : (
                 <p className="text-center text-sm text-slate-400">Spectating — you don't own a team in this auction.</p>
@@ -421,7 +427,7 @@ export default function Auction() {
                 <div key={s.lotNumber} className="flex items-center justify-between gap-2 rounded-lg bg-white/[0.02] px-2.5 py-2 text-sm">
                   <div className="min-w-0">
                     <div className="truncate font-medium">{catalog?.[s.playerId]?.name}</div>
-                    <TeamChip team={teams[s.teamId]} small />
+                    <TeamChip team={teams[s.teamId]} small />{s.rtm && <span className="ml-1.5 text-xs font-semibold text-gold-300">RTM</span>}
                   </div>
                   <span className="font-display text-gold-300">{formatMoney(s.price)}</span>
                 </div>
@@ -431,15 +437,15 @@ export default function Auction() {
           {tab === 'next' && (
             <div className="space-y-2">
               {isHost && <input className="input py-2" placeholder="Search queue to nominate…" value={nomQuery} onChange={(e) => setNomQuery(e.target.value)} aria-label="Search queue" />}
-              {(isHost ? nominatable : state.upcoming.map((pid) => catalog?.[pid]).filter(Boolean)).map((p, i) => (
+              {(isHost ? nominatable : state.upcoming.map((pid) => catalog?.[pid]).filter(Boolean)).map((p) => (
                 <div key={p.id} className="flex items-center gap-2 rounded-lg bg-white/[0.02] p-2">
                   <PlayerAvatar player={p} size={30} />
                   <div className="min-w-0 flex-1">
                     <div className="truncate text-sm">{p.name}</div>
                     <div className="text-[11px] text-slate-500">{ROLE_LABELS[p.role]} · {formatMoney(p.basePrice)} · {p.rating}</div>
                   </div>
-                  {isHost && i > 0 && <button className="rounded-md border border-white/10 px-2 py-1 text-[11px] text-slate-300 hover:bg-white/10" onClick={() => doControl('nominate', { playerId: p.id })}>Next</button>}
-                  {isHost && i === 0 && !nomQuery && <span className="text-[10px] uppercase text-gold-300">next</span>}
+                  {isHost && p.id !== state.queue[0] && <button className="rounded-md border border-white/10 px-2 py-1 text-[11px] text-slate-300 hover:bg-white/10" onClick={() => doControl('nominate', { playerId: p.id })}>Next</button>}
+                  {isHost && p.id === state.queue[0] && <span className="text-[10px] uppercase text-gold-300">next</span>}
                 </div>
               ))}
             </div>
@@ -473,7 +479,7 @@ export default function Auction() {
       <Modal open={Boolean(teamModal)} onClose={() => setTeamModal(null)} title="Team dashboard">
         {teamModal && catalog && <TeamDashboard team={teams[teamModal]} players={catalog} rules={state.rules} />}
       </Modal>
-      <Modal open={keptOpen} onClose={() => setKeptOpen(false)} title="Retentions" wide>
+      <Modal open={keptOpen} onClose={() => setKeptOpen(false)} title="Retentions and RTM" wide>
         {catalog && <KeptPlayers teams={state.teamOrder.map((t) => teams[t])} players={catalog} />}
       </Modal>
       <Modal open={compareOpen} onClose={() => setCompareOpen(false)} title="Squad comparison" wide>

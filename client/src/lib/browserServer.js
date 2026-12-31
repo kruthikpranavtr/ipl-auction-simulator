@@ -4,7 +4,7 @@
  * server for everybody in the room (see peer.js). Accounts and the admin panel need the real server.
  */
 import {
-  AUCTION_STATUS, DEFAULT_TEAMS, aiRetentions, nominateSet, priceRetentions, FORMATS, ERR_MESSAGES, ROLES, aiTeams, closeLot, completeAuction, computeResults, computeTeamStats, createAuctionState,
+  AUCTION_STATUS, DEFAULT_TEAMS, aiRetentions, aiRtmAnswer, answerRtm, rtmActor, nominateSet, priceRetentions, FORMATS, ERR_MESSAGES, ROLES, aiTeams, closeLot, completeAuction, computeResults, computeTeamStats, createAuctionState,
   nominatePlayer, normalizeRules, openNextLot, pauseAuction, pickAiBid, placeBid, playOut, publicState, resumeAuction, skipLot, startAuction,
 } from '@ipl/shared';
 import { joinRoom, openRoom } from './peer.js';
@@ -74,7 +74,7 @@ function listPlayers({ q, role, nationality, overseas, available, team, minRatin
     .sort((a, b) => direction * (by === 'name' ? a.name.localeCompare(b.name) : a[by] - b[by]) || a.name.localeCompare(b.name));
   return { items: found.slice((page - 1) * limit, page * limit), total: found.length, page: Number(page), pages: Math.ceil(found.length / limit), nationalities: [...new Set(PLAYERS.map((p) => p.nationality))].sort(), roleCounts };
 }
-const catalog = (state) => Object.fromEntries(Object.values(state.players).map((p) => [p.id, { ...PLAYER[p.id], basePrice: p.basePrice, set: p.set }]));
+const catalog = (state) => Object.fromEntries(Object.values(state.players).map((p) => [p.id, { ...PLAYER[p.id], basePrice: p.basePrice, set: p.set, formerTeam: p.formerTeam }]));
 
 // ---------- storage ----------
 const memory = {};
@@ -141,6 +141,11 @@ function schedule(a) {
     return;
   }
   timers.lot = setTimeout(() => endLot(a), Math.max(0, s.lot.endsAt - Date.now()) + 25);
+  if (s.lot.rtm) {
+    // Give the others a moment to read what is going on
+    if (aiTeams(s).includes(rtmActor(s))) { const { version } = s; timers.ai = setTimeout(() => { if (s.version === version) rtm(a, rtmActor(s), aiRtmAnswer(s)); }, 2200 + Math.random() * 1300); }
+    return;
+  }
   if (!aiTeams(s).length) return;
   const remaining = s.lot.endsAt - Date.now();
   let delay = 550 + Math.random() * 1050;
@@ -169,6 +174,14 @@ function endLot(a) {
   const { result } = closeLot(s, Date.now());
   event(a, result.type, result);
   changed(a);
+}
+/** An answer in a right-to-match decision. */
+function rtm(a, teamId, { use, amount } = {}) {
+  const r = answerRtm(a.state, teamId, { use: use === true, amount: Number(amount) || 0 }, Date.now());
+  if (!r.ok) return no(ERR_MESSAGES[r.error] || r.error, r.error);
+  event(a, r.result.type, r.result);
+  changed(a);
+  return { ok: true };
 }
 function nextLot(a) {
   const s = a.state;
@@ -220,6 +233,7 @@ const CONTROL = {
   },
   hammer: (a) => {
     if (a.state.status !== AUCTION_STATUS.RUNNING || !a.state.lot) return { ok: false, error: 'No player is under the hammer' };
+    if (a.state.lot.rtm) return { ok: false, error: 'Wait for the right-to-match decision' };
     a.state.lot.endsAt = Date.now();
     endLot(a);
     return { ok: true };
@@ -373,6 +387,10 @@ function serve(a, userId, name, payload) {
     return { ok: true };
   }
   if (name === 'auction:retain') return retain(a, a.teams.find((t) => t.ownerId === userId), payload.playerIds);
+  if (name === 'auction:rtm') {
+    const team = a.state && Object.values(a.state.teams).find((t) => t.ownerId === userId);
+    return team ? rtm(a, team.id, payload) : no(ERR_MESSAGES.UNKNOWN_TEAM);
+  }
   if (name === 'auction:bid') {
     const team = a.state && Object.values(a.state.teams).find((t) => t.ownerId === userId);
     return team ? bid(a, team.id, Number(payload.amount), false) : no(ERR_MESSAGES.UNKNOWN_TEAM);
@@ -445,7 +463,7 @@ function clean(data, code) {
   for (const x of catalogs) {
     x.catalog = Object.fromEntries(Object.entries(x.catalog).map(([id, p]) => [id, {
       ...(PLAYER[id] || { id, name: String(p?.name).slice(0, 60), role: ROLES.includes(p?.role) ? p.role : 'BAT', nationality: String(p?.nationality).slice(0, 40), overseas: Boolean(p?.overseas), rating: Number(p?.rating) || 50, stats: {} }),
-      basePrice: Number(p?.basePrice) || 0, set: String(p?.set || '').slice(0, 40),
+      formerTeam: p?.formerTeam ? String(p.formerTeam).slice(0, 40) : undefined, basePrice: Number(p?.basePrice) || 0, set: String(p?.set || '').slice(0, 40),
     }]));
   }
   return walk(data);
@@ -540,6 +558,7 @@ export async function ask(name, payload = {}) {
     return { ok: true };
   }
   if (name === 'auction:retain') return retain(a, a.teams.find((t) => t.id === a.myTeamId), payload.playerIds);
+  if (name === 'auction:rtm') return rtm(a, a.myTeamId, payload);
   if (name === 'auction:bid') return bid(a, a.myTeamId, Number(amount), false);
   return control(a, action, rest);
 }
@@ -564,8 +583,9 @@ function stateOf({ id, rules, teams, format, retention, hostOnly }) {
   // Teams of the AI, and owners who did not choose in time, keep what the AI thinks is right
   const keep = teams.map((t) => (retention ? priceRetentions(retention[t.id]?.map((p) => PLAYER[p]) || aiRetentions(squadOf(t))).kept : []));
   const gone = new Set(keep.flat().map((k) => k.player.id));
+  const former = Object.fromEntries(retention ? teams.flatMap((t) => squadOf(t).map((p) => [p.id, t.id])) : []);
   return createAuctionState({
-    rules: { ...rules, hostPicks: Boolean(hostOnly) }, seed: `${id}-${Date.now()}`, players: mini ? AUCTION_POOL : PLAYERS.filter((p) => p.available && !gone.has(p.id)),
+    rules: { ...rules, hostPicks: Boolean(hostOnly), rtm: Boolean(retention) }, seed: `${id}-${Date.now()}`, players: mini ? AUCTION_POOL : PLAYERS.filter((p) => p.available && !gone.has(p.id)).map((p) => ({ ...p, formerTeam: former[p.id] })),
     teams: teams.map((t, i) => ({ ...t, ...(mini && { purse: SQUADS[i].purseBefore, retained: SQUADS[i].kept.map((p) => ({ player: p, price: p.lastPrice })) }), ...(retention && { retained: keep[i] }) })),
   });
 }

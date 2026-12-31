@@ -5,6 +5,7 @@
  * The server is the only party that runs it authoritatively; clients only render the state.
  * Time is always passed in (`now`, epoch ms) so the engine is deterministic and testable.
  */
+import { RETENTION } from './retention.js';
 import { AUCTION_STATUS, HOME_COUNTRY, ROLES } from './constants.js';
 import { getIncrement } from './rules.js';
 
@@ -20,6 +21,8 @@ export const ERR = {
   OVERSEAS_FULL: 'OVERSEAS_LIMIT',
   BUDGET: 'INSUFFICIENT_PURSE',
   JUMP_TOO_HIGH: 'BID_JUMP_TOO_HIGH',
+  RTM_OPEN: 'RTM_OPEN',
+  RTM_TURN: 'RTM_NOT_YOUR_TURN',
 };
 
 export const ERR_MESSAGES = {
@@ -34,6 +37,8 @@ export const ERR_MESSAGES = {
   [ERR.OVERSEAS_FULL]: 'Overseas player limit reached',
   [ERR.BUDGET]: 'Not enough purse (including reserve to complete the minimum squad)',
   [ERR.JUMP_TOO_HIGH]: 'Bid jump is too large',
+  [ERR.RTM_OPEN]: 'Bidding is over. The right-to-match card is being decided',
+  [ERR.RTM_TURN]: 'It is not your turn to decide',
 };
 
 const MAX_JUMP_STEPS = 20; // guard against fat-finger bids
@@ -120,9 +125,10 @@ export function createAuctionState({ rules, teams, players, seed = 'ipl' }) {
     rating: Number(p.rating) || 50,
     basePrice: Math.max(1, Math.round(effectiveBase(p))),
     status: 'available',
+    ...(p.formerTeam && { formerTeam: String(p.formerTeam), capped: Boolean(p.capped) }),
   });
   let pool = players.map(toEntry);
-  const kept = teams.flatMap((t) => (t.retained || []).map((r) => ({ ...toEntry(r.player), status: 'retained', soldTo: String(t.id), soldPrice: r.price })));
+  const kept = teams.flatMap((t) => (t.retained || []).map((r) => ({ ...toEntry(r.player), status: 'retained', capped: Boolean(r.player.capped), soldTo: String(t.id), soldPrice: r.price })));
   if (rules.poolSize > 0 && pool.length > rules.poolSize) {
     pool = pool.sort((a, b) => b.rating - a.rating).slice(0, rules.poolSize);
   }
@@ -290,6 +296,7 @@ export function openNextLot(state, now) {
 export function validateBid(state, teamId, amount, now) {
   if (state.status !== AUCTION_STATUS.RUNNING) return { ok: false, error: ERR.NOT_RUNNING };
   if (!state.lot) return { ok: false, error: ERR.NO_LOT };
+  if (state.lot.rtm) return { ok: false, error: ERR.RTM_OPEN };
   if (!state.teams[teamId]) return { ok: false, error: ERR.UNKNOWN_TEAM };
   if (!Number.isSafeInteger(amount) || amount <= 0) return { ok: false, error: ERR.NOT_INTEGER };
   if (now >= state.lot.endsAt) return { ok: false, error: ERR.TIME_UP };
@@ -321,21 +328,95 @@ export function placeBid(state, teamId, amount, now, meta = {}) {
   return { ok: true, bid, lot };
 }
 
-/** Hammer falls: SOLD to the highest bidder, or UNSOLD. */
+/**
+ * Hammer falls: SOLD to the highest bidder, or UNSOLD. When the player's former team may use a right-to-match card,
+ * the lot stays open and the result is { type: 'rtm', step }. Calling it again ends the current step without an answer.
+ */
 export function closeLot(state, now) {
-  const lot = state.lot;
+  const { lot } = state;
   if (!lot) return { ok: false, error: ERR.NO_LOT };
+  // No answer in time: no card, no raise, no match
+  if (lot.rtm) return lot.rtm.step === 'raise' ? settle(state, lot.rtm.teamId, now) : settle(state, lot.highestBidder, now);
+  const former = rtmTeam(state);
+  return former ? rtmStep(state, 'ask', now, former) : settle(state, lot.highestBidder, now);
+}
+
+// ---------- right to match (RTM) ----------
+
+/** Seconds that each side has to decide. */
+export const RTM_SEC = 15;
+
+/** Cards a team still has: every free place of its retentions (6, at most 5 capped and 2 uncapped) is one card. */
+export function rtmCards(state, teamId) {
+  const mine = state.teams[teamId].squad.filter((s) => s.retained || s.rtm).map((s) => state.players[s.playerId]);
+  const capped = mine.filter((p) => p?.capped).length;
+  const total = state.rules.rtm ? Math.max(0, RETENTION.max - mine.length) : 0;
+  return { total, capped: Math.min(total, Math.max(0, RETENTION.maxCapped - capped)), uncapped: Math.min(total, Math.max(0, RETENTION.maxUncapped - (mine.length - capped))) };
+}
+/** Whether the team may take the current player for this price with a card. */
+function canMatch(state, teamId, price) {
+  const team = state.teams[teamId];
+  const player = state.players[state.lot.playerId];
+  if (!team || rtmCards(state, teamId)[player.capped ? 'capped' : 'uncapped'] < 1) return false;
+  if (team.squad.length >= state.rules.maxSquad) return false;
+  if (player.overseas && squadCounts(state, teamId).overseas >= state.rules.maxOverseas) return false;
+  return maxBidFor(state, teamId) >= price;
+}
+/** The former team that may use a card on the current player now, or null. */
+export function rtmTeam(state) {
+  const { lot } = state;
+  if (!state.rules.rtm || !lot?.highestBidder) return null;
+  const former = state.players[lot.playerId].formerTeam;
+  return former && former !== lot.highestBidder && canMatch(state, former, lot.currentBid) ? former : null;
+}
+/** The team that must decide now, or null. */
+export const rtmActor = (state) => (state.lot?.rtm ? (state.lot.rtm.step === 'raise' ? state.lot.highestBidder : state.lot.rtm.teamId) : null);
+
+function rtmStep(state, step, now, teamId = state.lot.rtm.teamId) {
+  const { lot } = state;
+  lot.rtm = { teamId, step };
+  lot.endsAt = now + RTM_SEC * 1000;
+  bump(state);
+  return { ok: true, result: { type: 'rtm', step, teamId, bidderId: lot.highestBidder, playerId: lot.playerId, price: lot.currentBid, lotNumber: lot.number, at: now } };
+}
+/**
+ * Rules of the 2025 mega auction: the former team says if it uses its card ('ask'), then the highest bidder may raise once to
+ * any amount ('raise'), and the former team matches that amount or lets the player go ('match').
+ * answer: { use: boolean } for 'ask' and 'match', { amount } for 'raise' (no amount: no raise). Returns { ok, result } like closeLot.
+ */
+export function answerRtm(state, teamId, { use, amount } = {}, now) {
+  if (state.status !== AUCTION_STATUS.RUNNING) return { ok: false, error: ERR.NOT_RUNNING };
+  const { lot } = state;
+  if (!lot?.rtm || rtmActor(state) !== teamId) return { ok: false, error: ERR.RTM_TURN };
+  if (now >= lot.endsAt) return { ok: false, error: ERR.TIME_UP };
+  const former = lot.rtm.teamId;
+  if (lot.rtm.step === 'ask') return use ? rtmStep(state, 'raise', now) : settle(state, lot.highestBidder, now);
+  if (lot.rtm.step === 'match') return settle(state, use ? former : lot.highestBidder, now);
+  if (!amount) return settle(state, former, now);
+  if (!Number.isSafeInteger(amount)) return { ok: false, error: ERR.NOT_INTEGER };
+  if (amount < minNextBid(state)) return { ok: false, error: ERR.TOO_LOW };
+  if (amount > maxBidFor(state, teamId)) return { ok: false, error: ERR.BUDGET };
+  lot.currentBid = amount;
+  lot.bids.push({ teamId, amount, at: now, byUserId: null, isAI: state.teams[teamId].ownerType === 'ai', raise: true });
+  // Too expensive for the former team: the card is of no use
+  return canMatch(state, former, amount) ? rtmStep(state, 'match', now) : settle(state, lot.highestBidder, now);
+}
+
+/** Gives the player to the winner (or to nobody) and ends the lot. */
+function settle(state, winner, now) {
+  const { lot } = state;
   const player = state.players[lot.playerId];
   let result;
-  if (lot.highestBidder) {
-    const team = state.teams[lot.highestBidder];
+  if (winner) {
+    const team = state.teams[winner];
+    const card = winner !== lot.highestBidder && { rtm: true };
     if (team.purse < lot.currentBid) throw new Error('Invariant violated: purse below winning bid');
     team.purse -= lot.currentBid;
-    team.squad.push({ playerId: player.id, price: lot.currentBid, lotNumber: lot.number, phase: lot.phase });
+    team.squad.push({ playerId: player.id, price: lot.currentBid, lotNumber: lot.number, phase: lot.phase, ...card });
     player.status = 'sold';
     player.soldTo = team.id;
     player.soldPrice = lot.currentBid;
-    const rec = { playerId: player.id, teamId: team.id, price: lot.currentBid, lotNumber: lot.number, phase: lot.phase };
+    const rec = { playerId: player.id, teamId: team.id, price: lot.currentBid, lotNumber: lot.number, phase: lot.phase, ...card };
     state.sold.push(rec);
     result = { type: 'sold', ...rec, bids: lot.bids.length };
   } else {
