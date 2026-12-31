@@ -232,13 +232,40 @@ export default function Auction() {
   const needs = myTeam && catalog ? squadNeeds(myTeam, catalog, state.rules) : '';
   const nominatable = isHost && catalog ? state.queue.map((pid) => catalog[pid]).filter((p) => p && p.name.toLowerCase().includes(nomQuery.toLowerCase())).slice(0, 30) : [];
 
+  const bidFeed = (
+    <>
+      <div className="mb-2 flex items-center justify-between">
+        <h3 className="font-display text-sm uppercase tracking-widest text-slate-400">Bid history</h3>
+        <span className="text-xs text-slate-500">{bids.length} bid{bids.length === 1 ? '' : 's'}</span>
+      </div>
+      <div className={`space-y-1.5 overflow-y-auto scrollbar-thin ${desk ? '' : 'max-h-52'}`}>
+        <AnimatePresence initial={false}>
+          {bids.map((b, i) => (
+            <motion.div key={`${b.at}-${b.amount}`} initial={{ opacity: 0, x: -20, height: 0 }} animate={{ opacity: 1, x: 0, height: 'auto' }} className={`flex items-center justify-between rounded-lg px-3 py-1.5 ${i === 0 ? 'bg-gold-400/10' : 'bg-white/[0.02]'}`}>
+              <div className="flex items-center gap-2">
+                <TeamChip team={teams[b.teamId]} small />
+                <span className="text-xs text-slate-400">{b.isAI ? 'AI' : teams[b.teamId]?.ownerName}</span>
+              </div>
+              <span className="font-display tabular-nums text-gold-300">{formatMoney(b.amount)}</span>
+            </motion.div>
+          ))}
+        </AnimatePresence>
+        {!bids.length && <p className="py-3 text-center text-xs text-slate-500">Waiting for the first paddle…</p>}
+      </div>
+    </>
+  );
+  // The host's desk fills the screen: sales on the left, the player in the middle, the waiting players on the right
+  const shownTab = desk ? (tab === 'bids' ? 'bids' : 'sales') : tab;
+  const wide = desk && !completed;
+  const tight = wide && window.innerWidth < 1280;
+
   return (
-    <div className="stadium-lights min-h-[calc(100vh-4rem)] pb-36">
+    <div className={`stadium-lights min-h-[calc(100vh-4rem)] pb-36 ${wide ? 'lg:flex lg:h-[calc(100dvh-65px)] lg:min-h-0 lg:flex-col lg:pb-[112px]' : ''}`}>
       <TeamIntro team={intro} />
       <Confetti burst={won} colours={[myTeam?.color || '#ffffff', '#ffffff', '#ffd15c']} />
       {/* top bar */}
       <div className="border-b border-white/5 bg-night-950">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3">
+        <div className={`mx-auto flex flex-wrap items-center justify-between gap-3 px-4 py-3 ${wide ? 'max-w-[1800px]' : 'max-w-7xl'}`}>
           <div className="flex items-center gap-3">
             <span className={`flex items-center gap-1.5 rounded-md px-2 py-1 text-[11px] font-bold uppercase tracking-wider ${completed ? 'bg-emerald-500/20 text-emerald-300' : paused ? 'bg-blue-500/20 text-blue-300' : 'bg-red-600 text-white'}`}>
               {!completed && !paused && <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-white" />}
@@ -270,10 +297,10 @@ export default function Auction() {
         </div>
       </div>
 
-      <div className="mx-auto grid max-w-7xl gap-4 grid-cols-[minmax(0,1fr)] px-4 pt-5 lg:grid-cols-[minmax(0,1fr)_340px]">
+      <div className={`mx-auto grid w-full gap-4 grid-cols-[minmax(0,1fr)] px-4 pt-5 ${wide ? 'max-w-[1800px] lg:min-h-0 lg:flex-1 lg:grid-cols-[220px_minmax(0,1fr)_320px] lg:grid-rows-[minmax(0,1fr)] xl:grid-cols-[260px_minmax(0,1fr)_380px]' : 'max-w-7xl lg:grid-cols-[minmax(0,1fr)_340px]'}`}>
         {/* stage */}
-        <div className="space-y-4">
-          <div className={`panel-hi relative overflow-hidden p-5 sm:p-7 ${overlay ? 'min-h-80 sm:min-h-96' : ''}`}>
+        <div className={wide ? 'flex min-w-0 flex-col gap-4 lg:order-2 lg:min-h-0 lg:overflow-y-auto' : 'space-y-4'}>
+          <div className={`panel-hi relative overflow-hidden p-5 sm:p-7 ${wide ? 'lg:flex lg:flex-1 lg:flex-col lg:justify-center' : ''} ${overlay ? 'min-h-80 sm:min-h-96' : ''}`}>
             <div className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-flame-500/10 blur-3xl" />
             <AnimatePresence>{overlay && <ResultOverlay result={overlay} teams={teams} catalog={catalog} />}</AnimatePresence>
             {paused && !overlay && (
@@ -295,7 +322,7 @@ export default function Auction() {
               <AnimatePresence mode="wait">
                 <motion.div key={lot.playerId} initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -40 }} transition={{ duration: 0.35 }} className="relative grid grid-cols-[auto_1fr_auto] items-center gap-3 sm:gap-6">
                   <div className="relative mx-auto">
-                    <PlayerAvatar player={player} size={isMobile ? 72 : 150} className="ring-4 ring-gold-400/30" />
+                    <PlayerAvatar player={player} size={isMobile ? 72 : tight ? 84 : desk ? 120 : 150} className="ring-4 ring-gold-400/30" />
                     <span className="absolute -bottom-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-night-950 px-2 py-0.5 font-display text-[10px] sm:px-3 sm:py-1 sm:text-xs uppercase tracking-widest text-gold-300 ring-1 ring-gold-400/40">Lot #{lot.number}</span>
                   </div>
                   <div className="min-w-0">
@@ -304,14 +331,14 @@ export default function Auction() {
                       {player.overseas && <OverseasBadge />}
                       {lot.phase === 'reauction' && <span className="chip border-blue-400/30 bg-blue-400/10 text-blue-300">Re-auction</span>}
                     </div>
-                    <h2 className="mt-2 font-display text-2xl font-bold uppercase leading-none sm:text-5xl">{player.name}</h2>
-                    <p className="mt-2 text-xs text-slate-400 sm:text-sm">{player.nationality}<span className="hidden sm:inline"> · {player.battingStyle || '—'} · {player.bowlingStyle || '—'}</span></p>
+                    <h2 className={`mt-2 font-display text-2xl font-bold uppercase leading-none ${desk ? 'sm:text-3xl 2xl:text-5xl' : 'sm:text-5xl'}`}>{player.name}</h2>
+                    <p className="mt-2 text-xs text-slate-400 sm:text-sm">{player.nationality}<span className={tight ? 'hidden' : 'hidden sm:inline'}> · {player.battingStyle || '—'} · {player.bowlingStyle || '—'}</span></p>
                     <p className="text-xs text-slate-500">{player.season || 'IPL'}: {player.previousTeam || '—'}{player.lastPrice ? ` · ${formatMoney(player.lastPrice)}` : ''}</p>
                     <div className="mt-3 max-w-xs"><RatingBar value={player.rating} /></div>
                     <div className="mt-2 text-sm text-slate-400">Base price <span className="font-display text-lg text-white">{formatMoney(lot.basePrice)}</span></div>
                   </div>
                   <div className="flex items-center justify-center">
-                    <TimerRing remainingMs={remaining} totalMs={totalMs} paused={paused} size={isMobile ? 76 : 120} />
+                    <TimerRing remainingMs={remaining} totalMs={totalMs} paused={paused} size={isMobile ? 76 : tight ? 76 : desk ? 96 : 120} />
                   </div>
                 </motion.div>
               </AnimatePresence>
@@ -323,11 +350,11 @@ export default function Auction() {
             )}
 
             {/* current bid bar */}
-            {lot && !completed && (
+            {lot && !completed && !(wide && lot.rtm) && (
               <div className="relative mt-6 hidden sm:grid grid-cols-2 items-center gap-3 rounded-2xl bg-night-950/70 p-4">
                 <div>
                   <div className="text-[13px] text-slate-400">{lot.currentBid ? 'Current bid' : 'Opening at base price'}</div>
-                  <motion.div key={flash || 'x'} initial={{ scale: 1.25 }} animate={{ scale: 1 }} className="origin-left font-display text-3xl text-gold-300 font-bold tabular-nums sm:text-6xl">
+                  <motion.div key={flash || 'x'} initial={{ scale: 1.25 }} animate={{ scale: 1 }} className={`origin-left whitespace-nowrap font-display text-3xl text-gold-300 font-bold tabular-nums ${tight ? 'sm:text-4xl' : 'sm:text-6xl'}`}>
                     {formatMoney(lot.currentBid ?? lot.basePrice)}
                   </motion.div>
                 </div>
@@ -347,8 +374,7 @@ export default function Auction() {
           </div>
 
           {/* bid controls */}
-          {desk && !completed && catalog && <AuctionDesk state={state} catalog={catalog} control={doControl} />}
-          {lot?.rtm && !completed && catalog && <RtmPanel key={`${lot.number}-${lot.rtm.step}`} view={engineView} player={player} myTeamId={myTeamId} paused={paused} answer={async (x) => { const r = await rtm(x); if (!r.ok) toast(r.message || 'Action failed', 'error'); }} />}
+          {lot?.rtm && !completed && catalog && <RtmPanel key={`${lot.number}-${lot.rtm.step}`} view={engineView} player={player} myTeamId={myTeamId} paused={paused} still={wide} answer={async (x) => { const r = await rtm(x); if (!r.ok) toast(r.message || 'Action failed', 'error'); }} />}
           {!desk && lot && !lot.rtm && !completed && (
             <div className="panel sticky bottom-[88px] z-20 p-3 sm:p-4 lg:static">
               {myTeam ? (
@@ -382,38 +408,21 @@ export default function Auction() {
             </div>
           )}
 
-          {/* bid feed */}
-          <div className="panel p-4">
-            <div className="mb-2 flex items-center justify-between">
-              <h3 className="font-display text-sm uppercase tracking-widest text-slate-400">Bid history</h3>
-              <span className="text-xs text-slate-500">{bids.length} bid{bids.length === 1 ? '' : 's'}</span>
-            </div>
-            <div className="max-h-52 space-y-1.5 overflow-y-auto scrollbar-thin">
-              <AnimatePresence initial={false}>
-                {bids.map((b, i) => (
-                  <motion.div key={`${b.at}-${b.amount}`} initial={{ opacity: 0, x: -20, height: 0 }} animate={{ opacity: 1, x: 0, height: 'auto' }} className={`flex items-center justify-between rounded-lg px-3 py-1.5 ${i === 0 ? 'bg-gold-400/10' : 'bg-white/[0.02]'}`}>
-                    <div className="flex items-center gap-2">
-                      <TeamChip team={teams[b.teamId]} small />
-                      <span className="text-xs text-slate-400">{b.isAI ? 'AI' : teams[b.teamId]?.ownerName}</span>
-                    </div>
-                    <span className="font-display tabular-nums text-gold-300">{formatMoney(b.amount)}</span>
-                  </motion.div>
-                ))}
-              </AnimatePresence>
-              {!bids.length && <p className="py-3 text-center text-xs text-slate-500">Waiting for the first paddle…</p>}
-            </div>
-          </div>
+          {!desk && <div className="panel p-4">{bidFeed}</div>}
         </div>
 
+        {wide && catalog && <AuctionDesk state={state} catalog={catalog} control={doControl} />}
+
         {/* side panel */}
-        <aside className="panel h-fit p-4">
+        <aside className={`panel p-4 ${wide ? 'lg:order-1 lg:min-h-0 lg:overflow-y-auto scrollbar-thin' : 'h-fit'}`}>
           <div className="mb-3 grid auto-cols-fr grid-flow-col gap-1 rounded-xl bg-night-950 p-1 text-xs">
-            {[['squad', 'My squad'], ['sales', 'Sales'], ['next', isHost ? 'Queue' : 'Up next']].filter(([k]) => !desk || k === 'sales').map(([k, l]) => (
-              <button key={k} onClick={() => setTab(k)} className={`rounded-lg py-1.5 font-semibold ${tab === k || desk ? 'bg-night-700 text-white' : 'text-slate-400'}`}>{l}</button>
+            {(desk ? [['sales', 'Sales'], ['bids', 'Bids']] : [['squad', 'My squad'], ['sales', 'Sales'], ['next', isHost ? 'Queue' : 'Up next']]).map(([k, l]) => (
+              <button key={k} onClick={() => setTab(k)} className={`rounded-lg py-1.5 font-semibold ${shownTab === k ? 'bg-night-700 text-white' : 'text-slate-400'}`}>{l}</button>
             ))}
           </div>
           {tab === 'squad' && !desk && (myTeam && catalog ? <TeamDashboard team={myTeam} players={catalog} rules={state.rules} /> : <p className="p-4 text-sm text-slate-500">You are spectating.</p>)}
-          {(tab === 'sales' || desk) && (
+          {shownTab === 'bids' && bidFeed}
+          {shownTab === 'sales' && (
             <div className="space-y-1.5">
               {!recentSales.length && <p className="p-4 text-center text-sm text-slate-500">No sales yet.</p>}
               {recentSales.map((s) => (
@@ -448,7 +457,7 @@ export default function Auction() {
 
       {/* team purse strip */}
       <div className="fixed inset-x-0 bottom-0 z-30 border-t border-white/10 bg-night-950">
-        <div className="mx-auto flex max-w-7xl gap-2 overflow-x-auto px-4 py-2.5 scrollbar-thin">
+        <div className={`mx-auto flex gap-2 overflow-x-auto px-4 py-2.5 scrollbar-thin ${wide ? 'max-w-[1800px]' : 'max-w-7xl'}`}>
           {state.teamOrder.map((tid) => {
             const t = teams[tid];
             const isLeader = lot?.highestBidder === tid;
