@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { FORMATS, RETENTION, ROLE_LABELS, formatMoney, priceRetentions } from '@ipl/shared';
+import { FORMATS, RETENTION, formatMoney, priceRetentions, roleText } from '@ipl/shared';
 import { squadOf } from '../lib/browserServer.js';
 import { useToast } from './Toast.jsx';
 import PlayerAvatar from './PlayerAvatar.jsx';
@@ -59,7 +59,7 @@ export default function RetentionDesk({ meta, myTeamId, isHost, retain, start })
                     <PlayerAvatar player={p} size={52} rounded="rounded-xl" />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate font-semibold">{p.name}</span>
-                      <span className="block text-sm text-slate-300">{ROLE_LABELS[p.role]}, <Kind player={p} /></span>
+                      <span className="block text-sm text-slate-300">{roleText(p)}, <Kind player={p} /></span>
                     </span>
                     {place >= 0 ? <span className="whitespace-nowrap font-display text-lg text-gold-300">{formatMoney(kept[place].price)}</span> : <span className="font-display text-lg text-slate-300" title="Simulator rating">{p.rating}</span>}
                   </button>

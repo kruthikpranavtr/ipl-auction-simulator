@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ROLE_LABELS, formatMoney } from '@ipl/shared';
+import { formatMoney, roleText } from '@ipl/shared';
 import PlayerAvatar from '../components/PlayerAvatar.jsx';
 import { AUCTION_POOL, DATA_DATE, SQUADS } from '../lib/browserServer.js';
 import { DEFAULT_TEAMS } from '@ipl/shared';
@@ -48,7 +48,7 @@ export default function Squads() {
               <tr key={p.id} className="border-b border-white/[0.07]">
                 <td className="px-2 py-3 font-medium sm:px-4"><span className="flex items-center gap-3"><span className="hidden sm:block"><PlayerAvatar player={p} size={44} rounded="rounded-xl" /></span><span>{p.name}{p.overseas && <span className="ml-1.5 text-slate-400" title={p.nationality}>✈<span className="sr-only"> overseas</span></span>}{(p.outReason || p.replaces) && <span className="block text-[13px] font-normal text-slate-300">{p.outReason || `for ${p.replaces}`}</span>}</span></span></td>
                 <td className="px-2 sm:px-4"><span className={team && p.isNew ? 'rounded-md bg-gold-300 px-2 py-0.5 text-[13px] font-semibold text-night-950' : 'text-slate-300'}>{p.status}</span></td>
-                <td className="px-2 text-slate-300 sm:px-4">{ROLE_LABELS[p.role]}</td>
+                <td className="px-2 text-slate-300 sm:px-4">{roleText(p)}</td>
                 <td className="hidden px-4 text-right text-slate-300 sm:table-cell">{p.isNew ? formatMoney(p.basePrice) : '—'}</td>
                 <td className="whitespace-nowrap px-2 text-right font-display text-gold-300 sm:px-4 sm:text-lg">{p.lastPrice ? formatMoney(p.lastPrice) : '—'}</td>
               </tr>

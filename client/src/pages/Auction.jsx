@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ERR_MESSAGES, ROLE_LABELS, formatMoney, getIncrement, validateBid, rtmCards } from '@ipl/shared';
+import { ERR_MESSAGES, ROLE_LABELS, formatMoney, getIncrement, validateBid, rtmCards, roleText } from '@ipl/shared';
 import { useAuction, useTicker } from '../hooks/useAuction.js';
 import { useToast } from '../components/Toast.jsx';
 import PlayerAvatar from '../components/PlayerAvatar.jsx';
@@ -298,7 +298,7 @@ export default function Auction() {
                   </div>
                   <div className="min-w-0">
                     <div className="flex flex-wrap gap-1.5">
-                      <RoleBadge role={player.role} />
+                      <RoleBadge role={player.role} player={player} />
                       {player.overseas && <OverseasBadge />}
                       {lot.phase === 'reauction' && <span className="chip border-blue-400/30 bg-blue-400/10 text-blue-300">Re-auction</span>}
                     </div>
@@ -442,7 +442,7 @@ export default function Auction() {
                   <PlayerAvatar player={p} size={30} />
                   <div className="min-w-0 flex-1">
                     <div className="truncate text-sm">{p.name}</div>
-                    <div className="text-[11px] text-slate-500">{ROLE_LABELS[p.role]} · {formatMoney(p.basePrice)} · {p.rating}</div>
+                    <div className="text-[11px] text-slate-500">{roleText(p)} · {formatMoney(p.basePrice)} · {p.rating}</div>
                   </div>
                   {isHost && p.id !== state.queue[0] && <button className="rounded-md border border-white/10 px-2 py-1 text-[11px] text-slate-300 hover:bg-white/10" onClick={() => doControl('nominate', { playerId: p.id })}>Next</button>}
                   {isHost && p.id === state.queue[0] && <span className="text-[10px] uppercase text-gold-300">next</span>}

@@ -1,3 +1,4 @@
+import { BROWSER_MODE } from '../lib/mode.js';
 import { useEffect, useState } from 'react';
 import { ROLES, ROLE_LABELS, formatMoney } from '@ipl/shared';
 import { api } from '../lib/api.js';
@@ -12,7 +13,7 @@ import DemoNotice from '../components/DemoNotice.jsx';
 const TEAMS = ['CSK', 'MI', 'RCB', 'KKR', 'SRH', 'RR', 'GT', 'LSG', 'DC', 'PBKS'];
 
 export default function Players() {
-  const [filters, setFilters] = useState({ q: '', role: '', nationality: '', overseas: '', team: '', sort: '-rating', available: '' });
+  const [filters, setFilters] = useState({ q: '', role: '', nationality: '', overseas: '', bowling: '', team: '', sort: '-rating', available: '' });
   const [page, setPage] = useState(1);
   const [data, setData] = useState(null);
   const [err, setErr] = useState('');
@@ -46,6 +47,13 @@ export default function Players() {
           <option value="">All roles</option>
           {ROLES.map((r) => <option key={r} value={r}>{ROLE_LABELS[r]}</option>)}
         </select>
+        {BROWSER_MODE && (
+          <select aria-label="Bowling" className="input" value={filters.bowling} onChange={set('bowling')}>
+            <option value="">Any bowling</option>
+            <option value="fast">Fast and medium</option>
+            <option value="spin">Spin</option>
+          </select>
+        )}
         <select aria-label="Nationality" className="input" value={filters.nationality} onChange={set('nationality')}>
           <option value="">All countries</option>
           {data?.nationalities?.map((n) => <option key={n}>{n}</option>)}
@@ -106,7 +114,7 @@ export default function Players() {
                   {p.previousTeam && <div className="mt-1 inline-block rounded-md bg-white/5 px-1.5 py-0.5 font-display text-[11px] tracking-wider text-gold-300">{p.previousTeam} {p.season}</div>}
                 </div>
               </div>
-              <div className="flex flex-wrap gap-1.5"><RoleBadge role={p.role} />{p.overseas && <OverseasBadge />}</div>
+              <div className="flex flex-wrap gap-1.5"><RoleBadge role={p.role} player={p} />{p.overseas && <OverseasBadge />}</div>
               <dl className="grid grid-cols-2 gap-x-2 text-[11px] leading-snug">
                 <div className="min-w-0"><dt className="text-slate-500">Batting</dt><dd className="truncate text-slate-300">{p.battingStyle || '—'}</dd></div>
                 <div className="min-w-0"><dt className="text-slate-500">Bowling</dt><dd className="truncate text-slate-300">{p.bowlingStyle || '—'}</dd></div>

@@ -5,6 +5,7 @@
  * The server is the only party that runs it authoritatively; clients only render the state.
  * Time is always passed in (`now`, epoch ms) so the engine is deterministic and testable.
  */
+import { bowlingType } from './bowling.js';
 import { RETENTION } from './retention.js';
 import { AUCTION_STATUS, HOME_COUNTRY, ROLES } from './constants.js';
 import { getIncrement } from './rules.js';
@@ -77,11 +78,13 @@ export function isOverseas(player) {
   return player.overseas ?? (player.nationality && player.nationality !== HOME_COUNTRY);
 }
 
-const SET_NAMES = { BAT: 'Batters', AR: 'All-rounders', WK: 'Wicketkeepers', BOWL: 'Bowlers' };
+const SET_NAMES = { BAT: 'Batters', AR: 'All-rounders', WK: 'Wicketkeepers', FAST: 'Fast bowlers', SPIN: 'Spinners', BOWL: 'Bowlers' };
+// As in the real auction, fast bowlers and spinners are separate sets
+const setOf = (p) => (p.role === 'BOWL' && p.bowls ? (p.bowls === 'spin' ? 'SPIN' : 'FAST') : p.role);
 
 /** Order players for the auction according to rules.playerOrder. Gives every player the name of his set (player.set). */
 export function orderPlayers(players, rules, seed = 'ipl') {
-  for (const p of players) p.set = SET_NAMES[p.role];
+  for (const p of players) p.set = SET_NAMES[setOf(p)];
   const rnd = seededRandom(seed);
   if (rules.playerOrder === 'random') return shuffle(players, rnd);
   if (rules.playerOrder === 'rating') return players.slice().sort((a, b) => b.rating - a.rating);
@@ -91,7 +94,7 @@ export function orderPlayers(players, rules, seed = 'ipl') {
   const rest = sorted.slice(marquee.length);
   for (const p of marquee) p.set = 'Marquee';
   const sets = [];
-  const roleOrder = ['BAT', 'AR', 'WK', 'BOWL'];
+  const roleOrder = ['BAT', 'AR', 'WK', 'FAST', 'SPIN', 'BOWL'];
   const tiers = [
     (p) => p.basePrice >= 150,
     (p) => p.basePrice >= 75 && p.basePrice < 150,
@@ -99,7 +102,7 @@ export function orderPlayers(players, rules, seed = 'ipl') {
   ];
   for (const [t, tier] of tiers.entries()) {
     for (const role of roleOrder) {
-      const set = rest.filter((p) => p.role === role && tier(p));
+      const set = rest.filter((p) => setOf(p) === role && tier(p));
       for (const p of set) p.set = `${SET_NAMES[role]} ${t + 1}`;
       if (set.length) sets.push(shuffle(set, rnd));
     }
@@ -125,6 +128,7 @@ export function createAuctionState({ rules, teams, players, seed = 'ipl' }) {
     rating: Number(p.rating) || 50,
     basePrice: Math.max(1, Math.round(effectiveBase(p))),
     status: 'available',
+    ...(p.role === 'BOWL' && p.bowlingStyle && { bowls: bowlingType(p.bowlingStyle) }),
     ...(p.formerTeam && { formerTeam: String(p.formerTeam), capped: Boolean(p.capped) }),
   });
   let pool = players.map(toEntry);

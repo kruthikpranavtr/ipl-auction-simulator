@@ -5,8 +5,7 @@
  */
 import {
   AUCTION_STATUS, DEFAULT_TEAMS, aiRetentions, aiRtmAnswer, answerRtm, rtmActor, nominateSet, priceRetentions, FORMATS, ERR_MESSAGES, ROLES, aiTeams, closeLot, completeAuction, computeResults, computeTeamStats, createAuctionState,
-  nominatePlayer, normalizeRules, openNextLot, pauseAuction, pickAiBid, placeBid, playOut, publicState, resumeAuction, skipLot, startAuction,
-} from '@ipl/shared';
+  nominatePlayer, normalizeRules, openNextLot, pauseAuction, pickAiBid, placeBid, playOut, publicState, resumeAuction, skipLot, startAuction, bowlingType } from '@ipl/shared';
 import { joinRoom, openRoom } from './peer.js';
 import { fingerprint, newHostKey, roomKey } from './secure.js';
 import csv from '../../../scripts/data/players-ipl2027.csv?raw';
@@ -19,6 +18,9 @@ const NEEDS_SERVER = 'This public page runs only in your browser. Accounts and t
 const KEEP = 8; // finished and paused auctions that stay on this device
 
 // ---------- players ----------
+// Own photos: files in client/src/players/, named like the player ("Sanju Samson.jpg")
+const plain = (name) => name.toLowerCase().normalize('NFD').replace(/[^a-z]/g, '');
+const OWN = Object.fromEntries(Object.entries(import.meta.glob('../players/*.{jpg,jpeg,png,webp}', { eager: true, query: '?url', import: 'default' })).map(([file, url]) => [plain(file.split('/').pop().replace(/\.\w+$/, '')), url]));
 const [head, ...lines] = csv.trim().split(/\r?\n/).map((line) => line.split(','));
 const PLAYERS = lines.map((cells, i) => {
   const p = Object.fromEntries(head.map((name, k) => [name, cells[k] ?? '']));
@@ -42,6 +44,7 @@ for (const p of LIVE.added) {
 }
 export const DATA_DATE = LIVE.checkedAt;
 export const PLAYER_COUNT = PLAYERS.filter((p) => p.available).length;
+for (const p of PLAYERS) if (OWN[plain(p.name)]) Object.assign(p, { photoUrl: OWN[plain(p.name)], photoCredit: '', photoSourceUrl: '' });
 // Capped or not decides what a retention costs
 for (const p of PLAYERS) p.capped = p.overseas || CAPPED.names.includes(p.name);
 const PLAYER = Object.fromEntries(PLAYERS.map((p) => [p.id, p]));
@@ -62,12 +65,13 @@ export const SQUADS = [
   return { code, name, color: DEFAULT_TEAMS[i].color, players, kept, remaining, spent: REAL.purse - remaining, purseBefore: remaining + boughtFor, overseas: players.filter((p) => p.overseas).length };
 });
 
-function listPlayers({ q, role, nationality, overseas, available, team, minRating, sort = '-rating', page = 1, limit = 48 }) {
+function listPlayers({ q, role, bowling, nationality, overseas, available, team, minRating, sort = '-rating', page = 1, limit = 48 }) {
   const by = sort.replace('-', '');
   const direction = sort.startsWith('-') ? -1 : 1;
   const base = PLAYERS.filter((p) =>
     (!q || p.name.toLowerCase().includes(String(q).trim().toLowerCase())) && (!nationality || p.nationality === nationality) &&
     (!overseas || p.overseas === (overseas === 'true')) && (available === 'all' || p.available === (available !== 'false')) &&
+    (!bowling || (['BOWL', 'AR'].includes(p.role) && (bowlingType(p.bowlingStyle) === 'spin') === (bowling === 'spin'))) &&
     (!team || p.previousTeam === String(team).toUpperCase()) && (!minRating || p.rating >= Number(minRating)));
   const roleCounts = Object.fromEntries(ROLES.map((r) => [r, base.filter((p) => p.role === r).length]));
   const found = base.filter((p) => !role || p.role === role)

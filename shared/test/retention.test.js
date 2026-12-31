@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { FORMATS, RETENTION, aiRetentions, closeLot, createAuctionState, nominateSet, normalizeRules, openNextLot, pauseAuction, playOut, priceRetentions, resumeAuction, startAuction } from '../src/index.js';
+import { bowlingType, roleText, FORMATS, RETENTION, aiRetentions, closeLot, createAuctionState, nominateSet, normalizeRules, openNextLot, pauseAuction, playOut, priceRetentions, resumeAuction, startAuction } from '../src/index.js';
 
 const file = (name) => fs.readFileSync(new URL(`../../scripts/data/${name}`, import.meta.url), 'utf8');
 const [head, ...rows] = file('players-ipl2027.csv').trim().split(/\r?\n/).map((r) => r.split(','));
@@ -42,15 +42,25 @@ test('a host who runs the auction brings in every player himself', () => {
   startAuction(s, 0);
   assert.equal(s.lot, null);
   assert.equal(s.nextLotAt, null);
-  assert.ok(nominateSet(s, 'Bowlers 1').ok);
+  assert.ok(nominateSet(s, 'Spinners 1').ok);
   assert.ok(!nominateSet(s, 'Nobody').ok);
   assert.equal(s.queue.length, players.length);
   openNextLot(s, 0);
-  assert.equal(s.players[s.lot.playerId].set, 'Bowlers 1');
+  assert.equal(s.players[s.lot.playerId].set, 'Spinners 1');
   closeLot(s, 20000);
   assert.equal(s.nextLotAt, null);
   pauseAuction(s, 20000);
   resumeAuction(s, 30000);
   assert.equal(s.nextLotAt, null);
   assert.equal(s.lot, null);
+});
+test('bowlers are named and sold by the way they bowl', () => {
+  assert.equal(roleText({ role: 'BOWL', bowlingStyle: 'Left-arm wrist-spin' }), 'Spinner');
+  assert.equal(roleText({ role: 'BOWL', bowlingStyle: 'Right-arm fast-medium' }), 'Fast bowler');
+  assert.equal(roleText({ role: 'BOWL', bowlingStyle: 'Left-arm medium' }), 'Medium pacer');
+  assert.equal(roleText({ role: 'AR', bowlingStyle: 'Legbreak googly' }), 'All-rounder (spin)');
+  assert.equal(roleText({ role: 'BAT', bowlingStyle: 'Right-arm offbreak' }), 'Batter');
+  for (const p of players.filter((x) => ['BOWL', 'AR'].includes(x.role))) assert.ok(bowlingType(p.bowlingStyle), `${p.name}: ${p.bowlingStyle}`);
+  const s = createAuctionState({ rules: normalizeRules(FORMATS.mega.rules), teams: [{ id: 'a', name: 'a', shortName: 'A' }], players });
+  for (const p of Object.values(s.players)) if (p.role === 'BOWL' && p.set !== 'Marquee') assert.match(p.set, p.bowls === 'spin' ? /^Spinners \d$/ : /^Fast bowlers \d$/);
 });
